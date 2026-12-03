@@ -349,8 +349,8 @@ def legacy_layout(tmp_path, monkeypatch):
 
 def test_fresh_install_uses_the_neutral_cache_directory(tmp_path):
     cache = db.DatabaseCache(tmp_path/'product')
-    assert cache.directory == tmp_path/'product/data/cn-master'
-    assert cache.metadata == tmp_path/'product/data/cn-master/master_cn.metadata.json'
+    assert cache.directory == tmp_path/'product/data/master-cn'
+    assert cache.metadata == tmp_path/'product/data/master-cn/master_cn.metadata.json'
     assert cache.snapshot().version == ''
 
 
@@ -361,7 +361,7 @@ def test_legacy_labyrinth_cache_moves_without_a_new_download(tmp_path, legacy_la
 
     moved = db.DatabaseCache(tmp_path/'product', opener=source,
                              validator=character_facts.validate_unit_facts)
-    assert moved.directory == tmp_path/'product/data/cn-master'
+    assert moved.directory == tmp_path/'product/data/master-cn'
     # The renamed directory leaves an empty parent behind; the cache itself is gone.
     assert not (tmp_path/'product/data/labyrinth/master-cn').exists()
     assert not any((tmp_path/'product/data/labyrinth').glob('master_cn.*'))
@@ -389,7 +389,7 @@ def test_blocked_move_keeps_using_the_legacy_tree(tmp_path, legacy_layout, monke
 def test_partial_copy_is_discarded_and_the_legacy_master_is_kept(tmp_path, legacy_layout, monkeypatch):
     """A copy that dies halfway must not shadow the already-verified master."""
     path, source = legacy_layout
-    target = tmp_path/'product/data/cn-master'
+    target = tmp_path/'product/data/master-cn'
     def half_copy(source_dir, destination, **kwargs):
         # Copy the pointer but die before the database: a readable pointer whose
         # database file is absent must not count as a usable cache.
@@ -412,7 +412,7 @@ def test_partial_copy_is_discarded_and_the_legacy_master_is_kept(tmp_path, legac
 def test_empty_neutral_directory_does_not_strand_a_good_legacy_master(tmp_path, legacy_layout):
     """An interrupted copy leaves an empty neutral tree; retry the move."""
     path, source = legacy_layout
-    neutral = tmp_path/'product/data/cn-master'
+    neutral = tmp_path/'product/data/master-cn'
     neutral.mkdir(parents=True)
     cache = db.DatabaseCache(tmp_path/'product', opener=source,
                              validator=character_facts.validate_unit_facts)
@@ -451,7 +451,7 @@ def test_truncated_copy_is_rejected_and_the_legacy_master_kept(tmp_path, legacy_
     the migration exists to prevent.
     """
     path, source = legacy_layout
-    target = tmp_path/'product/data/cn-master'
+    target = tmp_path/'product/data/master-cn'
     def truncated_copy(source_dir, destination, **kwargs):
         Path(destination).mkdir(parents=True)
         (Path(destination)/'master_cn.metadata.json').write_text(
@@ -474,6 +474,6 @@ def test_faithful_cross_volume_copy_migrates(tmp_path, legacy_layout, monkeypatc
     monkeypatch.setattr(Path, 'rename', lambda *a, **k: (_ for _ in ()).throw(OSError('xdev')))
     cache = db.DatabaseCache(tmp_path/'product', opener=source,
                              validator=character_facts.validate_unit_facts)
-    assert cache.directory == tmp_path/'product/data/cn-master'
+    assert cache.directory == tmp_path/'product/data/master-cn'
     assert source.calls == []
     assert cache.snapshot().version == '202610141448'

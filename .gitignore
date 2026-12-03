@@ -16,4 +16,10 @@ pcr-alpha-v1/
 # IDE
 .idea
 mise.toml
+
+# Install-directory runtime caches. A source checkout uses the repository root as
+# the install directory; these files are player state, never source. Test fixtures
+# live in tests/data and are not affected.
+data/auth/
+data/master-cn/
 data/labyrinth/master-cn/

@@ -4,7 +4,7 @@ Nothing here knows what a character, a quest or a score is.  A caller that needs
 unit facts injects its extraction through ``validator``; the clan battle view and
 the EX-quest reader only need the verified path, so they pass nothing.
 
-The cache lives in ``data/cn-master``.  Earlier releases wrote it under the
+The cache lives in ``data/master-cn``.  Earlier releases wrote it under the
 Labyrinth tree; those installs are moved in place on first use, and a blocked
 move keeps the existing download.
 """
@@ -37,7 +37,7 @@ MIN_DATABASE_BYTES = 1_000_000
 # download, so the directory moved to a neutral name.
 DATABASE_SNAPSHOT = ContextVar('labyrinth_database_snapshot', default=None)
 
-CACHE_DIRECTORY = 'data/cn-master'
+CACHE_DIRECTORY = 'data/master-cn'
 LEGACY_CACHE_DIRECTORY = 'data/labyrinth/master-cn'
 
 

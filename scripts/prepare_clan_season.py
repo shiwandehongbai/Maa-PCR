@@ -359,7 +359,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('database', type=Path, nargs='?', help='upstream CN SQLite master, paired with --manifest')
     parser.add_argument('--manifest', type=Path, help='upstream SHA-256, size and content version')
-    parser.add_argument('--master-cache', type=Path, help='installation root with a verified data/cn-master cache')
+    parser.add_argument('--master-cache', type=Path, help='installation root with a verified data/master-cn cache')
     parser.add_argument('--date', type=date.fromisoformat,
                         default=datetime.now(timezone(timedelta(hours=8))).date(), help='CN date (default: today)')
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1], help='baseline installation')
