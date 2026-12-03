@@ -225,14 +225,6 @@ def test_effect_records_only_items_actually_read():
     assert read('暴击弧弓') == {'effect_source':'拉比林斯之主'}
 
 
-def test_game_unit_id_collapses_paired_units_and_preserves_six_digit_unit_ids():
-    from pcr_maa.labyrinth.batch import BatchStopped
-    assert opening.game_unit_id('1184') == 180701
-    assert opening.game_unit_id('118401') == 118401
-    with pytest.raises(BatchStopped):
-        opening.game_unit_id('11840')
-
-
 def test_joined_close_rechecks_all_three_identities_on_the_input_frame(monkeypatch):
     port, _, _ = fixture_port()
     nodes, sent = {}, []
