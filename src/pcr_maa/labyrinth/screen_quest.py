@@ -6,7 +6,7 @@ import re
 import sqlite3
 import unicodedata
 
-from .database import DATABASE_SNAPSHOT, _json
+from ..database.common_cn import DATABASE_SNAPSHOT, _json
 
 
 _EX_ENEMIES = """

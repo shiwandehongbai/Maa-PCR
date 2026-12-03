@@ -1,6 +1,14 @@
-"""Validated CN master updates; each run keeps its own immutable unit facts."""
+"""CN master database: download, verify and locate the shared game master.
+
+Nothing here knows what a character, a quest or a score is.  A caller that needs
+unit facts injects its extraction through ``validator``; the clan battle view and
+the EX-quest reader only need the verified path, so they pass nothing.
+
+The cache lives in ``data/cn-master``.  Earlier releases wrote it under the
+Labyrinth tree; those installs are moved in place on first use, and a blocked
+move keeps the existing download.
+"""
 import contextlib
-import copy
 from contextvars import ContextVar
 from dataclasses import dataclass
 import hashlib
@@ -10,25 +18,31 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import shutil
 import tempfile
 import threading
 import time
 from types import MappingProxyType
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, build_opener, Request
+
 
 MANIFEST_URL = 'https://github.com/wbero/autopcr-db-builder/releases/latest/download/manifest.json'
 DATABASE_URL = 'https://github.com/wbero/autopcr-db-builder/releases/download/db-v{version}/{version}.db'
 MAX_DATABASE_BYTES = 512 * 1024 * 1024
 MIN_DATABASE_BYTES = 1_000_000
+
+# Earlier releases kept the cache under the Labyrinth tree while only
+# Labyrinth read it.  Clan battle and the EX-quest reader load the same
+# download, so the directory moved to a neutral name.
 DATABASE_SNAPSHOT = ContextVar('labyrinth_database_snapshot', default=None)
-ANCHORS = (100101, 100301, 101101, 102301, 105901, 107501,
-           108801, 108901, 109101, 117101, 122501, 124201)
+
+CACHE_DIRECTORY = 'data/cn-master'
+LEGACY_CACHE_DIRECTORY = 'data/labyrinth/master-cn'
 
 
 class DatabaseError(ValueError):
     pass
-
 
 def _version(value):
     if type(value) is not str or re.fullmatch(r'[0-9]{12}', value) is None:
@@ -58,105 +72,94 @@ def _json(raw):
     if type(value) is not dict:
         raise DatabaseError('database_manifest_invalid')
     return value
+@dataclass(frozen=True)
+class DatabaseSnapshot:
+    version: str = ''
+    sha256: str = ''
+    facts: object = None
+def _has_master(directory):
+    """Whether this directory holds a master whose bytes match its pointer.
+
+    Existence is not enough: an interrupted cross-volume copy can leave the
+    pointer beside a truncated database, and preferring that tree would strand
+    the good legacy copy and force a re-download.
+    """
+    try:
+        metadata = _json((directory / 'master_cn.metadata.json').read_bytes()[:65537])
+    except (OSError, ValueError):
+        return False
+    if type(metadata) is not dict:
+        return False
+    for value in (metadata, metadata.get('previous')):
+        if type(value) is not dict:
+            continue
+        digest = value.get('sha256')
+        if type(digest) is not str:
+            continue
+        path = directory / ('master_cn.' + digest + '.db')
+        try:
+            if path.stat().st_size > MAX_DATABASE_BYTES:
+                continue
+            with path.open('rb') as stream:
+                if hashlib.file_digest(stream, 'sha256').hexdigest() == digest:
+                    return True
+        except OSError:
+            continue
+    return False
 
 
-def _quoted(name):
-    if type(name) is not str or re.fullmatch(r'[A-Za-z0-9_]{1,128}', name) is None:
-        raise DatabaseError('database_schema_invalid')
-    return '"' + name + '"'
+def _move_cache(root):
+    """Move a legacy Labyrinth cache to the neutral directory; never fatal.
+
+    The master files are ``master_cn.<sha256>.db`` plus a pointer JSON, so they
+    stay valid under any directory name.  A blocked move keeps the legacy tree
+    in use, and an already-downloaded master is never thrown away — not even by
+    a neutral directory left behind by an interrupted copy.
+    """
+    current = root / CACHE_DIRECTORY
+    legacy = root / LEGACY_CACHE_DIRECTORY
+    try:
+        if not legacy.is_dir():
+            return current
+        # A neutral directory only wins when it actually holds a verified master.
+        # An interrupted copy leaves an empty one; keeping it would strand the
+        # good legacy copy and force a re-download.
+        if _has_master(current):
+            return current
+        if current.exists():
+            shutil.rmtree(current, ignore_errors=True)
+        current.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            legacy.rename(current)
+            return current
+        except OSError:
+            pass
+        # Different volume or a bound handle: copy before dropping the old tree.
+        # The copy is only trusted once its bytes check out; a copytree that
+        # returns cleanly can still have written a truncated database.
+        shutil.copytree(legacy, current)
+        if not _has_master(current):
+            shutil.rmtree(current, ignore_errors=True)
+            return legacy
+        shutil.rmtree(legacy, ignore_errors=True)
+        return current
+    except OSError:
+        # A partial copy or a read-only install: drop the half-written tree so
+        # the next start retries, then keep using the legacy directory.
+        if current.exists() and not _has_master(current):
+            shutil.rmtree(current, ignore_errors=True)
+        if legacy.is_dir():
+            return legacy
+        return current
 
 
-def _schema(db):
-    schemas = {}
-    for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"):
-        if re.fullmatch(r'[A-Za-z0-9_]{1,128}', name):
-            schemas[name] = tuple(db.execute('PRAGMA table_info(' + _quoted(name) + ')'))
-    if len(schemas) > 2000:
-        raise DatabaseError('database_schema_invalid')
-    return schemas
+def verify_master(path, *, cancelled=lambda: False):
+    """Bounded read-only check that the file really is a usable CN master.
 
-
-def _primary(columns):
-    found = [row for row in columns if row[5]]
-    return found[0][1] if len(found) == 1 and found[0][2].upper().strip() == 'INTEGER' else None
-
-
-def _resolve(db, schemas):
-    # Resolve readable restored columns first; never persist a current hash name.
-    def named(columns, kind):
-        columns = {row[1].lower() for row in columns}
-        has = lambda prefix: any(key.startswith(prefix) for key in columns)
-        if kind == 'unit':
-            return 'unit_id' in columns and bool({'name', 'unit_name'} & columns)
-        if kind == 'unit_skill':
-            return 'unit_id' in columns and all(has(key) for key in ('union_burst_', 'main_skill_', 'ex_skill_'))
-        if kind == 'skill':
-            return {'skill_id', 'name'} <= columns and bool({'description', 'description_2'} & columns) and has('skill_action_')
-        return {'action_id', 'action_type'} <= columns and bool({'target_assignment', 'target_type'} & columns) and has('action_detail_')
-    resolved = {}
-    for kind in ('unit', 'unit_skill', 'skill', 'action'):
-        found = [name for name, columns in schemas.items() if named(columns, kind)]
-        if len(found) == 1:
-            resolved[kind] = found[0]
-    if len(resolved) == 4 and len(set(resolved.values())) == 4:
-        return resolved
-
-    def structure(columns):
-        types = [row[2].upper().strip() for row in columns]
-        return types.count('INTEGER'), types.count('TEXT'), types.count('REAL')
-    def hits(name, candidates):
-        pk = _primary(schemas[name])
-        if not pk or not candidates:
-            return 0
-        count = 0
-        values = tuple(sorted(candidates))
-        for offset in range(0, len(values), 300):
-            chunk = values[offset:offset+300]
-            sql = 'SELECT DISTINCT ' + _quoted(pk) + ' FROM ' + _quoted(name) + ' WHERE ' + _quoted(pk) + ' IN (' + ','.join('?' for _ in chunk) + ')'
-            count += len(db.execute(sql, chunk).fetchall())
-        return count
-    def references(name, candidates, low, high):
-        pk = _primary(schemas[name])
-        columns = [row[1] for row in schemas[name] if row[2].upper().strip() == 'INTEGER']
-        values = tuple(sorted(candidates)); found = set()
-        for offset in range(0, len(values), 300):
-            chunk = values[offset:offset+300]
-            sql = 'SELECT ' + ','.join(_quoted(key) for key in columns) + ' FROM ' + _quoted(name) + ' WHERE ' + _quoted(pk) + ' IN (' + ','.join('?' for _ in chunk) + ')'
-            for row in db.execute(sql, chunk):
-                found.update(value for value in row if type(value) is int and low <= value <= high)
-        if len(found) > 10000:
-            raise DatabaseError('database_schema_invalid')
-        return found
-    def choose(kind, candidates, references_set=None):
-        if references_set is not None and len(references_set) < 8:
-            raise DatabaseError('database_schema_invalid')
-        ranked = []
-        for name in candidates:
-            integer, text, real = structure(schemas[name])
-            count = hits(name, references_set or ANCHORS)
-            score = count if references_set is not None else count*100 + (min(integer, 50) if kind == 'unit_skill' else integer+text*2+real)
-            ranked.append((score, count, name))
-        ranked.sort(reverse=True)
-        minimum = (len(references_set)*80+99)//100 if references_set is not None else 8
-        margin = max(3, len(references_set)//10) if references_set is not None else 5
-        if (not ranked or ranked[0][1] < minimum or len(ranked) > 1 and
-                (ranked[0][0]-ranked[1][0] < margin)):
-            raise DatabaseError('database_schema_invalid')
-        return ranked[0][2]
-    columns = {name: structure(cols) for name, cols in schemas.items() if _primary(cols)}
-    unit = choose('unit', [name for name, (i, t, r) in columns.items() if i >= 10 and 2 <= t <= 10 and 15 <= len(schemas[name]) <= 45])
-    unit_skill = choose('unit_skill', [name for name, (i, t, r) in columns.items() if i >= 25 and t == r == 0])
-    skill_ids = references(unit_skill, ANCHORS, 1_000_000, 99_999_999)
-    skill = choose('skill', [name for name, (i, t, r) in columns.items() if i >= 10 and t >= 2 and 15 <= len(schemas[name]) <= 50], skill_ids)
-    action_ids = references(skill, skill_ids, 100_000_000, 9_999_999_999)
-    action = choose('action', [name for name, (i, t, r) in columns.items() if i >= 8 and 12 <= len(schemas[name]) <= 50], action_ids)
-    if len({unit, unit_skill, skill, action}) != 4:
-        raise DatabaseError('database_schema_invalid')
-    return dict(unit=unit, unit_skill=unit_skill, skill=skill, action=action)
-
-
-def validate_database(path, *, cancelled=lambda: False):
-    """Read-only bounded validation; returns only mechanically known unit facts."""
+    Every cache consumer needs this, whether or not it extracts facts, so it
+    stays here rather than inside a validator.  Returns an open read-only
+    connection; the caller closes it.
+    """
     path = Path(path)
     if cancelled():
         raise DatabaseError('database_update_cancelled')
@@ -175,57 +178,10 @@ def validate_database(path, *, cancelled=lambda: False):
             raise DatabaseError('database_integrity_invalid')
         if cancelled():
             raise DatabaseError('database_update_cancelled')
-        schemas = _schema(db); resolved = _resolve(db, schemas)
-        unit = resolved['unit']; columns = {row[1].lower(): row[1] for row in schemas[unit]}
-        # A hashed column is never guessed from its order or an old master value.
-        if not {'unit_id', 'atk_type', 'search_area_width'} <= set(columns):
-            return MappingProxyType({})
-        sql = 'SELECT ' + ','.join(_quoted(columns[key]) for key in ('unit_id', 'atk_type', 'search_area_width')) + ' FROM ' + _quoted(unit) + ' LIMIT 10001'
-        facts = {}
-        for ordinal, (unit_id, attack, position) in enumerate(db.execute(sql)):
-            if ordinal >= 10000:
-                raise DatabaseError('database_schema_invalid')
-            if type(unit_id) is not int or unit_id % 100 != 1 or not 100000 <= unit_id <= 99999999:
-                continue
-            fact = {}
-            if type(attack) is int and attack in (1, 2):
-                fact['damageType'] = 'PHYSICAL' if attack == 1 else 'MAGIC'
-            if type(position) in (int, float) and 0 <= position <= 5000:
-                fact['position'] = position
-            if fact:
-                facts[str(unit_id // 100)] = MappingProxyType(fact)
-        if cancelled():
-            raise DatabaseError('database_update_cancelled')
-        return MappingProxyType(facts)
+        return db
     except sqlite3.DatabaseError:
-        raise DatabaseError('database_integrity_invalid') from None
-    finally:
         db.close()
-
-
-@dataclass(frozen=True)
-class DatabaseSnapshot:
-    version: str = ''
-    sha256: str = ''
-    facts: object = None
-
-    def overlay_optimizer(self, base):
-        """Keep opinions/estimates; overlay verified position and attack-type facts."""
-        if not self.facts:
-            return base
-        from .roles import Optimizer, Profile
-        profiles = {}
-        for key, profile in base.profiles.items():
-            data = copy.deepcopy(profile.data)
-            fact = self.facts.get(key)
-            if fact:
-                data.update(fact)
-                confidence = data.setdefault('dataConfidence', {})
-                for field in fact:
-                    confidence[field] = 'master-cn-' + self.version
-                data['databaseVersion'] = self.version
-            profiles[key] = Profile(data)
-        return Optimizer(profiles, copy.deepcopy(base.config))
+        raise DatabaseError('database_integrity_invalid') from None
 
 
 def _safe_url(url):
@@ -275,21 +231,41 @@ def _update_lock(path):
 
 
 class DatabaseCache:
-    def __init__(self, root, *, opener=None):
-        self.directory = Path(root) / 'data/labyrinth/master-cn'
+    """One verified CN master on disk: download it, re-verify it, locate it.
+
+    ``validator`` is how a caller turns the verified file into what it needs.
+    Passing none leaves ``snapshot().facts`` empty, which suits a reader that
+    queries the database itself.
+    """
+    def __init__(self, root, *, opener=None, validator=None):
+        self.directory = _move_cache(Path(root).resolve())
         self.metadata = self.directory / 'master_cn.metadata.json'
+        self.validator = validator
         self._opener = opener or build_opener(_Redirects()).open
         self._cancelled = threading.Event()
         self._thread = None
         self._guard = threading.Lock()
+
+    def _extract(self, path, *, cancelled=lambda: False):
+        """Verify the file, then let the validator read whatever it needs.
+
+        Verification runs even without a validator: a consumer that only wants
+        the path must still reject a truncated or corrupt master.
+        """
+        db = verify_master(path, cancelled=cancelled)
+        try:
+            if self.validator is None:
+                return MappingProxyType({})
+            return self.validator(db, path, cancelled=cancelled)
+        finally:
+            db.close()
 
     def _load(self, metadata):
         version = _version(metadata['version']); digest = _hash(metadata['sha256'])
         path = self.directory / ('master_cn.' + digest + '.db')
         if path.stat().st_size > MAX_DATABASE_BYTES or self._digest(path) != digest:
             raise DatabaseError('database_checksum_invalid')
-        facts = validate_database(path)
-        return DatabaseSnapshot(version, digest, facts)
+        return DatabaseSnapshot(version, digest, self._extract(path))
 
     def snapshot(self):
         try:
@@ -361,7 +337,7 @@ class DatabaseCache:
                     raise DatabaseError('database_size_invalid')
                 if self._digest(candidate) != digest:
                     raise DatabaseError('database_checksum_invalid')
-                validate_database(candidate, cancelled=self._cancelled.is_set)
+                self._extract(candidate, cancelled=self._cancelled.is_set)
                 self._check(deadline)
                 metadata = dict(version=version, sha256=digest)
                 if current.version:

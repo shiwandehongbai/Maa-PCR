@@ -641,7 +641,9 @@ class OwnedRuntime:
                 native.RUNTIME=area/'runs'/self.run_id/'native'
                 trace=native.RUNTIME/'maa/maafw.log'
                 from .diagnostics import RuntimeDiagnostics
-                from .database import DatabaseCache, DATABASE_SNAPSHOT
+                from ..character.facts import validate_unit_facts
+                from ..database.common_cn import DATABASE_SNAPSHOT
+                from ..database.common_cn import DatabaseCache
                 try:
                     self.diagnostics=RuntimeDiagnostics(area/'runs'/self.run_id/'diagnostics')
                     self.timings.attach_diagnostics(self.diagnostics)
@@ -649,7 +651,7 @@ class OwnedRuntime:
                     self.stop.diagnostics=self.diagnostics
                 except Exception:
                     self.diagnostics=None
-                self.database=DatabaseCache(self.root)
+                self.database=DatabaseCache(self.root, validator=validate_unit_facts)
                 self.database_token=DATABASE_SNAPSHOT.set(self.database.snapshot())
                 if self.request.settings.strategy.auto_database_update:
                     self.database.start_update(self._database_progress)
@@ -817,7 +819,7 @@ class OwnedRuntime:
                     if self.database is not None:self.database.close()
                 finally:
                     if self.database_token is not None:
-                        from .database import DATABASE_SNAPSHOT
+                        from ..database.common_cn import DATABASE_SNAPSHOT
                         DATABASE_SNAPSHOT.reset(self.database_token)
                         self.database_token=None
 

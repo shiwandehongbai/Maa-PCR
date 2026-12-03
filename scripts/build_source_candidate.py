@@ -70,6 +70,9 @@ GUI_TEXT_SUFFIXES = {
 }
 GUI_BINARY_SUFFIXES = {".png", ".ico", ".bmp", ".ttf", ".otf", ".wav"}
 GUI_EXCLUDED_PARTS = {"bin", "obj", "logs", "ledger", "ledgers", "publishprofiles"}
+# Top-level packages under src/pcr_maa that ship beside labyrinth and stay part of
+# the reviewed product source: shared game data and character identity.
+GUI_SOURCE_PACKAGES = ("labyrinth", "character", "database")
 # This small suite runs from an extracted companion without private replay assets.
 # Keep its shared device-isolation fixtures together with the selected tests.
 GUI_OFFLINE_TEST_FILES = {
@@ -317,7 +320,8 @@ def _gui_source_path(name, binary=False):
             rel.parts[2] in GUI_PROJECTS and
             (rel.suffix.lower() in GUI_TEXT_SUFFIXES or rel.name == "NuGet.Config") or
             len(rel.parts) == 3 and rel.parts[:2] == ("src", "pcr_maa") and rel.suffix == ".py" or
-            len(rel.parts) == 4 and rel.parts[:3] == ("src", "pcr_maa", "labyrinth") and rel.suffix == ".py" or
+            len(rel.parts) == 4 and rel.parts[:2] == ("src", "pcr_maa") and
+            rel.parts[2] in GUI_SOURCE_PACKAGES and rel.suffix == ".py" or
             len(rel.parts) == 5 and rel.parts[:3] == ("assets", "resource", "clan-battle-calibrations") and rel.name == "profile.json" or
             len(rel.parts) == 4 and rel.parts[:3] == ("assets", "resource", "pipeline") and rel.suffix == ".json"
         )

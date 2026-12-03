@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from pcr_maa.labyrinth import screen_quest as quest
-from pcr_maa.labyrinth.database import DatabaseSnapshot
+from pcr_maa.database.common_cn import DatabaseSnapshot
 
 
 @pytest.fixture

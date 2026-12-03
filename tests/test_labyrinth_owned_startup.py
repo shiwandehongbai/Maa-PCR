@@ -123,7 +123,7 @@ def test_preload_failure_clears_credentials_before_starting_stop_listener(monkey
 
 def runtime(tmp_path, monkeypatch, *, resource_timeout=False, stop_on_connect=False, ocr_job=None, ocr_hook=None):
     # This helper is also imported by restart tests; none of them downloads data.
-    monkeypatch.setattr('pcr_maa.labyrinth.database.DatabaseCache.start_update',lambda self,emit=None:None)
+    monkeypatch.setattr('pcr_maa.database.common_cn.DatabaseCache.start_update',lambda self,emit=None:None)
     from pcr_maa import native
     from pcr_maa.labyrinth import timing
     import maa.controller
@@ -975,7 +975,8 @@ def test_owner_binds_server_and_separates_channel_records(tmp_path,monkeypatch,s
 
 
 def test_owner_freezes_database_before_background_and_restores_context(tmp_path,monkeypatch):
-    from pcr_maa.labyrinth.database import DatabaseCache,DATABASE_SNAPSHOT,DatabaseSnapshot
+    from pcr_maa.database.common_cn import DatabaseCache,DatabaseSnapshot
+    from pcr_maa.database.common_cn import DATABASE_SNAPSHOT
     from pcr_maa.labyrinth.roles import configured_optimizer
     owned,events,calls=runtime(tmp_path,monkeypatch)
     snapshot=DatabaseSnapshot('202610141448','b'*64,{'1001':{'position':998,'damageType':'MAGIC'}})

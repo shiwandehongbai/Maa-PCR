@@ -248,7 +248,7 @@ def test_request_rejects_unknown_fields_and_values():
 
 
 def test_sdk_and_database_hosts_match_the_runtime_sources(monkeypatch):
-    from pcr_maa.labyrinth.database import MANIFEST_URL
+    from pcr_maa.database.common_cn import MANIFEST_URL
     assert check.DATABASE_HOST == urlsplit(MANIFEST_URL).hostname == 'github.com'
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'vendor' / 'autopcr_sync'))
     from autopcr_sync.util.aiorequests import SDK_ROOT

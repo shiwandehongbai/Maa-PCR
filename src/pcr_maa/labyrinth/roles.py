@@ -334,10 +334,18 @@ def load_optimizer():
     # only existing facts. It never acquires a synthetic attribute/position/T.
     catalog=DATA/'character-pack/characters.landosolroster.json'
     if catalog.is_file():
-        for person in json.loads(catalog.read_text(encoding='utf-8'))['characters']:
+        people=json.loads(catalog.read_text(encoding='utf-8'))['characters']
+        for person in people:
             key=person['id']
             if key not in profiles and key!='1000':
                 profiles[key]=Profile(dict(characterId=key,displayName=person.get('officialName') or person['name']))
+        # The elemental attribute is a game fact and lives on the character.  The
+        # scoring table predates that move and still carries a copy; the catalog
+        # wins so there is one source, and the table only fills unknown ids.
+        for person in people:
+            profile=profiles.get(person['id'])
+            if profile is not None and person.get('attribute'):
+                profile.data['attribute']=person['attribute']
     return Optimizer(profiles,defaults)
 
 
@@ -371,7 +379,7 @@ def _strategy_fingerprint(strategy):
     return json.dumps(_plain(value),sort_keys=True,ensure_ascii=False,separators=(',',':'))
 
 def _database_fingerprint():
-    from .database import DATABASE_SNAPSHOT
+    from ..database.common_cn import DATABASE_SNAPSHOT
     snapshot=DATABASE_SNAPSHOT.get()
     if snapshot is None or not snapshot.facts:return ('','')
     # The verifier binds the sha256 to the exact facts; the pair is immutable.
@@ -402,9 +410,12 @@ def configured_optimizer(strategy=None):
 def _build_configured_optimizer(strategy=None):
     """Copy configuration/personal votes without changing shared catalog facts."""
     import copy
-    from .database import DATABASE_SNAPSHOT
+    from ..character.snapshot import apply_unit_facts
+    from ..database.common_cn import DATABASE_SNAPSHOT
     base=load_optimizer();snapshot=DATABASE_SNAPSHOT.get()
-    if snapshot is not None:base=snapshot.overlay_optimizer(base)
+    if snapshot is not None and snapshot.facts:
+        profiles=apply_unit_facts(base.profiles,snapshot.facts,snapshot.version,profile_factory=Profile)
+        base=Optimizer(profiles,copy.deepcopy(base.config))
     config=copy.deepcopy(base.config)
     overrides=strategy_value(strategy,'scoring_overrides',{})
     scores=strategy_value(strategy,'personal_scores',{})

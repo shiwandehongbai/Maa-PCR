@@ -119,7 +119,8 @@ def test_configured_optimizer_is_reused_inside_one_owned_run():
 
 def test_configured_optimizer_separates_frozen_run_database_snapshots():
     from types import MappingProxyType
-    from pcr_maa.labyrinth.database import DATABASE_SNAPSHOT,DatabaseSnapshot
+    from pcr_maa.database.common_cn import DATABASE_SNAPSHOT
+    from pcr_maa.database.common_cn import DatabaseSnapshot
     strategy=dict(personal_scores={})
     catalog=load_optimizer()
     plain=configured_optimizer(strategy)

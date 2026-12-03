@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import sqlite3
 
-from .labyrinth.database import DatabaseCache, _json
+from .database.common_cn import DatabaseCache, _json
 
 
 def cached_master_identity(root):

@@ -4,7 +4,8 @@ from types import MappingProxyType
 import pytest
 
 from pcr_maa.labyrinth.config import Strategy
-from pcr_maa.labyrinth.database import DATABASE_SNAPSHOT, DatabaseSnapshot
+from pcr_maa.database.common_cn import DATABASE_SNAPSHOT
+from pcr_maa.database.common_cn import DatabaseSnapshot
 from pcr_maa.labyrinth.owned_runtime import parse_request, ConfigurationError
 from pcr_maa.labyrinth.roles import configured_optimizer, load_optimizer
 from pcr_maa.labyrinth.servers import SERVERS

@@ -74,7 +74,7 @@ CP 字段接受明确的 `N / 900` 或同帧的“已达今天的上限”，满
 
 ## 从国服主库准备新一期
 
-在源码根运行以下命令。`--master-cache` 接受含 `data/labyrinth/master-cn` 的安装根目录。工具读取黎明界已校验的国服主库缓存，复核当前指针、SQLite 文件摘要和表结构。缓存使用项目已有更新器从 `wbero/autopcr-db-builder` 下载的 `{version}.db`。也可以直接给同一发布的 DB 和 `manifest.json`。两种输入产生相同的候选。
+在源码根运行以下命令。`--master-cache` 接受含 `data/cn-master` 的安装根目录（旧版 `data/labyrinth/master-cn` 仍可读取，首次使用时会自动迁移）。工具读取黎明界已校验的国服主库缓存，复核当前指针、SQLite 文件摘要和表结构。缓存使用项目已有更新器从 `wbero/autopcr-db-builder` 下载的 `{version}.db`。也可以直接给同一发布的 DB 和 `manifest.json`。两种输入产生相同的候选。
 
 ```powershell
 # 从已有缓存读取，当天按中国标准时间取日期

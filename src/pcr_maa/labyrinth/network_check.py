@@ -14,7 +14,7 @@ from queue import Empty, Queue
 from threading import Thread
 from urllib.parse import urlsplit
 
-from .database import MANIFEST_URL
+from ..database.common_cn import MANIFEST_URL
 from .servers import SERVERS, get_server
 
 TIMEOUT_SECONDS = 10
