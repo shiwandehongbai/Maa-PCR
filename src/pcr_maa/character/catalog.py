@@ -5,9 +5,9 @@ role id, the game unit id, the display name and the aliases.  Portrait bytes and
 their per-file digest live in the shared pack, so a caller can unwrap the pack
 without knowing anything about scoring.
 
-``BatchStopped`` is the one exception type.  The Labyrinth batch layer raises
-``BatchStopped``, which subclasses this, so existing ``except BatchStopped``
-sites keep catching identity failures raised from here.
+``BatchStopped`` is the one exception type and it is defined here: identity
+failures originate in this layer.  ``labyrinth.batch`` re-exports the same class,
+so the batch code's ``except BatchStopped`` and its importers keep working.
 """
 from dataclasses import dataclass
 from functools import lru_cache
@@ -119,24 +119,25 @@ def _profile_name_index(names):
     return _index_character_names(names)
 
 
-def resolve_character_name(value, *, optimizer=None):
-    """Match exact names only. Different forms can share an ambiguous alias."""
+def resolve_character_name(value, *, profiles=None):
+    """Match exact names only. Different forms can share an ambiguous alias.
+
+    The catalog carries every name a player can read: the roster name, the
+    official name and the aliases.  ``profiles`` optionally adds names from a
+    caller's own catalog, for a caller whose saved configuration re-derived a
+    display name that differs from the packed one.
+    """
     if type(value) is not str or not value.strip():
         raise BatchStopped('character_identity_unknown')
     name = normalized_name(value)
     path = PACK / 'characters.landosolroster.json'
     stat = path.stat()
     revision = (stat.st_dev, stat.st_ino, stat.st_mtime_ns, stat.st_size)
-    catalog_ids = _catalog_name_index(path, revision).get(name, ())
-
-    # Callers can supply editable profiles. Only the identity fields affect this index.
-    if optimizer is None:
-        from ..labyrinth.roles import load_optimizer
-        optimizer = load_optimizer()
-    profiles = optimizer.profiles
-    names = tuple((person.data.get('displayName', ''), key) for key, person in profiles.items())
-    profile_ids = _profile_name_index(names).get(name, ())
-    keys = {canonical_id(key) for key in (*catalog_ids, *profile_ids)}
+    keys = set(_catalog_name_index(path, revision).get(name, ()))
+    if profiles:
+        names = tuple((person.data.get('displayName', ''), key) for key, person in profiles.items())
+        keys.update(_profile_name_index(names).get(name, ()))
+    keys = {canonical_id(key) for key in keys}
     if len(keys) != 1 or '1000' in keys:
         raise BatchStopped('character_identity_unknown')
     return next(iter(keys))
@@ -146,16 +147,13 @@ def resolve_character_name(value, *, optimizer=None):
 def load_character_pack():
     """Every packed portrait, its catalog person and its decoded 128x128 image.
 
-    Returns ``(entries, images, names)``: the entries carry identity plus the
-    attribute the scoring catalog knows, ``images`` is one stacked RGB array and
-    ``names`` maps a catalog person id to its raw record.
+    Returns ``(entries, images, names)``: the entries carry the identity and the
+    elemental attribute the catalog records for that character, ``images`` is one
+    stacked RGB array and ``names`` maps a catalog person id to its raw record.
     """
     catalog = json.loads((PACK / 'characters.landosolroster.json').read_text(encoding='utf-8'))
     icons = json.loads((PACK / 'icons.json').read_text(encoding='utf-8'))
     names = {c['id']: c for c in catalog['characters']}
-
-    from ..labyrinth.roles import load_optimizer
-    profiles = load_optimizer().profiles
 
     entries = []
     images = []
@@ -173,7 +171,7 @@ def load_character_pack():
         person = names[icon['ownerId']]
         entries.append(dict(character_id=key, name=person.get('officialName') or person['name'],
             variant=icon['variant'], icon_owner_id=icon['ownerId'], unit_icon_id=icon['ownerId'] + icon['variant'],
-            attribute=profiles[key].data.get('attribute') if key in profiles else None,
+            attribute=person.get('attribute'),
             aliases=tuple(dict.fromkeys([person['name'], person.get('officialName', ''), *person.get('aliases', [])]))))
         images.append(image[:, :, ::-1].copy())
     if not entries:

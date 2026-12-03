@@ -151,7 +151,7 @@ public sealed class PcrLabyrinthRatingsDraft : ObservableObject, IDisposable {
             var name=(string?)character["officialName"];
             if (string.IsNullOrWhiteSpace(name)) name=(string?)character["name"] ?? (string?)fact?["displayName"] ?? id;
             var detail=string.Join(" · ",new[] { (string?)fact?["roleClass"],(string?)fact?["damageType"] switch {
-                "PHYSICAL"=>"物理","MAGIC"=>"魔法",_=>null },(string?)fact?["attribute"] switch {
+                "PHYSICAL"=>"物理","MAGIC"=>"魔法",_=>null },(string?)character["attribute"] switch {
                 "FIRE"=>"火","WATER"=>"水","WIND"=>"风","LIGHT"=>"光","DARK"=>"暗",_=>null } }.Where(value=>value is not null));
             var original=fact?["userScore"]?.Type is JTokenType.Integer or JTokenType.Float ? (double?)fact["userScore"] : null;
             if (original is double score && (!double.IsFinite(score) || score<0 || score>100)) original=null;

@@ -14,11 +14,7 @@ No private captures or per-card learned templates are needed.
 
 from collections import Counter
 
-from dataclasses import dataclass,asdict,replace
-
-from functools import lru_cache
-
-from pathlib import Path
+from dataclasses import asdict,replace
 
 import hashlib,json,math,re
 
@@ -34,7 +30,7 @@ from .batch import BatchStopped
 # Identity and the packed catalog live in the shared character layer; they are
 # re-exported here because every existing caller imports them from this module.
 from ..character.catalog import (PACK, IconCandidate, IconMask, IconMatch,
-    canonical_id, game_unit_id, load_character_pack, normalized_name,
+    canonical_id, game_unit_id, load_character_pack,
     resolve_character_name)
 
 CALLBACK='LabyrinthCharacters'

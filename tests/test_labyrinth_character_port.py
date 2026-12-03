@@ -96,7 +96,7 @@ def test_name_index_tracks_catalog_replacement_and_profile_names(tmp_path, monke
     monkeypatch.setattr(Path, 'read_text', counted_read)
     prof = SimpleNamespace(data={'displayName': 'Rating Name'})
     optimizer = SimpleNamespace(profiles={'1059': prof})
-    lookup = lambda name: resolve_character_name(name, optimizer=optimizer)
+    lookup = lambda name: resolve_character_name(name, profiles=optimizer.profiles)
     assert lookup('Combined') == '1807'
     assert lookup('RatingName') == '1059'
     for invalid in ('Collides', 'Reserved', 'unknown'):

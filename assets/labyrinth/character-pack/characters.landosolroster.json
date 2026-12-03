@@ -16,7 +16,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1001",
@@ -36,7 +37,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1002",
@@ -60,7 +62,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1003",
@@ -80,7 +83,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1004",
@@ -101,7 +105,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1005",
@@ -123,7 +128,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1006",
@@ -143,7 +149,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1007",
@@ -164,7 +171,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1008",
@@ -188,7 +196,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1009",
@@ -207,7 +216,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1010",
@@ -229,7 +239,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1011",
@@ -247,7 +258,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1012",
@@ -270,7 +282,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1013",
@@ -292,7 +305,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1014",
@@ -315,7 +329,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1015",
@@ -333,7 +348,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1016",
@@ -356,7 +372,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1017",
@@ -381,7 +398,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1018",
@@ -401,7 +419,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1020",
@@ -426,7 +445,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1021",
@@ -445,7 +465,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1022",
@@ -464,7 +485,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1023",
@@ -484,7 +506,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1025",
@@ -506,7 +529,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1026",
@@ -526,7 +550,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1027",
@@ -544,7 +569,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1028",
@@ -568,7 +594,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1029",
@@ -588,7 +615,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1030",
@@ -606,7 +634,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1031",
@@ -626,7 +655,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1032",
@@ -644,7 +674,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1033",
@@ -665,7 +696,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1034",
@@ -689,7 +721,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1036",
@@ -715,7 +748,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1037",
@@ -735,7 +769,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1038",
@@ -758,7 +793,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1040",
@@ -781,7 +817,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1042",
@@ -800,7 +837,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1043",
@@ -822,7 +860,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1044",
@@ -846,7 +885,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1045",
@@ -865,7 +905,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1046",
@@ -885,7 +926,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1047",
@@ -904,7 +946,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1048",
@@ -923,7 +966,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1049",
@@ -941,7 +985,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1050",
@@ -963,7 +1008,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1051",
@@ -983,7 +1029,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1052",
@@ -1005,7 +1052,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1053",
@@ -1024,7 +1072,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1054",
@@ -1045,7 +1094,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1055",
@@ -1064,7 +1114,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1056",
@@ -1088,7 +1139,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1057",
@@ -1111,7 +1163,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1058",
@@ -1134,7 +1187,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1059",
@@ -1156,7 +1210,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1060",
@@ -1184,7 +1239,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1061",
@@ -1210,7 +1266,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1063",
@@ -1236,7 +1293,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1064",
@@ -1257,7 +1315,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1065",
@@ -1283,7 +1342,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1066",
@@ -1304,7 +1364,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1067",
@@ -1325,7 +1386,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1068",
@@ -1351,7 +1413,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1069",
@@ -1375,7 +1438,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1070",
@@ -1403,7 +1467,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1071",
@@ -1429,7 +1494,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1072",
@@ -1448,7 +1514,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1073",
@@ -1470,7 +1537,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1075",
@@ -1512,7 +1580,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1076",
@@ -1539,7 +1608,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1077",
@@ -1559,7 +1629,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1078",
@@ -1588,7 +1659,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1079",
@@ -1612,7 +1684,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1080",
@@ -1632,7 +1705,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1081",
@@ -1655,7 +1729,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1082",
@@ -1681,7 +1756,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1083",
@@ -1706,7 +1782,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1084",
@@ -1732,7 +1809,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1085",
@@ -1755,7 +1833,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1086",
@@ -1780,7 +1859,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1087",
@@ -1802,7 +1882,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1088",
@@ -1823,7 +1904,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1089",
@@ -1847,7 +1929,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1090",
@@ -1871,7 +1954,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1091",
@@ -1893,7 +1977,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1092",
@@ -1914,7 +1999,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1093",
@@ -1934,7 +2020,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1094",
@@ -1959,7 +2046,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1095",
@@ -1984,7 +2072,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1096",
@@ -2005,7 +2094,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1097",
@@ -2024,7 +2114,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1098",
@@ -2042,7 +2133,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1099",
@@ -2061,7 +2153,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1100",
@@ -2091,7 +2184,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1101",
@@ -2114,7 +2208,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1102",
@@ -2134,7 +2229,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1103",
@@ -2160,7 +2256,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1104",
@@ -2189,7 +2286,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1105",
@@ -2213,7 +2311,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1106",
@@ -2239,7 +2338,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1107",
@@ -2262,7 +2362,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1108",
@@ -2284,7 +2385,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1109",
@@ -2306,7 +2408,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1110",
@@ -2338,7 +2441,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1111",
@@ -2366,7 +2470,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1112",
@@ -2395,7 +2500,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1113",
@@ -2427,7 +2533,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1114",
@@ -2447,7 +2554,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1115",
@@ -2476,7 +2584,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1116",
@@ -2501,7 +2610,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1117",
@@ -2530,7 +2640,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1118",
@@ -2553,7 +2664,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1119",
@@ -2575,7 +2687,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1120",
@@ -2604,7 +2717,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1121",
@@ -2628,7 +2742,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1122",
@@ -2657,7 +2772,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1123",
@@ -2687,7 +2803,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1124",
@@ -2713,7 +2830,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1125",
@@ -2738,7 +2856,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1126",
@@ -2762,7 +2881,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1127",
@@ -2789,7 +2909,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1128",
@@ -2816,7 +2937,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1129",
@@ -2847,7 +2969,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1130",
@@ -2878,7 +3001,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1131",
@@ -2907,7 +3031,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1132",
@@ -2931,7 +3056,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1133",
@@ -2959,7 +3085,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1134",
@@ -2988,7 +3115,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1135",
@@ -3009,7 +3137,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1136",
@@ -3033,7 +3162,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1137",
@@ -3055,7 +3185,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1138",
@@ -3077,7 +3208,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1139",
@@ -3103,7 +3235,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1140",
@@ -3128,7 +3261,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1141",
@@ -3152,7 +3286,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1142",
@@ -3174,7 +3309,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1143",
@@ -3198,7 +3334,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1144",
@@ -3224,7 +3361,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1145",
@@ -3246,7 +3384,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1146",
@@ -3272,7 +3411,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1147",
@@ -3295,7 +3435,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1150",
@@ -3320,7 +3461,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1155",
@@ -3346,7 +3488,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1156",
@@ -3373,7 +3516,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1157",
@@ -3395,7 +3539,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1158",
@@ -3419,7 +3564,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1159",
@@ -3439,7 +3585,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1160",
@@ -3463,7 +3610,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1162",
@@ -3489,7 +3637,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1163",
@@ -3516,7 +3665,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1164",
@@ -3540,7 +3690,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1165",
@@ -3568,7 +3719,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1166",
@@ -3594,7 +3746,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1167",
@@ -3618,7 +3771,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1168",
@@ -3643,7 +3797,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1169",
@@ -3667,7 +3822,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1170",
@@ -3691,7 +3847,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1171",
@@ -3715,7 +3872,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1172",
@@ -3740,7 +3898,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1173",
@@ -3762,7 +3921,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1174",
@@ -3787,7 +3947,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1175",
@@ -3809,7 +3970,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1176",
@@ -3833,7 +3995,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1177",
@@ -3854,7 +4017,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1178",
@@ -3876,7 +4040,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1179",
@@ -3902,7 +4067,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1180",
@@ -3922,7 +4088,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1181",
@@ -3943,7 +4110,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1182",
@@ -3964,7 +4132,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1183",
@@ -3983,7 +4152,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1184",
@@ -4004,7 +4174,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1185",
@@ -4025,7 +4196,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1186",
@@ -4044,7 +4216,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1190",
@@ -4064,7 +4237,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1191",
@@ -4086,7 +4260,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1192",
@@ -4110,7 +4285,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1193",
@@ -4135,7 +4311,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1199",
@@ -4160,7 +4337,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1200",
@@ -4180,7 +4358,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1204",
@@ -4197,7 +4376,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1205",
@@ -4215,7 +4395,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1206",
@@ -4232,7 +4413,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1207",
@@ -4256,7 +4438,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1208",
@@ -4276,7 +4459,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1209",
@@ -4304,7 +4488,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1210",
@@ -4329,7 +4514,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1211",
@@ -4356,7 +4542,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1212",
@@ -4378,7 +4565,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1213",
@@ -4405,7 +4593,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1214",
@@ -4429,7 +4618,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1215",
@@ -4452,7 +4642,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1216",
@@ -4476,7 +4667,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1217",
@@ -4493,7 +4685,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1218",
@@ -4510,7 +4703,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1219",
@@ -4534,7 +4728,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1220",
@@ -4558,7 +4753,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1221",
@@ -4579,7 +4775,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1222",
@@ -4606,7 +4803,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1223",
@@ -4626,7 +4824,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1224",
@@ -4647,7 +4846,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1225",
@@ -4668,7 +4868,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1226",
@@ -4692,7 +4893,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1227",
@@ -4718,7 +4920,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1228",
@@ -4743,7 +4946,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1229",
@@ -4766,7 +4970,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1230",
@@ -4788,7 +4993,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1231",
@@ -4812,7 +5018,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1232",
@@ -4834,7 +5041,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1233",
@@ -4854,7 +5062,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1234",
@@ -4871,7 +5080,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1235",
@@ -4895,7 +5105,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1236",
@@ -4916,7 +5127,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1237",
@@ -4940,7 +5152,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1238",
@@ -4962,7 +5175,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1239",
@@ -4983,7 +5197,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1240",
@@ -5005,7 +5220,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1241",
@@ -5027,7 +5243,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1242",
@@ -5050,7 +5267,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1243",
@@ -5068,7 +5286,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1244",
@@ -5086,7 +5305,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1245",
@@ -5106,7 +5326,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1246",
@@ -5128,7 +5349,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1247",
@@ -5149,7 +5371,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1248",
@@ -5173,7 +5396,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1249",
@@ -5193,7 +5417,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1250",
@@ -5214,7 +5439,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1251",
@@ -5235,7 +5461,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1252",
@@ -5256,7 +5483,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1253",
@@ -5280,7 +5508,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1254",
@@ -5303,7 +5532,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1255",
@@ -5330,7 +5560,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1256",
@@ -5350,7 +5581,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1257",
@@ -5374,7 +5606,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1258",
@@ -5394,7 +5627,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1260",
@@ -5417,7 +5651,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1261",
@@ -5439,7 +5674,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1262",
@@ -5470,7 +5706,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1263",
@@ -5493,7 +5730,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1264",
@@ -5512,7 +5750,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1265",
@@ -5533,7 +5772,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1266",
@@ -5556,7 +5796,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1267",
@@ -5577,7 +5818,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1268",
@@ -5600,7 +5842,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1269",
@@ -5621,7 +5864,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1270",
@@ -5644,7 +5888,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1271",
@@ -5664,7 +5909,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1272",
@@ -5686,7 +5932,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1273",
@@ -5708,7 +5955,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1275",
@@ -5731,7 +5979,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1276",
@@ -5753,7 +6002,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1277",
@@ -5771,7 +6021,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1278",
@@ -5789,7 +6040,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1279",
@@ -5813,7 +6065,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1280",
@@ -5835,7 +6088,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1281",
@@ -5852,7 +6106,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1282",
@@ -5869,7 +6124,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1283",
@@ -5892,7 +6148,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1284",
@@ -5913,7 +6170,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1285",
@@ -5936,7 +6194,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1287",
@@ -5958,7 +6217,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1288",
@@ -5981,7 +6241,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1289",
@@ -6009,7 +6270,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1290",
@@ -6028,7 +6290,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1293",
@@ -6051,7 +6314,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1294",
@@ -6073,7 +6337,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1295",
@@ -6096,7 +6361,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1296",
@@ -6115,7 +6381,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1297",
@@ -6136,7 +6403,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1298",
@@ -6159,7 +6427,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1299",
@@ -6187,7 +6456,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1300",
@@ -6204,7 +6474,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1301",
@@ -6221,7 +6492,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1302",
@@ -6239,7 +6511,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1307",
@@ -6262,7 +6535,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1308",
@@ -6282,7 +6556,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1309",
@@ -6301,7 +6576,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1310",
@@ -6322,7 +6598,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1311",
@@ -6349,7 +6626,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1312",
@@ -6370,7 +6648,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1316",
@@ -6392,7 +6671,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1317",
@@ -6420,7 +6700,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1318",
@@ -6440,7 +6721,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1319",
@@ -6465,7 +6747,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1320",
@@ -6491,7 +6774,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1321",
@@ -6515,7 +6799,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1322",
@@ -6534,7 +6819,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1323",
@@ -6554,7 +6840,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1324",
@@ -6572,7 +6859,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1325",
@@ -6589,7 +6877,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1328",
@@ -6612,7 +6901,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1329",
@@ -6634,7 +6924,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1330",
@@ -6653,7 +6944,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1331",
@@ -6674,7 +6966,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1332",
@@ -6698,7 +6991,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1335",
@@ -6718,7 +7012,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1336",
@@ -6735,7 +7030,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1337",
@@ -6758,7 +7054,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1338",
@@ -6780,7 +7077,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1339",
@@ -6802,7 +7100,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1340",
@@ -6819,7 +7118,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1343",
@@ -6842,7 +7142,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1344",
@@ -6865,7 +7166,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1345",
@@ -6888,7 +7190,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1346",
@@ -6910,7 +7213,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1347",
@@ -6931,7 +7235,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1348",
@@ -6952,7 +7257,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1349",
@@ -6971,7 +7277,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1350",
@@ -6994,7 +7301,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1351",
@@ -7016,7 +7324,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1352",
@@ -7036,7 +7345,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1353",
@@ -7057,7 +7367,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1354",
@@ -7078,7 +7389,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1355",
@@ -7096,7 +7408,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1356",
@@ -7114,7 +7427,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1357",
@@ -7135,7 +7449,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1358",
@@ -7153,7 +7468,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1359",
@@ -7174,7 +7490,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1360",
@@ -7194,7 +7511,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1361",
@@ -7213,7 +7531,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1362",
@@ -7231,7 +7550,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1363",
@@ -7251,7 +7571,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1364",
@@ -7274,7 +7595,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1365",
@@ -7293,7 +7615,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1369",
@@ -7313,7 +7636,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1371",
@@ -7334,7 +7658,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1374",
@@ -7356,7 +7681,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1376",
@@ -7377,7 +7703,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1379",
@@ -7397,7 +7724,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1380",
@@ -7419,7 +7747,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1381",
@@ -7440,7 +7769,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1382",
@@ -7465,7 +7795,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1383",
@@ -7487,7 +7818,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1387",
@@ -7505,7 +7837,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1388",
@@ -7523,7 +7856,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1389",
@@ -7545,7 +7879,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1390",
@@ -7571,7 +7906,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1391",
@@ -7592,7 +7928,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1392",
@@ -7613,7 +7950,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1393",
@@ -7633,7 +7971,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1394",
@@ -7652,7 +7991,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1395",
@@ -7673,7 +8013,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1396",
@@ -7696,7 +8037,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1397",
@@ -7717,7 +8059,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1398",
@@ -7740,7 +8083,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1399",
@@ -7760,7 +8104,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1400",
@@ -7780,7 +8125,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1401",
@@ -7801,7 +8147,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1402",
@@ -7820,7 +8167,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1701",
@@ -7846,7 +8194,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1702",
@@ -7874,7 +8223,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1801",
@@ -7898,7 +8248,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1802",
@@ -7934,7 +8285,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1803",
@@ -7956,7 +8308,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1804",
@@ -7992,7 +8345,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1805",
@@ -8027,7 +8381,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WIND"
     },
     {
       "id": "1806",
@@ -8051,7 +8406,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "DARK"
     },
     {
       "id": "1807",
@@ -8078,7 +8434,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1808",
@@ -8101,7 +8458,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1809",
@@ -8126,7 +8484,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1810",
@@ -8148,7 +8507,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "FIRE"
     },
     {
       "id": "1811",
@@ -8170,7 +8530,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "LIGHT"
     },
     {
       "id": "1812",
@@ -8196,7 +8557,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": "WATER"
     },
     {
       "id": "1907",
@@ -8215,7 +8577,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1909",
@@ -8233,7 +8596,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1910",
@@ -8250,7 +8614,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1911",
@@ -8270,7 +8635,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1913",
@@ -8287,7 +8653,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1914",
@@ -8304,7 +8671,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1916",
@@ -8321,7 +8689,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1917",
@@ -8340,7 +8709,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "1919",
@@ -8359,7 +8729,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "4031",
@@ -8378,7 +8749,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     },
     {
       "id": "9000",
@@ -8397,7 +8769,8 @@
       "attackType": "",
       "score": 0,
       "notes": "名称来自 LandosolRoster；黎明界决策字段待补充。",
-      "references": {}
+      "references": {},
+      "attribute": null
     }
   ]
 }
