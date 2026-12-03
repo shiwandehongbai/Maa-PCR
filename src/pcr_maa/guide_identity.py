@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 import cv2
 import numpy as np
-from .labyrinth.character_recognition import load_character_pack
+from .character.catalog import load_character_pack
 
 SOURCE_SHA256 = '2ded6c8e580975fd1f7af315bce861aaa222e995be2cf7838eb6821ed8c740b5'
 SOURCE_74_SHA256 = 'c67f76df9c787027ba06c9f446b084fa519eaf774b59ffe2508f6bc90bc5bfc6'

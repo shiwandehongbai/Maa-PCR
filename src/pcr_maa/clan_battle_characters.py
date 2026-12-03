@@ -10,7 +10,7 @@ from maa.custom_recognition import CustomRecognition
 
 from .guide_trial_characters import GuideTrialCharacters
 from .frame_recognition import same_frame_context
-from .labyrinth.character_recognition import load_character_pack
+from .character.catalog import load_character_pack
 
 
 def box_inside_roi(box, roi):

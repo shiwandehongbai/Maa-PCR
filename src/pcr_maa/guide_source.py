@@ -97,7 +97,7 @@ def prepare_image(raw, source_url, stage, crop, locator, retrieved_on):
     from io import BytesIO
     from PIL import Image
     from .guide_identity import resolve_portrait
-    from .labyrinth.character_recognition import load_character_pack
+    from .character.catalog import load_character_pack
     parts = urlsplit(source_url)
     if (parts.scheme != 'https' or not parts.hostname or parts.username or parts.password
             or not re.fullmatch(r'红焰深域 8-([1-9]|10)', stage) or not locator or len(locator) > 350):

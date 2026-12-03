@@ -301,7 +301,7 @@ def table_details(words, table, members, frame=None):
 
 def build_page_jobs(frames, evidence, period, recognize):
     import cv2
-    from .labyrinth.character_recognition import load_character_pack
+    from .character.catalog import load_character_pack
     entries, images, _ = load_character_pack()
     jobs, seen, records = [], set(), []
     for at, path, original in frames:

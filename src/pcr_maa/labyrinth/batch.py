@@ -11,9 +11,9 @@ from .routes import select_route,Route
 from .records import RunRecord
 from .timing import Timings
 from .snapshots import OpeningSnapshot
-
-class BatchStopped(RuntimeError):
-    pass
+# The exception lives in the shared character layer; re-exported for every
+# existing importer of this module.
+from ..character.catalog import BatchStopped
 
 def current_position_basis(observation):
     """Minimum independent local evidence, not a graph or target qualification.

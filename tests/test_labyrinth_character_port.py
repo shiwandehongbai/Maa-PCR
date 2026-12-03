@@ -73,9 +73,10 @@ def test_full_names_do_not_collapse_seasonal_variants_or_unknown():
 
 def test_name_index_tracks_catalog_replacement_and_profile_names(tmp_path, monkeypatch):
     import os
-    from pcr_maa.labyrinth import character_recognition
+    from pcr_maa.character import catalog
 
-    monkeypatch.setattr(character_recognition, 'PACK', tmp_path)
+    # PACK moved to the shared character layer; patch it where it is read.
+    monkeypatch.setattr(catalog, 'PACK', tmp_path)
     path = tmp_path / 'characters.landosolroster.json'
     people = [
         {'id': '1183', 'name': 'Pair A', 'aliases': ['Combined', 'Collides']},

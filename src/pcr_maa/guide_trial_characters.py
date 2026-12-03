@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 from maa.custom_recognition import CustomRecognition
 from .guide_trial import TEAM, STARS, correct_team, team_matches
-from .labyrinth.character_recognition import load_character_pack, member_slots
+from .character.catalog import load_character_pack
+from .labyrinth.character_recognition import member_slots
 
 
 class GuideTrialCharacters(CustomRecognition):

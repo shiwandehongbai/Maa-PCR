@@ -17,8 +17,9 @@ ALIASES={'步美(怪盗)':'1215','佩可莉姆(圣诞节)':'1279','优衣(礼服
     '比莉斯塔(超负荷)':'1212'}
 
 def normalized_name(value):
-    value=unicodedata.normalize('NFKC',value)
-    return re.sub(r'\s+', '', value.replace('（','(').replace('）',')'))
+    # One implementation: the shared character layer owns name folding.
+    from ..character.catalog import normalized_name as fold
+    return fold(value)
 
 def resolve_role_name(value,optimizer):
     from .character_recognition import canonical_id,load_character_pack
