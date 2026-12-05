@@ -744,7 +744,7 @@
       "license": "CC-BY-NC-SA-4.0",
       "author": "wbero and project contributors; MAA PCR adaptation contributors",
       "upstream": [],
-      "local_sha256": "1b856be249d99c062b3a9d83ce5e96050347570dfaad841c9533be7194149e20",
+      "local_sha256": "318df11e5251b2d55a5a68f7a110d3dc031c63d786b245601f55089120c81b24",
       "production_runtime": true,
       "upstream_updates": [
         {
@@ -765,7 +765,7 @@
       "license": "CC-BY-NC-SA-4.0",
       "author": "wbero and project contributors; MAA PCR adaptation contributors",
       "upstream": [],
-      "local_sha256": "285c6148a6745bd41cc734c956c93efbcfcc0b7f6907809432b0ffcf2c6cdcf8",
+      "local_sha256": "0232b141aa560e3324478371910a814d01b230b973a55736039aeb893de2e017",
       "production_runtime": true,
       "upstream_updates": [
         {
@@ -8837,7 +8837,7 @@
     },
     {
       "local": "src/pcr_maa/database/common_cn.py",
-      "local_sha256": "1b856be249d99c062b3a9d83ce5e96050347570dfaad841c9533be7194149e20",
+      "local_sha256": "318df11e5251b2d55a5a68f7a110d3dc031c63d786b245601f55089120c81b24",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
@@ -8855,7 +8855,7 @@
     },
     {
       "local": "src/pcr_maa/character/facts.py",
-      "local_sha256": "285c6148a6745bd41cc734c956c93efbcfcc0b7f6907809432b0ffcf2c6cdcf8",
+      "local_sha256": "0232b141aa560e3324478371910a814d01b230b973a55736039aeb893de2e017",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
