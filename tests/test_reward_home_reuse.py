@@ -6,7 +6,79 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pcr_maa import native, rewards
+from pcr_maa import native, player_log, rewards
+
+
+@pytest.mark.parametrize('page_verified', [True, False])
+def test_unknown_mission_state_never_claims_and_only_shares_a_verified_page(
+        reward_pass, tmp_path, monkeypatch, page_verified):
+    tasker, calls, _ = reward_pass
+    run = native.run
+    frame = np.full((720, 1280, 3), 43, dtype=np.uint8)
+    tasker.controller.cached_image = frame
+    seen = []
+
+    def read(tasker, entry, **options):
+        if entry == 'RewardsMissionsRead':
+            calls.append(entry)
+            matched = 'RewardsMissionsPage' if page_verified else entry
+            return dict(native_ok=True, task_id=25, nodes=[dict(name=matched, completed=True)])
+        return run(tasker, entry, **options)
+
+    monkeypatch.setattr(native, 'run', read)
+    player_log.configure(tmp_path, 'a' * 32, 'daily', emit=seen.append)
+    try:
+        report = rewards.claim_rewards(tasker, execute=True)
+        frame.fill(211)
+        player_log.capture(tasker, 'stopped')
+    finally:
+        player_log.close()
+
+    assert not report['items']['missions']['claim_attempted']
+    assert report['error'] == 'Reward page or claimable state unknown'
+    assert calls == ['RewardsHomeRead', 'RewardsMissionsOpenStart', 'RewardsMissionsRead']
+    diagnostic, = [ev for ev in seen if ev['event'] == 'diagnostic']
+    assert diagnostic['last_task'] == 25 and diagnostic['input_state'] == 'not_sent'
+    images = [ev for ev in seen if ev['event'] == 'image']
+    if page_verified:
+        picture, = images
+        assert picture['role'] == 'reference' and picture['task_id'] == 25
+        image = tmp_path / '.runtime/player-logs/daily' / ('a' * 32) / picture['name']
+        assert (native.read_image(image) == 43).all()
+    else:
+        assert not images and '未确认奖励页' in diagnostic['missing_failure']
+
+
+@pytest.mark.parametrize('page,edge_values,expected', [
+    (True, (165, 165), 'RewardsMissionsEmpty'),
+    (True, (240, 240), 'RewardsMissionsPage'),
+    (True, (165, 0), 'RewardsMissionsPage'),
+    (False, (165, 165), None),
+])
+def test_mission_readback_uses_two_dimmed_edges_only_on_verified_page(
+        tmp_path, monkeypatch, page, edge_values, expected):
+    import cv2
+    from pcr_maa.replay import SavedImages
+
+    monkeypatch.setattr(native, 'ROOT', tmp_path)
+    monkeypatch.setattr(native, 'RUNTIME', tmp_path / 'maa')
+    hsv = np.zeros((720, 1280, 3), dtype=np.uint8)
+    if page:
+        hsv[80:88, 360:368] = (0, 255, 225)
+    for x, value in zip((1010, 1228), edge_values):
+        hsv[570:578, x:x + 8] = (110, 220, value)
+    controller = SavedImages([[cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)]])
+    resource = native.load_resource()
+    # Represent the existing page proof by a color mark in this synthetic frame.
+    assert resource.override_pipeline({
+        'RewardsMissionsPage': dict(recognition='ColorMatch', roi=[360, 80, 8, 8],
+            method=40, lower=[0, 250, 220], upper=[2, 255, 230], count=60),
+        'RewardsMissionsRead': dict(timeout=400),
+    })
+    receipt = native.run(native.bind(resource, controller), 'RewardsMissionsRead')
+    for node in ('RewardsMissionsReady', 'RewardsMissionsEmpty', 'RewardsMissionsPage'):
+        assert rewards.completed(receipt, node) == (node == expected), receipt
+    assert not controller.clicks and not controller.swipes
 
 
 @pytest.fixture

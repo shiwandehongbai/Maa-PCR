@@ -1805,15 +1805,29 @@ class MaaCharacters:
 
 
     def probe(self,batch,page,*,roster=None):
-        """One pure native read for optional same-page successor comparison."""
-        batch.checkpoint()
-        try:observation,_=self.run('Read',dict(mode='read',page=page,roster=list(roster) if roster else None))
-        except BatchStopped as error:
+        """Read an optional same-page successor within the caller's deadline."""
+        from .. import native
+
+        params = dict(mode='read', page=page, roster=list(roster) if roster else None)
+        for attempt in range(CHARACTER_READ_STALL_RETRIES + 1):
             batch.checkpoint()
-            if error.args not in (('game_session_readback_unknown',),('character_readback_unknown',)):raise
-            return None
-        batch.checkpoint()
-        return observation
+            try:
+                with native.bounded(READ_TIMEOUT_SECONDS):
+                    observation, _ = self.run('Read', params)
+            except BatchStopped as error:
+                batch.checkpoint()
+                if error.args not in (('game_session_readback_unknown',), ('character_readback_unknown',)):
+                    raise
+                return None
+            except RuntimeError as error:
+                batch.checkpoint()
+                if (attempt >= CHARACTER_READ_STALL_RETRIES
+                        or not native.retry_after_stall(error, self.tasker)
+                        or native.active_now() >= native.RUN_DEADLINE.get()):
+                    raise
+                continue
+            batch.checkpoint()
+            return observation
 
     def wait_for(self,batch,page,predicate,*,roster=None,expected_roster=None,timeout=12,members_only=False):
 

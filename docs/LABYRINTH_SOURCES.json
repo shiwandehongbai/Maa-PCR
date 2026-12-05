@@ -492,7 +492,7 @@
           "sha256": "689293e2a9d7ca87d8fc19ba26b4f7939d4a628b4f19828ac6f50c2ceea41b9c"
         }
       ],
-      "local_sha256": "a187b819dab786cda5aca0b692cf41a30a2c3156edefa84834114f8728fc2d4f",
+      "local_sha256": "7c18d19073786ebfd8356f6920abf6e7dd446be211f32bf93758835009a07cfc",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true
     },
@@ -573,7 +573,7 @@
           "sha256": "e7da2292dc287a47f8884ed646060e2d01ad7ae61a17ceadb338d73c4ac8db10"
         }
       ],
-      "local_sha256": "2aa0427c301dbe6353e6f1a0e598926369562a5dba64412aaae36361fa9174eb",
+      "local_sha256": "ea798e45bc0fd5b6f39b9d608d58c2d75aa4b143cdb6d4eafc02bc1d5cd529aa",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true
     },
@@ -8618,7 +8618,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/character_recognition.py",
-      "local_sha256": "a187b819dab786cda5aca0b692cf41a30a2c3156edefa84834114f8728fc2d4f",
+      "local_sha256": "7c18d19073786ebfd8356f6920abf6e7dd446be211f32bf93758835009a07cfc",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
@@ -8774,7 +8774,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/rewards.py",
-      "local_sha256": "2aa0427c301dbe6353e6f1a0e598926369562a5dba64412aaae36361fa9174eb",
+      "local_sha256": "ea798e45bc0fd5b6f39b9d608d58c2d75aa4b143cdb6d4eafc02bc1d5cd529aa",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },

@@ -64,11 +64,18 @@ class ActivityEntryAbsent(CustomRecognition):
                 if not closed or not closed.hit:
                     if not self.target:
                         return None
-                    # In the single-event layout, 驾车游 sits immediately left of the only event.
                     other = 'EventRevivalLabel' if self.target == 'current' else 'EventStoryActivityLabel'
                     label = context.run_recognition(other, argv.image, {other: {'roi': [490, 557, 120, 55]}})
+                    if not (label and label.hit):
+                        return None
                     car = context.run_recognition('EventSingleAdventureCar', argv.image)
-                    if not (label and label.hit and car and car.hit):
+                    if not (car and car.hit):
+                        # The abyss tile can occupy this slot and shift 驾车游 one slot left.
+                        abyss = context.run_recognition('AbyssAdventureEntryLabel', argv.image)
+                        if abyss and abyss.hit:
+                            car = context.run_recognition('EventSingleAdventureCar', argv.image,
+                                {'EventSingleAdventureCar': {'roi': [253, 572, 106, 47]}})
+                    if not (car and car.hit):
                         return None
                     screen = context.run_recognition('ScreenOCR', argv.image)
                     words = (screen.raw_detail or {}).get('all', []) if screen and screen.hit else []

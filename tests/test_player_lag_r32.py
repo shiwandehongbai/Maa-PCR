@@ -95,7 +95,8 @@ def test_wait_changes_never_raise_input_budgets_or_weaken_ocr():
                            'ExecLevelUpTitle','ExecLevelUpBody','ExecLevelUpButton','ExecLevelUpDismiss',
                            'ExecMaxExpPanel','ExecMaxExpTitle','ExecMaxExpBody','ExecMaxExpUnavailable','ExecMaxExpGuard','ExecMaxExpDismiss'},
   'rewards.json':{'RewardsMissionsAfterClose','RewardsMissionsLevelUpDismiss',
-                  'RewardsGiftsAfterClose','RewardsGiftsLevelUpDismiss'},
+                  'RewardsGiftsAfterClose','RewardsGiftsLevelUpDismiss',
+                  'RewardsMissionDisabledRight','RewardsMissionDisabledLabelOrEdge'},
   'schedule_onekey.json':{'OneKeyDo_mana_skip_finish','OneKeyDo_exp_skip_finish',
                          'OneKeyInput_mana_skip_finish','OneKeyInput_exp_skip_finish','OneKeySkipResultReady',
                          'OneKeyDo_mana_max_exp_dismiss','OneKeyDo_exp_max_exp_dismiss',
@@ -156,6 +157,10 @@ def test_wait_changes_never_raise_input_budgets_or_weaken_ocr():
           | ({'timeout':60000} if node.get('timeout')==60000 else {})
           for name,node in pipeline.items()
           if isinstance(node,dict) and name!='PresetReadbackStart' and name not in added}
+  if filename=='rewards.json':
+   for prefix in ('RewardsMissions','RewardsGifts'):
+    assert guards[prefix+'Read']['on_error'].pop(0)==prefix+'Page'
+    assert guards[prefix+'Page']['action'] in (None,'DoNothing')
   if filename=='event.json':
    assert pipeline['EventCountGlyph']==dict(recognition='ColorMatch',roi=[1022,538,115,25],
        method=4,lower=[215,215,215],upper=[255,255,255],count=1,connected=True,next=[])

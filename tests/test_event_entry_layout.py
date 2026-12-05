@@ -97,6 +97,33 @@ def test_missing_entry_needs_positive_closed_layout_evidence(closed):
     assert (result is not None) is closed
 
 
+@pytest.mark.parametrize('car_slot,abyss,story,target_cue,closed', [
+    ('middle', False, True, False, True),
+    ('left', True, True, False, True),
+    ('left', False, True, False, False),
+    (None, True, True, False, False),
+    ('left', True, False, False, False),
+    ('left', True, True, True, False),
+])
+def test_single_story_layout_proves_revival_absent(car_slot, abyss, story, target_cue, closed):
+    class LayoutContext(Context):
+        def run_recognition(self, name, image, override=None):
+            if name == 'EventStoryActivityLabel':
+                return SimpleNamespace(hit=story)
+            if name == 'AbyssAdventureEntryLabel':
+                return SimpleNamespace(hit=abyss)
+            if name == 'EventSingleAdventureCar':
+                slot = 'left' if override == {name: {'roi': [253, 572, 106, 47]}} else 'middle'
+                return SimpleNamespace(hit=car_slot == slot)
+            return super().run_recognition(name, image)
+
+    words = [word('剧情活动', [500, 580, 96, 29])]
+    if target_cue:
+        words.append(word('复 刻', [370, 575, 55, 27], score=.3))
+    result = ActivityEntryAbsent('event', 'revival').analyze(LayoutContext(words), SimpleNamespace(image=None))
+    assert (result is not None) is closed
+
+
 @pytest.mark.parametrize('cue', ['', '剧情活动', '复刻', '联动讨伐'])
 def test_closed_layout_checks_event_cues_across_the_whole_frame_even_at_low_confidence(cue):
     words = [word(text, [left + 1, top + 1, 10, 10])

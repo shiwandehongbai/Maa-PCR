@@ -6,8 +6,35 @@ import pytest
 from pcr_maa.labyrinth import autoplay, rewards, scene, shop_execution
 from pcr_maa.labyrinth.batch import BatchStopped
 from pcr_maa.labyrinth.scene import Scene
-from test_labyrinth_autoplay import receipt
+from test_labyrinth_autoplay import Actions, make, receipt, route_for
 from test_labyrinth_reward_shop_upstream import harness
+
+
+REFLOW_PICKERS = {
+    'reflow': ['1089', '1088', '1090', '1091', '1092'],
+    'reflow_scrolled_past': ['1088', '1090', '1091', '1092', '1093'],
+    'reflow_reordered': ['1089', '1088', '1091', '1090', '1092'],
+    'reflow_missing_slot': ['1089', '1088', '1090', '1091', '1092'],
+    'reflow_untrusted_slot': ['1089', '1093', '1088', '1090', '1091'],
+    'reflow_wrap': ['1061', '1062', '1063', '1064', '1065',
+                    '1089', '1088', '1090', '1091', '1092', '1093'],
+}
+
+
+@pytest.mark.parametrize('before,after,accepted', [
+    (['a', 'A', 'b', 'B', 'c'], ['a', 'b', None, 'c'], False),
+    (['a', 'A', 'b', 'B', 'c'], ['a', 'b', 'c'], True),
+    (['a', 'A', 'b', 'c'], ['a', 'b', 'c'], True),
+])
+def test_reflow_confirms_every_invitee_visible_before_dispatch(before, after, accepted):
+    invited = {'A', 'B'}
+
+    def cards(roles, selected=()):
+        return [dict(character_id=role, trusted=role is not None,
+                     selected=role in selected, box=[82 + 141 * index, 189, 130, 130])
+                for index, role in enumerate(roles)]
+
+    assert rewards._picker_selection_removed(cards(before, invited), cards(after), invited) is accepted
 
 
 class ChoiceImprints:
@@ -22,22 +49,35 @@ class ChoiceImprints:
         batch.checkpoint()
         if page == 'joined':
             return dict(roles_joined=self.joined), receipt()
-        offered = ['1088', '1089', '1071'] if self.following == 'tail' else ['1071', '1088', '1089']
-        if self.invited and self.following not in ('same_cards', 'untrusted_change', 'reordered'):
-            offered = [role for role in offered if role not in self.invited]
-        if self.invited and self.following == 'reordered':
-            offered = list(reversed(offered))
+        if self.following in REFLOW_PICKERS:
+            offered = ['1072', '1089', '1071', '1088', '1090', '1091']
+            if self.following == 'reflow_wrap':
+                offered = ['1060', '1061', '1062', '1063', '1064', '1065', *offered[1:]]
+            if self.invited:
+                offered = REFLOW_PICKERS[self.following]
+        else:
+            offered = ['1088', '1089', '1071'] if self.following == 'tail' else ['1071', '1088', '1089']
+            if self.invited and self.following not in ('same_cards', 'untrusted_change', 'reordered'):
+                offered = [role for role in offered if role not in self.invited]
+            if self.invited and self.following == 'reordered':
+                offered = list(reversed(offered))
         result = dict(page='opening', stable=self.following != 'unstable', count=len(self.selected),
                     required_count=4 if self.following == 'invalid_count' and self.invited else 1,
                     filter='FIRE' if self.invited and self.following == 'changed_filter' else 'ALL',
                     scrollbar=dict(visible=True, can_scroll=True,
-                        position=(.5 if self.following == 'scrolled' else .015 if self.following == 'rebounded' else 0.0)
+                        position=(.5 if self.following in REFLOW_PICKERS or self.following == 'scrolled'
+                                  else .015 if self.following == 'rebounded' else 0.0)
                             if self.invited else 0.0),
                     selected=self.selected[:], cards=[dict(character_id=role, trusted=True,
-                    selected=role in self.selected, box=[80 + 140 * i, 180, 130, 130])
+                    selected=role in self.selected, box=[82 + 141 * (i % 8), 189 + 141 * (i // 8), 130, 130])
                     for i, role in enumerate(offered)])
         if self.invited and self.following == 'untrusted_change':
             result['cards'][0].update(character_id=None, trusted=False)
+        if self.invited and self.following == 'reflow_missing_slot':
+            for card in result['cards'][1:]:
+                card['box'][0] += 141
+        if self.invited and self.following == 'reflow_untrusted_slot':
+            result['cards'][1].update(character_id=None, trusted=False)
         return result, receipt()
 
     def probe(self, batch, page):
@@ -92,7 +132,7 @@ def setup_rounds(monkeypatch, following='next', joined=('1071', '1088')):
     return actions, characters
 
 
-@pytest.mark.parametrize('following', ['next', 'rebounded', 'tail'])
+@pytest.mark.parametrize('following', ['next', 'rebounded', 'tail', 'reflow', 'reflow_wrap'])
 @pytest.mark.parametrize('joined', [('1071', '1088'), ('1088',), ('wrong',)])
 def test_two_one_person_imprints_do_not_finish_at_the_first_invitation(monkeypatch, joined, following):
     actions, characters = setup_rounds(monkeypatch, following, joined)
@@ -121,13 +161,45 @@ def test_two_one_person_imprints_do_not_finish_at_the_first_invitation(monkeypat
 
 @pytest.mark.parametrize('following', ['same_cards', 'still_selected', 'unreadable',
                                       'untrusted_change', 'unstable', 'invalid_count',
-                                      'reordered', 'scrolled', 'changed_filter'])
+                                      'reordered', 'scrolled', 'changed_filter',
+                                      'reflow_scrolled_past', 'reflow_reordered',
+                                      'reflow_missing_slot', 'reflow_untrusted_slot'])
 def test_unadvanced_or_unreadable_invitation_never_selects_again(monkeypatch, following):
     actions, characters = setup_rounds(monkeypatch, following)
     with pytest.raises(BatchStopped, match='^role_reward_readback_unknown$'):
         actions.choose_reward('free_role_reward', NS(enter_id=2765), NS(), 'free:1')
     assert [suffix for suffix, _ in characters.calls] == ['ToggleOnce', 'InviteOnce']
     assert not actions.owned and not actions.role_pending
+
+
+def test_reflowed_invitation_finishes_joined_and_continues_route(tmp_path, monkeypatch):
+    _, characters = setup_rounds(monkeypatch, 'reflow')
+    route = route_for([1, 5, 8])
+    pages = [('map', {'area': 1}), ('event', {}), ('free_role_reward', {}), ('joined', {}),
+             ('map', {'area': 1}), ('boss_challenge', {}), ('team', {}),
+             ('battle_victory', {}), ('final_clear', {}), ('home', {})]
+    runner, batch, runtime, navigator, _ = make(tmp_path, route, pages)
+
+    class RouteActions(Actions):
+        accept_joined = autoplay.MaaRunActions.accept_joined
+
+        def choose_reward(self, kind, route, node, reward_id):
+            result = autoplay.MaaRunActions.choose_reward(self, kind, route, node, reward_id)
+            if result['following_scene'].kind == 'joined':
+                self.runtime.advance()
+            return result
+
+    actions = RouteActions(runtime, batch, runner.stamp)
+    actions.tasker, actions.characters = runner.tasker, characters
+    actions.role_pending, actions.acquisition_active = [], False
+    runner.actions = actions
+
+    result = runner.play(route, batch)
+    assert result['clear_verified'] and result['confirmed_nodes'] == [node.block_id for node in route.nodes]
+    assert navigator.previews == [node.block_id for node in route.nodes[:-1]]
+    assert actions.owned == ['1071', '1088'] and not actions.role_pending
+    assert [suffix for suffix, _ in characters.calls] == ['ToggleOnce', 'InviteOnce'] * 2
+    assert runtime.inputs.count('close_reward') == 1
 
 
 def test_stop_after_invitation_does_not_dispatch_the_second_choice(monkeypatch):

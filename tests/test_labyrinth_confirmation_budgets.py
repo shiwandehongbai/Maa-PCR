@@ -387,3 +387,46 @@ def test_confirmation_has_no_retry_without_remaining_budget(slow, monkeypatch):
         assert '停止后空闲=是' in message and '将重读一帧' not in message
     finally:
         native.RUN_DEADLINE.reset(token)
+
+
+@pytest.mark.parametrize('page,stalls,deadline,slots,recovered', [
+    ('opening', (), 60, [12], True),
+    ('opening', (True,), 60, [12, 24], True),
+    ('reward', (True,), 60, [12, 24], True),
+    ('joined', (True,), 60, [12, 24], True),
+    ('opening', (False,), 60, [12], False),
+    ('opening', (True, True), 60, [12, 24], False),
+    ('opening', (True,), 8, [8], False),
+])
+def test_successor_probe_bounds_stall_recovery(slow, page, stalls, deadline, slots, recovered):
+    characters = cr.MaaCharacters.__new__(cr.MaaCharacters)
+    characters.tasker = NS()
+    observation = dict(page=page)
+    reads = []
+    pending_stalls = iter(stalls)
+
+    def run(suffix, params, *, input=False):
+        assert suffix == 'Read' and params['page'] == page and not input
+        reads.append(native.RUN_DEADLINE.get())
+        idle = next(pending_stalls, None)
+        if idle is not None:
+            slow.now = native.RUN_DEADLINE.get()
+            error = RuntimeError('Native task exceeded 90 seconds or inspection deadline')
+            error.native_task = ('LabyCharactersRead', 41)
+            error.native_stop = dict(idle=idle)
+            raise error
+        return observation, {}
+
+    characters.run = run
+    batch = NS(checkpoint=lambda: None)
+    token = native.RUN_DEADLINE.set(deadline)
+    try:
+        if recovered:
+            assert characters.probe(batch, page) is observation
+        else:
+            with pytest.raises(RuntimeError, match='Native task exceeded'):
+                characters.probe(batch, page)
+        assert reads == slots
+        assert native.RUN_DEADLINE.get() == deadline
+    finally:
+        native.RUN_DEADLINE.reset(token)

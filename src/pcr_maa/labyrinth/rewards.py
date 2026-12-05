@@ -107,6 +107,42 @@ def joined_guard(tasker,selected):
     finally:
         if not resource.override_pipeline(original):raise BatchStopped('role_reward_guard_restore_failed')
 
+def _adjacent_picker_cards(left, right):
+    from .character_recognition import VIEWPORTS
+
+    x, y, width, height = left['box']
+    next_x, next_y, _, _ = right['box']
+    if y == next_y:
+        return 0 <= next_x - (x + width) <= width // 4
+    viewport_x, _, viewport_width, _ = VIEWPORTS['opening']
+    return (0 <= next_y - (y + height) <= height // 4
+            and x + width >= viewport_x + viewport_width - width // 2
+            and next_x <= viewport_x + width // 2)
+
+
+def _picker_selection_removed(before, after, invited):
+    """Verify removal of the invited cards visible before the invitation."""
+    # The recognizer only marks a character ID trusted if it is unique in the frame.
+    previous = {card['character_id']: i for i, card in enumerate(before) if card['trusted']}
+    following = {card['character_id']: i for i, card in enumerate(after) if card['trusted']}
+    visible = invited.intersection(previous)
+    anchors = [role for role in previous if role in following]
+    if not visible or anchors != [role for role in following if role in previous]:
+        return False
+
+    verified = set()
+    for left, right in zip(anchors, anchors[1:]):
+        if following[right] != following[left] + 1:
+            continue
+        span = before[previous[left]:previous[right] + 1]
+        removed = span[1:-1]
+        if (removed and all(card['trusted'] and card['selected'] and card['character_id'] in invited for card in removed)
+                and all(_adjacent_picker_cards(a, b) for a, b in zip(span, span[1:]))
+                and _adjacent_picker_cards(after[following[left]], after[following[right]])):
+            verified.update(card['character_id'] for card in removed)
+    return verified == visible
+
+
 class MaaRoleReward:
     def __init__(self,tasker,stamp,*,optimizer=None,timings=None,characters=None):
         self.tasker,self.stamp=tasker,stamp
@@ -166,25 +202,31 @@ class MaaRoleReward:
         clicked=batch.transaction('event_free_role_invite',fields,invite)
         if defer_joined:
             from .scene import MaaSceneRuntime
+            invited=set(selected)
             before=tuple(c.get('character_id') if c.get('trusted') else None for c in current['cards'])
-            visible_selected=set(selected).intersection(before)
+            visible_selected=invited.intersection(before)
             def advanced(value):
                 if value.kind!='free_role_reward':return True
                 actual=chars.probe(batch,'opening')
                 # Another choice imprint resets the picker before the batch JOINED page.
                 if (actual is None or actual.get('stable') is not True
                     or actual.get('count')!=0 or actual.get('selected')
-                    or type(actual.get('required_count')) is not int or not 1<=actual['required_count']<=3):return False
+                    or type(actual.get('required_count')) is not int or not 1<=actual['required_count']<=3
+                    or actual.get('filter')!=current.get('filter') or not visible_selected):return False
                 offered={c.get('character_id') for c in actual['cards'] if c.get('trusted')}
+                if not invited.isdisjoint(offered):return False
                 previous_scroll=current.get('scrollbar',{});following_scroll=actual.get('scrollbar',{})
                 stationary=(previous_scroll==following_scroll or CharacterNavigation.unchanged(
                     {'scrollbar':previous_scroll},{'scrollbar':following_scroll}))
-                return (bool(visible_selected) and set(selected).isdisjoint(offered)
-                    and set(before)-set(selected)-{None}<=offered
-                    and actual.get('filter')==current.get('filter') and stationary
-                    and (len(actual['cards'])<len(before)
-                        or any(role in visible_selected and card.get('trusted') is True and card.get('character_id')!=role
-                            for role,card in zip(before,actual['cards']))))
+                if (stationary and set(before)-invited-{None}<=offered
+                        and (len(actual['cards'])<len(before)
+                            or any(role in visible_selected and card.get('trusted') is True and card.get('character_id')!=role
+                                for role,card in zip(before,actual['cards'])))):
+                    return True
+                # A changed viewport can hide unrelated cards. Require the old
+                # neighbours to touch where the invited cards used to be.
+                return actual.get('filter') is not None and _picker_selection_removed(
+                    current['cards'],actual['cards'],invited)
             after=MaaSceneRuntime(self.tasker,self.stamp,timings=self.timings).wait_for(batch,{'free_role_reward','joined','event_animation'},source='free_role_reward',accept=advanced,timeout=12,reason='role_reward_readback_unknown',acquisition_fields=dict(source='maa',enter_id=enter_id,reward_id=reward_id))
             return batch.observation(self.stamp(operation_id=clicked['operation_id'],**fields,roles_pending=selected,inventory_added=False,selection_pending=True,following_scene=after,native=after.native,input_native=clicked['input_native']),**fields)
         batch.checkpoint();joined,receipt=chars.read(batch,'joined',stable=False)

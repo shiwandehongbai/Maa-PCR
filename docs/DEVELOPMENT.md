@@ -73,6 +73,8 @@ python -X utf8 -B scripts/verify.py all
 
 入口固定使用所在 checkout 作为源码根目录，不依赖调用方当前目录。通过 `--dotnet` 指定 SDK 可执行文件，通过 `--nuget-cache` 指定已有包缓存；不指定时分别使用 PATH 和 `NUGET_PACKAGES`（未设置则为用户 `.nuget/packages`）。入口不安装依赖、不联网恢复、不打包、不连接设备、不复制到玩家安装。缺依赖时先按锁文件单独准备环境，再重新运行。
 
+Linux 上可运行 `public` 范围，但涉及 Windows 平台边界的用例会失败或跳过，结果不能作为发行证据；`gui` 范围明确要求 Windows（含当前用户 DPAPI）。仅需在 Linux 上预览或调整界面时，使用 `scripts/linux-gui-dev.sh` 构建 `linux-x64` 预览程序，步骤见[本地开发环境初始化](DEVELOPMENT_SETUP.md)第 8 节。该预览不启动 Agent、不连接设备，也不能替代本节的 GUI 检查和 Windows CI。
+
 每次运行的命令、退出码、日志、公开测试 XML 和 `result.json` 保存在 `.runtime/verification/<UTC时间>/`；入口创建的合成配置和临时环境也在该目录；现有 Python 夹具仍复用 `.runtime/confirmation-timing-work` 保存原生日志和部分临时文件。GUI 编译产物使用源码工程已忽略的 `bin/obj`。凭据检查需要当前 Windows 用户的 DPAPI，使用合成凭据；若运行权限环境不支持 DPAPI，保留失败日志并在正常用户上下文重跑，不能标成通过。
 
 启动边界测试调用真实 RequestStartAsync 和 Toggle 停止入口，覆盖映射读取期间的停止、设备/配置切换阻止、目标或配置漂移拒绝、取消后重启；断言控制器、Agent 和授权均未创建。它使用合成显示信息与配置，不覆盖已运行任务的后台 StopInternal 清理。

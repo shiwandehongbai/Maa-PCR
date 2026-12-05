@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import cv2
 
-from . import native
+from . import native, player_log
 
 
 def completed(receipt, name):
@@ -36,6 +36,7 @@ def claim_rewards(tasker, *, execute=False, only=None, source='live rewards', co
         if image is None or not native.write_png(path, image):
             raise RuntimeError('Cannot preserve reward evidence: ' + label)
         item['evidence'][label] = str(path)
+        return image
 
     def run(item, entry, *, reset_hits=()):
         receipt = native.run(tasker, entry, reset_hits=reset_hits)
@@ -69,11 +70,13 @@ def claim_rewards(tasker, *, execute=False, only=None, source='live rewards', co
                         'RewardsGifts' + mode + 'Stamina',
                         reset_hits=('RewardsGifts' + mode + 'StaminaToggle',))
             before = run(item, prefix + 'Read')
-            evidence(item, kind + '-before')
+            frame = evidence(item, kind + '-before')
             ready = completed(before, prefix + 'Ready')
             empty = completed(before, prefix + 'Empty')
             deferred = kind == 'gifts' and completed(before, 'RewardsGiftsStaminaDeferred')
             if sum((ready, empty, deferred)) != 1:
+                page_verified = completed(before, prefix + 'Page')
+                player_log.reward_readback_failed(kind, before.get('task_id'), page_verified, frame)
                 raise RuntimeError('Reward page or claimable state unknown')
             item['claimable_before'] = ready
             if deferred:

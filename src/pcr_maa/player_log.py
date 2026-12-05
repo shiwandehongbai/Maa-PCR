@@ -302,12 +302,38 @@ def _action_output(rows):
         return ''
 
 
+def reward_readback_failed(kind, task_id, page_verified, frame):
+    """Report the end of the current pre-claim read before its callback is blocked."""
+    with _lock:
+        state = _state
+        if state is None or state['function'] != 'daily':
+            return
+        state['reward_readback_reported'] = True
+        page = '每日任务' if kind == 'missions' else '礼物'
+        detail = dict(stage='page_readback', stage_label='核对' + page + '领取状态',
+                      operation='daily_reward_state', reason='reward_claim_state_unknown',
+                      input_state='not_sent')
+        if type(task_id) is int and task_id > 0:
+            detail['last_task'] = task_id
+        if page_verified:
+            detail['last_page'] = kind
+        saved = page_verified and 'last_task' in detail and _save_picture(
+            state, frame, 'stopped', f'{page}读回结束后的控制器缓存（task={task_id}）',
+            '控制器截图缓存为空', role='reference', task_id=task_id)
+        if not saved:
+            detail['missing_failure'] = ('未取得本次读回的缓存画面或任务编号'
+                                         if page_verified else '未确认奖励页，未导出未知画面')
+        _emit('diagnostic', **detail)
+
+
 def capture(tasker, outcome):
     """Use existing run evidence; never request a new screenshot during teardown."""
     try:
         with _lock:
             state = _state
             if state is None:
+                return
+            if state.get('reward_readback_reported'):
                 return
             popup = state.get('startup_picture')
             failure = state.get('failure_picture')

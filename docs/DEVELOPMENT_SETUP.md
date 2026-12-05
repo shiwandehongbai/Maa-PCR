@@ -1,6 +1,6 @@
 # 本地开发环境初始化
 
-首次在 Windows 上准备本仓库的开发与验证环境时按本文操作；日常验证范围与契约说明见[开发与验证](DEVELOPMENT.md)。
+首次在 Windows 上准备本仓库的开发与验证环境时按本文操作；日常验证范围与契约说明见[开发与验证](DEVELOPMENT.md)。Windows 是发布与验收环境；Linux 只提供 GUI 界面开发预览（见第 8 节），不生成可发布产物，也不能替代 Windows 检查。
 
 约定：`<仓库>` 指含 `pyproject.toml`、`src/`、`gui/`、`.github/` 的 checkout 根目录。
 版本以 CI 契约为准：**CPython 3.13.16**、**.NET SDK 10.0.101**（Windows x64、PowerShell 7）。
@@ -200,3 +200,54 @@ Start-Process (Join-Path $app 'MFAAvalonia.exe')
 4. **开始任务报「Python 运行环境缺失」**：`.venv` 被删除。
 
 日志里的 `PluginMgr ... native/plugins ... could not be found` 是 MaaFramework 的正常噪音，不影响运行。
+
+## 8. Linux GUI 界面开发（预览，不用于发布）
+
+本节只解决在 Linux 桌面上修改 `gui/MFAAvalonia/**` 后快速查看界面的问题。预览程序不启动 Python Agent、不连接设备、不执行任务，也不生成可发布产物；发行构建、GUI 契约检查和真机验收仍在 Windows 上执行。
+
+### 前提
+
+- Linux x86_64 桌面；本次只在 X11 下验证，Wayland 会话需能通过 XWayland 运行；
+- `rsync`、`curl`；
+- Avalonia 运行库：Debian/Ubuntu/Mint 上的 `libx11-6`、`libice6`、`libsm6`、`libfontconfig1`（桌面版通常已安装）；
+- 首次构建需要网络：脚本按 `global.json` 下载对应版本的 .NET SDK，并从 NuGet 还原包。
+
+### 命令
+
+```bash
+bash scripts/linux-gui-dev.sh          # 增量构建并启动（默认）
+bash scripts/linux-gui-dev.sh build    # 只构建
+bash scripts/linux-gui-dev.sh run      # 只启动
+bash scripts/linux-gui-dev.sh setup    # 只检查环境并安装 SDK
+bash scripts/linux-gui-dev.sh check-running  # 只检查预览是否在运行（自检用）
+```
+
+脚本只写 `.runtime/`：
+
+- SDK 安装到 `.runtime/tools-dotnet/<global.json 版本>`；
+- 源码先复制到 `.runtime/linux-build/gui` 再发布，避免改写仓库中的 `packages.lock.json`；
+- 产物在 `.runtime/linux-gui`，脚本在其中生成指向仓库根的 `pcr-repository.txt`，并链接 `interface.json` 与 `assets`；
+- 构建或启动前会检查同一产物目录的程序是否仍在运行；单实例模式下须先正常关闭旧窗口。
+
+建议用当前桌面用户运行；以 root 构建或启动会让 `.runtime` 下的 SDK、配置和日志归属 root，之后普通用户可能无法覆盖。
+
+成功标志：标题 `MFA 任务管理器 Maa-PCR（开发模式） | ...`。
+
+### 可用范围与已知限制
+
+主窗口、配置页、设置页和静态日志面板可用于界面调整。以下操作在 Linux 上不可用，属于预期：
+
+- 「开始任务」依赖 Windows Job Object 管理 Agent，会抛 `PlatformNotSupportedException`；
+- 账号凭据的保存与读取依赖当前 Windows 用户 DPAPI；
+- 内嵌验证码窗口依赖 WebView2，只能回退系统浏览器或不可用；
+- 检查更新和安装更新使用 Windows PowerShell 链路。
+
+启动日志中的 `PluginMgr ... native/plugins` 和「跨平台数据解密失败」是正常噪音。运行数据在 `.runtime/linux-gui/pcr-alpha-v1/config`、`.runtime/linux-gui/logs`，与 Windows 安装隔离。
+
+### 改动生效
+
+- `gui/MFAAvalonia/**`：重新执行 `build`，关闭旧窗口后重新启动；
+- `interface.json`、`assets/**`：产物中是链接，通常只需重启 GUI；
+- `src/pcr_maa/**`、`scripts/**`：界面预览不加载 Python，改这些不需要重启预览。
+
+Linux 预览不能替代 Windows 上的 GUI 契约检查、发行构建或真机验收；`scripts/verify.py gui` 在非 Windows 上会直接拒绝。
