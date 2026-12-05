@@ -20,7 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from pcr_maa.labyrinth import autoplay  # noqa: E402
+from pcr_maa.labyrinth import autoplay, node_pixels  # noqa: E402
 from pcr_maa.labyrinth.autoplay import NodePixels  # noqa: E402
 
 NODE = ROOT / 'assets/resource/image/labyrinth/node'
@@ -82,7 +82,7 @@ def test_low_score_background_crop_is_not_emitted(monkeypatch):
     assert color >= .84
     assert nodes(frame) == []
     # Under the previous floor the same crop was emitted as an inactive node.
-    monkeypatch.setattr(autoplay, '_INACTIVE_NODE_SCORE', .40)
+    monkeypatch.setattr(node_pixels, '_INACTIVE_NODE_SCORE', .40)
     emitted = nodes(frame)
     assert len(emitted) == 1
     assert emitted[0]['block_type'] == 4 and emitted[0]['active'] is False

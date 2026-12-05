@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 
 from .area import area_pipeline, CURRENT_ROI, TOTAL_ROI, LABEL_ROI, _rows, _word
-from .autoplay import NodePixels
+from .node_pixels import NodePixels
 from .partial_map import PartialMapFailure, _area
 from .batch import BatchStopped
 from .visible_edges import _masks

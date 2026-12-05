@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from pcr_maa import native
-from pcr_maa.labyrinth import autoplay
+from pcr_maa.labyrinth import autoplay, node_pixels
 from pcr_maa.labyrinth.autoplay import NodePixels, MaaNodeNavigator, bind_route_target
 from pcr_maa.labyrinth.routes import Node, Route
 from pcr_maa.labyrinth.scene import MaaSceneRuntime
@@ -41,9 +41,9 @@ def test_bottom_row_aliases_are_derived_from_the_single_shipped_crop(pixels):
 
 def test_parallel_template_scan_returns_identical_nodes(pixels, monkeypatch):
     image = original_frame('labyrinth-map-ex-20261022-target.png')
-    monkeypatch.setattr(autoplay, '_SCAN_WORKERS', 1)
+    monkeypatch.setattr(node_pixels, '_SCAN_WORKERS', 1)
     serial = pixels.collect(image)
-    monkeypatch.setattr(autoplay, '_SCAN_WORKERS', 4)
+    monkeypatch.setattr(node_pixels, '_SCAN_WORKERS', 4)
     parallel = pixels.collect(image)
     assert parallel == serial
 
