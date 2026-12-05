@@ -18,6 +18,8 @@ internal sealed class PcrCapturePerformance : IDisposable
     private sealed record Log(FileStream Stream, string Identity, string Path, long Start);
     private readonly Dictionary<string, Log> logs = new();
     private readonly string root, invocation, optionsHash, basis, serial;
+    private readonly int requested;
+    private readonly string[] allowed;
     private readonly string[] directories;
     private readonly int logical;
     private readonly string physical;
@@ -25,9 +27,11 @@ internal sealed class PcrCapturePerformance : IDisposable
     private const int MaxBytes = 32 * 1024 * 1024;
     private static readonly Regex LogName = new(@"^(?:maafw\.log|maafw\.bak\.\d{4}\.\d{2}\.\d{2}-\d{2}\.\d{2}\.\d{2}\.\d{1,3}\.log)$", RegexOptions.IgnoreCase);
 
-    private PcrCapturePerformance(string root, string invocation, string options, PcrMuMuDisplay.Mapping mapping, string serial)
+    private PcrCapturePerformance(string root, string invocation, string options, PcrMuMuDisplay.Mapping mapping,
+        string serial, int requested, string[] allowed)
     {
         this.root = root; this.invocation = invocation; this.serial = serial;
+        this.requested = requested; this.allowed = allowed;
         optionsHash = Hash(Encoding.UTF8.GetBytes(options));
         basis = mapping.Basis; logical = mapping.Logical; physical = mapping.Physical;
         directories = new[] { Path.Combine(root, "debug"), Path.Combine(AppContext.BaseDirectory, "debug"),
@@ -36,9 +40,10 @@ internal sealed class PcrCapturePerformance : IDisposable
         try { Discover(true); } catch { failed = true; }
     }
 
-    internal static PcrCapturePerformance? Begin(string root, string invocation, string options, PcrMuMuDisplay.Mapping mapping, string serial)
+    internal static PcrCapturePerformance? Begin(string root, string invocation, string options,
+        PcrMuMuDisplay.Mapping mapping, string serial, int requested, string[] allowed)
     {
-        try { return new(root, invocation, options, mapping, serial); }
+        try { return new(root, invocation, options, mapping, serial, requested, allowed); }
         catch { return null; }
     }
 
@@ -71,22 +76,34 @@ internal sealed class PcrCapturePerformance : IDisposable
         }
     }
 
-    // Maa 5.13 emits this exact selection after connection speed testing.
-    // Require one controller creation in this process and this startup window.
-    internal static int? SelectedMethod(string text, int processId, string expectedSerial)
+    // Maa emits this exact selection after the connection speed test. Require one
+    // controller creation in this process and this startup window, and accept only
+    // the methods this connection actually requested.
+    internal static (int Mask, string Name)? SelectedMethod(string text, int processId, string expectedSerial,
+        int requested = 6, string[]? allowed = null)
     {
+        allowed ??= new[] { "Encode", "RawWithGzip" };
         var prefix = @"^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\]\[[A-Z]+\]\[Px" + processId + @"\][^\r\n]*";
         Match[] Lines(string tail) => Regex.Matches(text, prefix + tail, RegexOptions.Multiline,
             TimeSpan.FromSeconds(1)).Cast<Match>().ToArray();
         var created = Lines(@"\[MaaAdbControllerCreate\][^\r\n]*\| enter[^\S\r\n]*$");
         if (created.Length != 1 || !Regex.IsMatch(created[0].Value, @"\[address=" + Regex.Escape(expectedSerial)
-            + @"\] \[screencap_methods=6\] \[input_methods=1\]", RegexOptions.None, TimeSpan.FromSeconds(1))) return null;
+            + @"\] \[screencap_methods=" + requested + @"\] \[input_methods=1\]", RegexOptions.None, TimeSpan.FromSeconds(1))) return null;
         var selected = Lines(@"\[ScreencapAgent\.cpp\]\[L\d+\]\[MaaNS::CtrlUnitNs::ScreencapAgent::speed_test\] The fastest method is [^\r\n]*$");
         if (selected.Length != 1 || string.CompareOrdinal(selected[0].Value[..25], created[0].Value[..25]) < 0) return null;
         var method = Regex.Match(selected[0].Value,
-            @" The fastest method is (Encode|RawWithGzip) \[cost=\d+ms\][^\S\r\n]*$", RegexOptions.None, TimeSpan.FromSeconds(1));
-        return method.Success ? method.Groups[1].Value == "Encode" ? 2 : 4 : null;
+            @" The fastest method is (\w+) \[cost=\d+ms\][^\S\r\n]*$", RegexOptions.None, TimeSpan.FromSeconds(1));
+        if (!method.Success || Array.IndexOf(allowed, method.Groups[1].Value) < 0) return null;
+        var name = method.Groups[1].Value;
+        var mask = MethodMask(name);
+        return mask is null ? null : (mask.Value, name);
     }
+
+    private static int? MethodMask(string name) => name switch
+    {
+        "Encode" => 2, "RawWithGzip" => 4, "RawByNetcat" => 8, "MinicapStream" => 32,
+        "MuMuPlayerExtras" => 64, "LDPlayerExtras" => 64, "AndrowsExtras" => 64, _ => null
+    };
 
     internal void Write()
     {
@@ -110,12 +127,14 @@ internal sealed class PcrCapturePerformance : IDisposable
                 segments.Add(new JObject { ["file"] = Path.GetFileName(log.Path), ["file_identity"] = log.Identity,
                     ["start_offset"] = log.Start, ["end_offset"] = log.Start + length, ["sha256"] = Hash(bytes) });
             }
-            var actual = failed ? null : SelectedMethod(text.ToString(), Environment.ProcessId, serial);
+            var observed = failed ? null : SelectedMethod(text.ToString(), Environment.ProcessId, serial, requested, allowed);
+            var actual = observed?.Mask;
             var manifest = Path.Combine(root, "package-manifest.json");
             var report = new JObject { ["evidence_version"] = 2, ["purpose"] = "capture_performance_only",
                 ["run_id"] = invocation, ["invocation_id"] = invocation, ["process_id"] = Environment.ProcessId,
-                ["requested_screencap_methods"] = 6, ["input_methods"] = 1, ["scope"] = "formal",
-                ["actual_screencap_method"] = actual, ["actual_backend"] = actual == 2 ? "Encode" : actual == 4 ? "RawWithGzip" : null,
+                ["requested_screencap_methods"] = requested, ["input_methods"] = 1, ["scope"] = "formal",
+                ["allowed_screencap_methods"] = new JArray(allowed),
+                ["actual_screencap_method"] = actual, ["actual_backend"] = observed?.Name,
                 ["observation"] = actual == null ? "unknown" : "observed", ["observation_window"] = "connection_only",
                 ["options_sha256"] = optionsHash, ["options_encoding"] = "utf8_json",
                 ["display_binding_basis"] = basis, ["logical_input_display"] = logical, ["physical_screenshot_display"] = physical,

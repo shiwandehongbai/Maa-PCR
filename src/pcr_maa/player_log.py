@@ -25,7 +25,7 @@ _business_scenes = frozenset({
 
 def configure(root, run_id, function, emit=None):
     global _state
-    if not re.fullmatch(r'[0-9a-f]{32}', run_id) or function not in ('daily', 'clan', 'labyrinth'):
+    if not re.fullmatch(r'[0-9a-f]{32}', run_id) or function not in ('daily', 'clan', 'labyrinth', 'axis'):
         raise ValueError('invalid_player_log_identity')
     close()
     root = Path(root).resolve()
@@ -94,6 +94,17 @@ def text(message):
     try:
         with _lock:
             _emit('text', text=str(message)[:1200])
+    except Exception:
+        pass
+
+
+def notice(message, level='warn'):
+    """One-shot player-facing notification; the GUI shows it as a popup/toast."""
+    if level not in ('info', 'warn', 'error'):
+        level = 'warn'
+    try:
+        with _lock:
+            _emit('notice', text=str(message)[:1200], level=level)
     except Exception:
         pass
 

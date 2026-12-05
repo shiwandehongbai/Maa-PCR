@@ -54,7 +54,7 @@ internal static class AgentConnectionMonitorChecks
                     Path.GetFullPath(args[1]), new[] { "-c", "import sys; sys.stdin.readline()" }]);
                 pid = (int)processType.GetProperty("Id", Hidden)!.GetValue(process)!;
                 var processor = (MaaProcessor)RuntimeHelpers.GetUninitializedObject(typeof(MaaProcessor));
-                var session = Construct(sessionType, processor, new JObject(), Construct(configType, "{}"), new PcrStartConsent("", "", [], false));
+                var session = Construct(sessionType, processor, new JObject(), Construct(configType, "{}"), new PcrStartConsent("", "", [], false), PcrAxisRunner.RawGzipBackend);
                 var cancel = (CancellationTokenSource)sessionType.GetField("Cancel")!.GetValue(session)!;
                 var messages = new ConcurrentQueue<string>();
                 var child = RuntimeHelpers.GetUninitializedObject(childType);

@@ -526,7 +526,7 @@ internal static class PlayerLogChecks
             var vm=owner(id); var processor=vm.Processor;
             foreach(var field in new[]{"_agentContexts","_screenshotTaskerInitLock","_liveViewScreencapJobLock","_detachedScreenshotTaskersLock","_detachedScreenshotTaskers"}) New(processor,field);
             Set(processor,"_isTaskRunActive",1);
-            var session=Construct(sessionType,processor,JObject.Parse("{\"selected_modules\":[\"rewards\"]}"),Construct(configType,"{}"),new PcrStartConsent("","gui-current-state",[],false));
+            var session=Construct(sessionType,processor,JObject.Parse("{\"selected_modules\":[\"rewards\"]}"),Construct(configType,"{}"),new PcrStartConsent("","gui-current-state",[],false),PcrAxisRunner.RawGzipBackend);
             current.SetValue(null,session);
             var completion=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var finalize=typeof(MaaProcessor).GetMethod("FinalizePcrRunAsync",Hidden)!;
@@ -552,7 +552,7 @@ internal static class PlayerLogChecks
         var faultVm=owner("pcr-alpha-v1");var faultProcessor=faultVm.Processor;
         foreach(var field in new[]{"_agentContexts","_screenshotTaskerInitLock","_liveViewScreencapJobLock","_detachedScreenshotTaskersLock","_detachedScreenshotTaskers","_stopLock","_tempTasks","_commandQueue","_commandThreadCts"}) New(faultProcessor,field);
         Set(faultProcessor,"_isTaskRunActive",1);Set(faultProcessor,"_stopCompletionMessageHandled",1);
-        var faultOwner=Construct(sessionType,faultProcessor,JObject.Parse("{\"selected_modules\":[\"rewards\"]}"),Construct(configType,"{}"),new PcrStartConsent("","gui-current-state",[],false));
+        var faultOwner=Construct(sessionType,faultProcessor,JObject.Parse("{\"selected_modules\":[\"rewards\"]}"),Construct(configType,"{}"),new PcrStartConsent("","gui-current-state",[],false),PcrAxisRunner.RawGzipBackend);
         current.SetValue(null,faultOwner);
         var queue=(System.Collections.Concurrent.BlockingCollection<Func<Task>>)typeof(MaaProcessor).GetField("_commandQueue",Hidden)!.GetValue(faultProcessor)!;
         var cancel=(System.Threading.CancellationTokenSource)typeof(MaaProcessor).GetField("_commandThreadCts",Hidden)!.GetValue(faultProcessor)!;
@@ -569,7 +569,7 @@ internal static class PlayerLogChecks
         var failedVm=owner("pcr-alpha-v1"); var failedProcessor=failedVm.Processor;
         foreach(var field in new[]{"_agentContexts","_screenshotTaskerInitLock","_liveViewScreencapJobLock","_detachedScreenshotTaskersLock","_detachedScreenshotTaskers"}) New(failedProcessor,field);
         Set(failedProcessor,"_isTaskRunActive",1);
-        var retained=Construct(sessionType,failedProcessor,JObject.Parse("{\"selected_modules\":[\"rewards\"]}"),Construct(configType,"{}"),new PcrStartConsent("","gui-current-state",[],false));
+        var retained=Construct(sessionType,failedProcessor,JObject.Parse("{\"selected_modules\":[\"rewards\"]}"),Construct(configType,"{}"),new PcrStartConsent("","gui-current-state",[],false),PcrAxisRunner.RawGzipBackend);
         sessionType.GetField("CleanupUnconfirmed")!.SetValue(retained,true); current.SetValue(null,retained);
         try
         {

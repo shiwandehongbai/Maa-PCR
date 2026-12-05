@@ -27,7 +27,7 @@ from .home_guard import HomeNoKnownLargePanel
 
 RECOGNITIONS = frozenset({
     'ClanBattleCharacters', 'ClanBattlePage', 'ClanBattleDailyPage', 'ClanBattleInheritance',
-    'GuideTrialCharacters',
+    'GuideTrialCharacters', 'AxisCharacters',
     'OneKeySnapshot', 'OneKeyPage', 'HousePage', 'SchedulePage', 'ScheduleDecision',
     'PresetPage', 'CountFitNumber', 'ConfirmationPage', 'ConfirmationCommitGuard',
     'CurrentResultEvidence', 'CurrentClanPrompt', 'EventPage', 'ClosedAdventurePage',
@@ -204,6 +204,8 @@ class _Scope:
             self.token = None
             if self.facade is not None:
                 self.facade._blocked = True
+                if not getattr(self.facade, '_blocked_reason', None):
+                    self.facade._blocked_reason = type(exc).__name__ + ': ' + (str(exc) or '')
 
     def check_owner(self):
         if self.closed or self.registry._active is not self:
@@ -217,13 +219,17 @@ class _Scope:
         if self.closed or self.registry._active is not self:
             raise RuntimeError('Callback scope closed or mismatched')
         if self.error is not None:
-            raise RuntimeError('Callback scope blocked; no retry') from self.error
+            raise RuntimeError('Callback scope blocked; no retry（'
+                + type(self.error).__name__ + ': '
+                + (str(self.error) or '') + '）') from self.error
         if time.monotonic() >= self.deadline:
             raise RuntimeError('Callback scope deadline exceeded; outcome unknown')
         if self.context.tasker.stopping:
             self.facade._stop_requested = True
         if self.facade._blocked or self.facade._stop_requested:
-            raise RuntimeError('Callback scope stopped or blocked; outcome unknown')
+            reason = getattr(self.facade, '_blocked_reason', None)
+            raise RuntimeError('Callback scope stopped or blocked; outcome unknown'
+                + (('（' + str(reason) + '）') if reason else ''))
 
     def register(self, kind, name, target):
         with self.registry._lock:

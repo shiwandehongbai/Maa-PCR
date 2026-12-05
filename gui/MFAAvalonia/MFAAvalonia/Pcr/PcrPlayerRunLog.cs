@@ -41,10 +41,10 @@ internal sealed class PcrPlayerRunLog
     internal bool IsFinished { get; private set; }
     internal string DirectoryPath { get; }
     private string FeatureDirectory => Path.GetDirectoryName(DirectoryPath)!;
-    internal string Title => Function switch { "labyrinth" => "黎明界", "clan" => "公会战", _ => "日常" };
+    internal string Title => Function switch { "labyrinth" => "黎明界", "clan" => "公会战", "axis" => "打轴器", _ => "日常" };
     private PcrPlayerRunLog(string root, string function, string run)
     {
-        if (function is not ("daily" or "labyrinth" or "clan") || !Id.IsMatch(run)) throw new ArgumentException("Invalid diagnostic identity");
+        if (function is not ("daily" or "labyrinth" or "clan" or "axis") || !Id.IsMatch(run)) throw new ArgumentException("Invalid diagnostic identity");
         Function = function; RunId = run;
         DirectoryPath = Path.Combine(Path.GetFullPath(root), ".runtime", "player-logs", function, run);
     }
@@ -263,6 +263,27 @@ internal sealed class PcrPlayerRunLog
     internal string[] Screenshots()
     {
         lock (Gate) { RequireRegular(); return Files(DirectoryPath).Where(p => ImageName.IsMatch(Path.GetFileName(p))).OrderBy(File.GetLastWriteTimeUtc).ToArray(); }
+    }
+    // The axis runner pauses a battle it cannot continue and leaves it to the player.
+    // A notice is display-only like every other player-log row; it never becomes a
+    // business receipt and never affects execution state.
+    internal (string Text, string Level)? ReceiveNotice(JObject message)
+    {
+        if ((string?)message["run_id"] != RunId || (string?)message["function"] != Function) return null;
+        if ((string?)message["event"] != "notice") return null;
+        // The owner pipe adds kind; this child's stdout envelope omits it, so accept both.
+        if ((string?)message["kind"] is not (null or "player_log")) return null;
+        if (message["text"]?.Type != JTokenType.String) return null;
+        var text = Sanitize(message["text"]!.ToString()).Trim();
+        if (text.Length == 0) return null;
+        if (text.Length > 4096) text = text[..4096];
+        Append(text);
+        return (string?)message["level"] switch
+        {
+            "error" => (text, "error"),
+            "info" => (text, "info"),
+            _ => (text, "warn")
+        };
     }
     internal string? Receive(JObject message)
     {

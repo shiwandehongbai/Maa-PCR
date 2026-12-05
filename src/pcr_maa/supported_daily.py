@@ -3,14 +3,14 @@ import json
 import math
 import os
 import re
-import stat
 import time
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
+from .control_io import (atomic_json as _atomic_json, checked_directory as _checked_directory,
+                         plain_file as _plain_file)
 from .game_day import current_game_day
 from .optional_sweep import LABELS as OPTIONAL_SWEEPS, SURVEYS
 from pathlib import Path
-from uuid import uuid4
 
 LEGACY_ORDER = ('event', 'deep', 'rewards', 'very_hard', 'hard')
 ORDER = LEGACY_ORDER + ('rewards_final',)
@@ -107,29 +107,6 @@ def _needs_sweep_context(plan, config):
                    for p in config['presets']))
 
 
-def _checked_directory(directory):
-    # Reject symlinks and Windows junctions, including ancestors of the fixed root.
-    for path in (*reversed(directory.parents), directory):
-        info = path.lstat()
-        if (not stat.S_ISDIR(info.st_mode)
-                or getattr(info, 'st_file_attributes', 0) & 0x400):
-            raise ValueError('unsafe_control_path')
-
-
-def _plain_file(path, *, optional=False):
-    _checked_directory(path.parent)
-    try:
-        info = path.lstat()
-    except FileNotFoundError:
-        if optional:
-            return None
-        raise ValueError('control_file_missing') from None
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
-            or getattr(info, 'st_file_attributes', 0) & 0x400):
-        raise ValueError('unsafe_control_path')
-    return info
-
-
 def _run_directory(run_id):
     if not isinstance(run_id, str) or not re.fullmatch(r'run-[0-9a-f]{32}', run_id):
         raise ValueError('invalid_run_id')
@@ -139,18 +116,6 @@ def _run_directory(run_id):
     except OSError:
         raise ValueError('run_unavailable') from None
     return directory
-
-
-def _atomic_json(path, value):
-    _plain_file(path, optional=True)
-    payload = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
-    temporary = path.with_name('.' + path.name + '-' + uuid4().hex + '.tmp')
-    with temporary.open('x', encoding='utf-8') as handle:
-        handle.write(payload)
-        handle.flush()
-        os.fsync(handle.fileno())
-    _plain_file(path, optional=True)
-    os.replace(temporary, path)  # Readers see either complete snapshot; failures keep evidence.
 
 
 @contextmanager

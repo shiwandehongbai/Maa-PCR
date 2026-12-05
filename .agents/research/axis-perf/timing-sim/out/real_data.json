@@ -1,0 +1,1753 @@
+{
+  "probes": [
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\probes\\20261122-143000\\probe.json",
+      "samples": 100,
+      "wall_span_ms": 27716.0,
+      "clock_span": 37,
+      "tick_ms": {
+        "mean": 279.7,
+        "p50": 253.4,
+        "p95": 254.5,
+        "p99": 2274.3,
+        "max": 2274.3,
+        "slow_over_800": 2
+      },
+      "gap_ms": {
+        "p50": 253.4,
+        "p95": 254.5,
+        "max": 2274.3
+      },
+      "running_second_ms": 507.0,
+      "boundary_ms": {
+        "n": 23,
+        "p50": 507.0
+      },
+      "stalls": [
+        {
+          "clock": 73,
+          "n": 11,
+          "wall_ms": 2431.0
+        },
+        {
+          "clock": 67,
+          "n": 7,
+          "wall_ms": 1522.0
+        },
+        {
+          "clock": 59,
+          "n": 8,
+          "wall_ms": 2736.0
+        },
+        {
+          "clock": 52,
+          "n": 11,
+          "wall_ms": 2483.0
+        },
+        {
+          "clock": 50,
+          "n": 8,
+          "wall_ms": 1622.0
+        }
+      ],
+      "stalls_total_ms": 10794.0
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\probes\\20261122-143640\\probe.json",
+      "samples": 131,
+      "wall_span_ms": 62730.0,
+      "clock_span": 85,
+      "tick_ms": {
+        "mean": 448.7,
+        "p50": 455.8,
+        "p95": 457.3,
+        "p99": 457.7,
+        "max": 457.7,
+        "slow_over_800": 0
+      },
+      "gap_ms": {
+        "p50": 455.8,
+        "p95": 457.8,
+        "max": 3389.1
+      },
+      "running_second_ms": 456.0,
+      "boundary_ms": {
+        "n": 55,
+        "p50": 456.0
+      },
+      "stalls": [
+        {
+          "clock": 73,
+          "n": 6,
+          "wall_ms": 2181.0
+        },
+        {
+          "clock": 59,
+          "n": 6,
+          "wall_ms": 2229.0
+        },
+        {
+          "clock": 52,
+          "n": 6,
+          "wall_ms": 2178.0
+        },
+        {
+          "clock": 19,
+          "n": 6,
+          "wall_ms": 2231.0
+        },
+        {
+          "clock": 10,
+          "n": 6,
+          "wall_ms": 2232.0
+        }
+      ],
+      "stalls_total_ms": 11051.0
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\probes\\20261122-143840\\probe.json",
+      "samples": 68,
+      "wall_span_ms": 34161.0,
+      "clock_span": 47,
+      "tick_ms": {
+        "mean": 464.8,
+        "p50": 455.7,
+        "p95": 457.3,
+        "p99": 1469.7,
+        "max": 1469.7,
+        "slow_over_800": 1
+      },
+      "gap_ms": {
+        "p50": 455.7,
+        "p95": 457.5,
+        "max": 3436.3
+      },
+      "running_second_ms": 456.0,
+      "boundary_ms": {
+        "n": 30,
+        "p50": 456.0
+      },
+      "stalls": [
+        {
+          "clock": 73,
+          "n": 6,
+          "wall_ms": 2229.0
+        },
+        {
+          "clock": 59,
+          "n": 3,
+          "wall_ms": 1950.0
+        },
+        {
+          "clock": 52,
+          "n": 6,
+          "wall_ms": 2228.0
+        }
+      ],
+      "stalls_total_ms": 6407.0
+    }
+  ],
+  "reports": [
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-141250\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 381.2,
+          "max_tick_ms": 6318.2,
+          "ticks": 100,
+          "slowest": null
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-141559\\report.json",
+      "evidence": []
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-142352\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 283.9,
+          "max_tick_ms": 2277.7,
+          "ticks": 269,
+          "slowest": null
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-142812\\report.json",
+      "evidence": []
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-143121\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 296.2,
+          "max_tick_ms": 2272.8,
+          "ticks": 66,
+          "slowest": [
+            {
+              "tick_ms": 2272.8,
+              "remaining_seconds": 61
+            },
+            {
+              "tick_ms": 1212.0,
+              "remaining_seconds": 59
+            },
+            {
+              "tick_ms": 255.1,
+              "remaining_seconds": 75
+            },
+            {
+              "tick_ms": 254.4,
+              "remaining_seconds": 73
+            },
+            {
+              "tick_ms": 254.4,
+              "remaining_seconds": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-144044\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 262.6,
+          "max_tick_ms": 1265.6,
+          "ticks": 152,
+          "slowest": [
+            {
+              "tick_ms": 1265.6,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 1212.2,
+              "remaining_seconds": 37
+            },
+            {
+              "tick_ms": 305.1,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 255.0,
+              "remaining_seconds": 73
+            },
+            {
+              "tick_ms": 254.9,
+              "remaining_seconds": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-165204\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 252.2,
+          "max_tick_ms": 304.1,
+          "ticks": 43,
+          "slowest": [
+            {
+              "tick_ms": 304.1,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 303.7,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 254.8,
+              "remaining_seconds": 72
+            },
+            {
+              "tick_ms": 254.7,
+              "remaining_seconds": 55
+            },
+            {
+              "tick_ms": 254.4,
+              "remaining_seconds": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-165632\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 779.0,
+          "max_tick_ms": 3240.2,
+          "ticks": 6,
+          "slowest": [
+            {
+              "tick_ms": 3240.2,
+              "remaining_seconds": 59
+            },
+            {
+              "tick_ms": 318.1,
+              "remaining_seconds": 66
+            },
+            {
+              "tick_ms": 304.9,
+              "remaining_seconds": 70
+            },
+            {
+              "tick_ms": 303.3,
+              "remaining_seconds": 51
+            },
+            {
+              "tick_ms": 254.1,
+              "remaining_seconds": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-165823\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 285.0,
+          "max_tick_ms": 305.0,
+          "ticks": 24,
+          "slowest": [
+            {
+              "tick_ms": 305.0,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 304.5,
+              "remaining_seconds": 39
+            },
+            {
+              "tick_ms": 304.2,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 304.1,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 304.0,
+              "remaining_seconds": 71
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-170106\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 265.1,
+          "max_tick_ms": 355.1,
+          "ticks": 41,
+          "slowest": [
+            {
+              "tick_ms": 355.1,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 355.0,
+              "remaining_seconds": 39
+            },
+            {
+              "tick_ms": 322.0,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 305.9,
+              "remaining_seconds": 67
+            },
+            {
+              "tick_ms": 304.3,
+              "remaining_seconds": 73
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-212235\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 331.0,
+          "max_tick_ms": 407.5,
+          "ticks": 38,
+          "slowest": [
+            {
+              "tick_ms": 407.5,
+              "remaining_seconds": 54
+            },
+            {
+              "tick_ms": 356.5,
+              "remaining_seconds": 64
+            },
+            {
+              "tick_ms": 356.4,
+              "remaining_seconds": 60
+            },
+            {
+              "tick_ms": 355.6,
+              "remaining_seconds": 51
+            },
+            {
+              "tick_ms": 355.5,
+              "remaining_seconds": 58
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-212716\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 299.6,
+          "max_tick_ms": 354.9,
+          "ticks": 21,
+          "slowest": [
+            {
+              "tick_ms": 354.9,
+              "remaining_seconds": 37
+            },
+            {
+              "tick_ms": 354.4,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 305.4,
+              "remaining_seconds": 58
+            },
+            {
+              "tick_ms": 305.1,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 305.0,
+              "remaining_seconds": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-234038\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 287.6,
+          "max_tick_ms": 305.4,
+          "ticks": 15,
+          "slowest": [
+            {
+              "tick_ms": 305.4,
+              "remaining_seconds": 80
+            },
+            {
+              "tick_ms": 305.1,
+              "remaining_seconds": 78
+            },
+            {
+              "tick_ms": 305.0,
+              "remaining_seconds": 79
+            },
+            {
+              "tick_ms": 305.0,
+              "remaining_seconds": 82
+            },
+            {
+              "tick_ms": 304.8,
+              "remaining_seconds": 86
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-234236\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 253.9,
+          "max_tick_ms": 254.8,
+          "ticks": 14,
+          "slowest": [
+            {
+              "tick_ms": 254.8,
+              "remaining_seconds": 83
+            },
+            {
+              "tick_ms": 254.5,
+              "remaining_seconds": 80
+            },
+            {
+              "tick_ms": 254.3,
+              "remaining_seconds": 79
+            },
+            {
+              "tick_ms": 254.2,
+              "remaining_seconds": 79
+            },
+            {
+              "tick_ms": 254.2,
+              "remaining_seconds": 85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-234953\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 249.0,
+          "max_tick_ms": 305.3,
+          "ticks": 297,
+          "slowest": [
+            {
+              "tick_ms": 305.3,
+              "remaining_seconds": 63
+            },
+            {
+              "tick_ms": 304.9,
+              "remaining_seconds": 47
+            },
+            {
+              "tick_ms": 304.8,
+              "remaining_seconds": 45
+            },
+            {
+              "tick_ms": 254.9,
+              "remaining_seconds": 38
+            },
+            {
+              "tick_ms": 254.8,
+              "remaining_seconds": 36
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-235328\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 250.1,
+          "max_tick_ms": 304.9,
+          "ticks": 423,
+          "slowest": [
+            {
+              "tick_ms": 304.9,
+              "remaining_seconds": 47
+            },
+            {
+              "tick_ms": 304.8,
+              "remaining_seconds": 10
+            },
+            {
+              "tick_ms": 304.6,
+              "remaining_seconds": 63
+            },
+            {
+              "tick_ms": 304.5,
+              "remaining_seconds": 26
+            },
+            {
+              "tick_ms": 304.2,
+              "remaining_seconds": 47
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261123-000839\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 248.6,
+          "max_tick_ms": 305.2,
+          "ticks": 419,
+          "slowest": [
+            {
+              "tick_ms": 305.2,
+              "remaining_seconds": 66
+            },
+            {
+              "tick_ms": 304.3,
+              "remaining_seconds": 63
+            },
+            {
+              "tick_ms": 304.2,
+              "remaining_seconds": 26
+            },
+            {
+              "tick_ms": 304.0,
+              "remaining_seconds": 47
+            },
+            {
+              "tick_ms": 255.2,
+              "remaining_seconds": 72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-acceptance-run\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 403.2,
+          "max_tick_ms": 2647.5,
+          "ticks": 193,
+          "slowest": [
+            {
+              "tick_ms": 2647.5,
+              "remaining_seconds": 70
+            },
+            {
+              "tick_ms": 1538.8,
+              "remaining_seconds": 73
+            },
+            {
+              "tick_ms": 1450.5,
+              "remaining_seconds": 72
+            },
+            {
+              "tick_ms": 587.6,
+              "remaining_seconds": 84
+            },
+            {
+              "tick_ms": 485.5,
+              "remaining_seconds": 83
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-acceptance2-run\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 425.6,
+          "max_tick_ms": 2712.6,
+          "ticks": 43,
+          "slowest": [
+            {
+              "tick_ms": 2712.6,
+              "remaining_seconds": 62
+            },
+            {
+              "tick_ms": 452.4,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 451.0,
+              "remaining_seconds": 70
+            },
+            {
+              "tick_ms": 409.7,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 405.9,
+              "remaining_seconds": 65
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-failure-run\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 385.1,
+          "max_tick_ms": 386.0,
+          "ticks": 2,
+          "slowest": [
+            {
+              "tick_ms": 386.0,
+              "remaining_seconds": 83
+            },
+            {
+              "tick_ms": 384.1,
+              "remaining_seconds": 84
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-samesec-run\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 470.6,
+          "max_tick_ms": 577.6,
+          "ticks": 35,
+          "slowest": [
+            {
+              "tick_ms": 577.6,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 570.5,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 553.4,
+              "remaining_seconds": 69
+            },
+            {
+              "tick_ms": 552.4,
+              "remaining_seconds": 50
+            },
+            {
+              "tick_ms": 533.4,
+              "remaining_seconds": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-saved-axis-run\\report.json",
+      "evidence": [
+        {
+          "mean_tick_ms": 388.4,
+          "max_tick_ms": 2620.6,
+          "ticks": 287,
+          "slowest": [
+            {
+              "tick_ms": 2620.6,
+              "remaining_seconds": 67
+            },
+            {
+              "tick_ms": 1601.7,
+              "remaining_seconds": 71
+            },
+            {
+              "tick_ms": 1476.2,
+              "remaining_seconds": 68
+            },
+            {
+              "tick_ms": 510.5,
+              "remaining_seconds": 30
+            },
+            {
+              "tick_ms": 475.0,
+              "remaining_seconds": 26
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "native_dir": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-235328\\native",
+      "nodes": {
+        "AXChallenge": {
+          "n": 1,
+          "p50": 0.677,
+          "max": 0.677
+        },
+        "AXChoose": {
+          "n": 24,
+          "p50": 0.323,
+          "max": 0.673
+        },
+        "AXReadTeam": {
+          "n": 1,
+          "p50": 0.38,
+          "max": 0.38
+        },
+        "AXStartBattle": {
+          "n": 1,
+          "p50": 0.783,
+          "max": 0.783
+        },
+        "AXBattleClock": {
+          "n": 1,
+          "p50": 0.274,
+          "max": 0.274
+        },
+        "AXOpenMenu": {
+          "n": 13,
+          "p50": 9.103,
+          "max": 23.455
+        },
+        "AXOpeningRead": {
+          "n": 26,
+          "p50": 0.473,
+          "max": 0.475
+        },
+        "AXOpeningSet": {
+          "n": 23,
+          "p50": 1.283,
+          "max": 2.295
+        },
+        "AXOpeningAuto": {
+          "n": 5,
+          "p50": 1.234,
+          "max": 1.284
+        },
+        "AXOpeningResume": {
+          "n": 13,
+          "p50": 0.827,
+          "max": 0.828
+        },
+        "AXResumeConfirmed": {
+          "n": 1,
+          "p50": 1.433,
+          "max": 1.433
+        },
+        "AXResultRead": {
+          "n": 1,
+          "p50": 18.242,
+          "max": 18.242
+        },
+        "AXResultNext": {
+          "n": 1,
+          "p50": 0.929,
+          "max": 0.929
+        }
+      },
+      "cycles": [
+        {
+          "toggles": 4,
+          "open_to_resume_s": 9.206,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 1.433
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 4.391,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 9.103
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 3.32,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 7.324
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 4.513,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 6.258
+        },
+        {
+          "toggles": 3,
+          "open_to_resume_s": 6.863,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 4.029
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 4.29,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 23.455
+        },
+        {
+          "toggles": 5,
+          "open_to_resume_s": 9.32,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 14.418
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 4.506,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 13.616
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 5.522,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 3.213
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 5.48,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 11.783
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 4.457,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 21.584
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 5.583,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 5.846
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 4.297,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 18.242
+        }
+      ],
+      "cycle_mean_s": 5.519
+    },
+    {
+      "native_dir": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261123-000839\\native",
+      "nodes": {
+        "AXChallenge": {
+          "n": 1,
+          "p50": 0.678,
+          "max": 0.678
+        },
+        "AXChoose": {
+          "n": 24,
+          "p50": 0.318,
+          "max": 0.623
+        },
+        "AXReadTeam": {
+          "n": 1,
+          "p50": 0.329,
+          "max": 0.329
+        },
+        "AXStartBattle": {
+          "n": 1,
+          "p50": 0.732,
+          "max": 0.732
+        },
+        "AXBattleClock": {
+          "n": 1,
+          "p50": 0.271,
+          "max": 0.271
+        },
+        "AXOpenMenu": {
+          "n": 13,
+          "p50": 9.096,
+          "max": 23.314
+        },
+        "AXOpeningRead": {
+          "n": 26,
+          "p50": 0.473,
+          "max": 0.475
+        },
+        "AXOpeningSet": {
+          "n": 23,
+          "p50": 1.285,
+          "max": 2.298
+        },
+        "AXOpeningResume": {
+          "n": 13,
+          "p50": 0.827,
+          "max": 0.832
+        },
+        "AXResumeConfirmed": {
+          "n": 1,
+          "p50": 3.46,
+          "max": 3.46
+        },
+        "AXOpeningAuto": {
+          "n": 4,
+          "p50": 1.234,
+          "max": 1.235
+        },
+        "AXResultRead": {
+          "n": 1,
+          "p50": 18.149,
+          "max": 18.149
+        },
+        "AXResultNext": {
+          "n": 1,
+          "p50": 0.928,
+          "max": 0.928
+        }
+      },
+      "cycles": [
+        {
+          "toggles": 3,
+          "open_to_resume_s": 6.917,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 3.46
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 4.344,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 9.096
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 3.37,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 7.323
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 4.411,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 6.509
+        },
+        {
+          "toggles": 3,
+          "open_to_resume_s": 6.804,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 3.77
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 4.345,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 23.314
+        },
+        {
+          "toggles": 5,
+          "open_to_resume_s": 9.488,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 14.58
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 4.605,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 13.664
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 5.579,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 3.214
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 5.474,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 11.841
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 4.515,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 21.333
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 5.638,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 6.06
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 3.334,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 18.149
+        }
+      ],
+      "cycle_mean_s": 5.294
+    },
+    {
+      "native_dir": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-saved-axis-run\\native",
+      "nodes": {
+        "AXChallenge": {
+          "n": 1,
+          "p50": 4.192,
+          "max": 4.192
+        },
+        "AXChoose": {
+          "n": 22,
+          "p50": 0.38,
+          "max": 3.136
+        },
+        "AXReadTeam": {
+          "n": 1,
+          "p50": 0.703,
+          "max": 0.703
+        },
+        "AXStartBattle": {
+          "n": 1,
+          "p50": 1.149,
+          "max": 1.149
+        },
+        "AXBattleClock": {
+          "n": 1,
+          "p50": 0.298,
+          "max": 0.298
+        },
+        "AXOpenMenu": {
+          "n": 13,
+          "p50": 8.961,
+          "max": 23.01
+        },
+        "AXOpeningRead": {
+          "n": 26,
+          "p50": 0.794,
+          "max": 0.921
+        },
+        "AXOpeningSet": {
+          "n": 23,
+          "p50": 2.025,
+          "max": 3.026
+        },
+        "AXOpeningResume": {
+          "n": 13,
+          "p50": 1.167,
+          "max": 1.227
+        },
+        "AXResumeConfirmed": {
+          "n": 1,
+          "p50": 1.715,
+          "max": 1.715
+        },
+        "AXOpeningAuto": {
+          "n": 4,
+          "p50": 1.932,
+          "max": 1.933
+        },
+        "AXResultRead": {
+          "n": 1,
+          "p50": 18.303,
+          "max": 18.303
+        },
+        "AXResultNext": {
+          "n": 1,
+          "p50": 1.081,
+          "max": 1.081
+        }
+      },
+      "cycles": [
+        {
+          "toggles": 3,
+          "open_to_resume_s": 9.683,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 1.715
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 6.117,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 8.961
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 5.335,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 7.427
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 7.017,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 6.364
+        },
+        {
+          "toggles": 3,
+          "open_to_resume_s": 9.608,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 3.945
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 6.166,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 23.01
+        },
+        {
+          "toggles": 5,
+          "open_to_resume_s": 15.371,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 14.81
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 6.724,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 13.646
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 8.242,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 3.245
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 7.774,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 11.995
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 6.964,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningAuto",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 21.639
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 9.109,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 5.538
+        },
+        {
+          "toggles": 1,
+          "open_to_resume_s": 4.87,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 18.303
+        }
+      ],
+      "cycle_mean_s": 7.922
+    },
+    {
+      "native_dir": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\gui-samesec-run\\native",
+      "nodes": {
+        "AXChallenge": {
+          "n": 1,
+          "p50": 1.051,
+          "max": 1.051
+        },
+        "AXChoose": {
+          "n": 20,
+          "p50": 0.557,
+          "max": 0.986
+        },
+        "AXReadTeam": {
+          "n": 1,
+          "p50": 0.974,
+          "max": 0.974
+        },
+        "AXStartBattle": {
+          "n": 1,
+          "p50": 1.452,
+          "max": 1.452
+        },
+        "AXBattleClock": {
+          "n": 1,
+          "p50": 0.384,
+          "max": 0.384
+        },
+        "AXOpenMenu": {
+          "n": 3,
+          "p50": 3.95,
+          "max": 21.428
+        },
+        "AXOpeningRead": {
+          "n": 6,
+          "p50": 0.983,
+          "max": 1.016
+        },
+        "AXOpeningAuto": {
+          "n": 1,
+          "p50": 2.239,
+          "max": 2.239
+        },
+        "AXOpeningSpeed": {
+          "n": 2,
+          "p50": 2.257,
+          "max": 2.257
+        },
+        "AXOpeningResume": {
+          "n": 3,
+          "p50": 1.438,
+          "max": 1.488
+        },
+        "AXResumeConfirmed": {
+          "n": 1,
+          "p50": 0.896,
+          "max": 0.896
+        },
+        "AXUbFire": {
+          "n": 3,
+          "p50": 12.377,
+          "max": 43.549
+        },
+        "AXOpeningSet": {
+          "n": 4,
+          "p50": 2.302,
+          "max": 3.397
+        },
+        "AXBattleAuto": {
+          "n": 1,
+          "p50": 10.433,
+          "max": 10.433
+        },
+        "AXResultRead": {
+          "n": 1,
+          "p50": 123.413,
+          "max": 123.413
+        },
+        "AXResultNext": {
+          "n": 1,
+          "p50": 1.165,
+          "max": 1.165
+        }
+      },
+      "cycles": [
+        {
+          "toggles": 1,
+          "open_to_resume_s": 10.512,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningAuto",
+            "AXOpeningSpeed",
+            "AXOpeningSpeed",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 0.896
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 9.484,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 2.128
+        },
+        {
+          "toggles": 2,
+          "open_to_resume_s": 8.475,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 10.433
+        }
+      ],
+      "cycle_mean_s": 9.49
+    },
+    {
+      "native_dir": "D:\\Project\\maa\\Maa-PCR\\.runtime\\axis-stage2\\runs\\20261122-144044\\native",
+      "nodes": {
+        "AXChallenge": {
+          "n": 1,
+          "p50": 0.677,
+          "max": 0.677
+        },
+        "AXChoose": {
+          "n": 13,
+          "p50": 0.464,
+          "max": 0.622
+        },
+        "AXReadTeam": {
+          "n": 1,
+          "p50": 0.378,
+          "max": 0.378
+        },
+        "AXStartBattle": {
+          "n": 1,
+          "p50": 0.781,
+          "max": 0.781
+        },
+        "AXBattleClock": {
+          "n": 1,
+          "p50": 0.274,
+          "max": 0.274
+        },
+        "AXOpenMenu": {
+          "n": 2,
+          "p50": 7.259,
+          "max": 7.259
+        },
+        "AXOpeningRead": {
+          "n": 4,
+          "p50": 0.474,
+          "max": 0.475
+        },
+        "AXOpeningResume": {
+          "n": 2,
+          "p50": 0.83,
+          "max": 0.83
+        },
+        "AXResumeConfirmed": {
+          "n": 1,
+          "p50": 0.424,
+          "max": 0.424
+        },
+        "AXUbFire": {
+          "n": 3,
+          "p50": 6.336,
+          "max": 22.391
+        },
+        "AXOpeningSet": {
+          "n": 3,
+          "p50": 1.285,
+          "max": 1.285
+        },
+        "AXBattleAuto": {
+          "n": 1,
+          "p50": 8.632,
+          "max": 8.632
+        },
+        "AXResultRead": {
+          "n": 1,
+          "p50": 61.56,
+          "max": 61.56
+        },
+        "AXResultNext": {
+          "n": 1,
+          "p50": 0.924,
+          "max": 0.924
+        }
+      },
+      "cycles": [
+        {
+          "toggles": 0,
+          "open_to_resume_s": 2.1,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 0.424
+        },
+        {
+          "toggles": 3,
+          "open_to_resume_s": 5.91,
+          "nodes": [
+            "AXOpenMenu",
+            "AXChoose",
+            "AXOpeningRead",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningSet",
+            "AXOpeningRead",
+            "AXOpeningResume"
+          ],
+          "resume_to_next_s": 8.632
+        }
+      ],
+      "cycle_mean_s": 4.005
+    }
+  ]
+}

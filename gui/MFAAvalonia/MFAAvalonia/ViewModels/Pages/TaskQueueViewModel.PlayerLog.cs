@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MFAAvalonia.Helper;
 using MFAAvalonia.Pcr;
 using Newtonsoft.Json.Linq;
 
@@ -14,7 +15,7 @@ public partial class TaskQueueViewModel
     private bool pcrCleanupPending;
     private PcrPlayerRunLog? playerLog;
     internal long CurrentPcrFeedbackRun => Interlocked.Read(ref _pcrFeedbackRun);
-    internal string PlayerLogFunction => IsLabyrinthProfile ? "labyrinth" : IsAgentProfile ? "clan" : "daily";
+    internal string PlayerLogFunction => IsLabyrinthProfile ? "labyrinth" : IsAgentProfile ? "clan" : IsAxisProfile ? "axis" : "daily";
     internal PcrPlayerRunLog? PlayerLog
     {
         get
@@ -60,10 +61,40 @@ public partial class TaskQueueViewModel
         if (run != CurrentPcrFeedbackRun || _isDisposed != 0 || playerLog == null) return;
         try
         {
+            // The axis runner paused the battle and left it to the player. Keep the
+            // reason in the log panel and raise one non-blocking toast for it.
+            if (playerLog.ReceiveNotice(message) is { } notice)
+            {
+                AddPlayerLogRow(notice.Text, run);
+                ShowPlayerNoticeToast(notice.Level, notice.Text);
+                return;
+            }
             var text = playerLog.Receive(message);
             if (!string.IsNullOrWhiteSpace(text)) AddPlayerLogRow(text, run);
         }
         catch { /* Keep the execution protocol independent of logging. */ }
+    }
+    // SukiUI toasts need the live application; checks replace this sink to prove the
+    // notice decision without a window. Display-only: a toast failure is swallowed.
+    private static Action<string, string>? playerNoticeToast = null;
+    private static void ShowPlayerNoticeToast(string level, string text)
+    {
+        try
+        {
+            if (playerNoticeToast is { } toast)
+            {
+                toast(level, text);
+                return;
+            }
+            // A paused battle needs a dismissal, not a toast that fades after 3 seconds.
+            switch (level)
+            {
+                case "error": ToastHelper.Error("打轴器通知", text, -1); break;
+                case "info": ToastHelper.Info("打轴器通知", text, -1); break;
+                default: ToastHelper.Warn("打轴器通知", text, -1); break;
+            }
+        }
+        catch { /* Display-only: a toast failure never changes execution. */ }
     }
     internal void FinishPlayerLog(string outcome) => FinishPlayerLogWithSummary(outcome, null);
 

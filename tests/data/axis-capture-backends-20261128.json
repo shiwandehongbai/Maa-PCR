@@ -1,0 +1,1141 @@
+{
+  "source": "2026-11-28 实机只读探针 scripts/axis-capture-backends.py（MaaFramework 5.16.1, MuMu Player 12 实例 0, 127.0.0.1:16384, 1280x720）。只发截图、输入方式 None、游戏状态未改变；帧画面为战斗 HUD，不含玩家名、账号、设备或运行标识。",
+  "purpose": "截图后端 A/B 归档：emulator-extras / minicap-stream / raw-netcat / raw-gzip / encode 的耗时、时钟与 HUD 读数、静态 UI 逐像素一致性。供后续界面识别选型与回归参考；探针数据不构成产品验收。",
+  "probe": {
+    "script": "scripts/axis-capture-backends.py",
+    "device": "MuMu Player 12, instance index 0, adb 127.0.0.1:16384",
+    "input_methods": "None",
+    "clock_roi": [
+      1068,
+      14,
+      70,
+      40
+    ]
+  },
+  "frames": {
+    "axis-battle-cutin-20261128-encode.png": {
+      "sha256": "3185874b9d66965bac19603305162b63cfc7a0ef80a6a65b47a4518cad0f203e",
+      "width": 1280,
+      "height": 720,
+      "source_run": "20261128-025359",
+      "backend": "encode",
+      "kind": "full-frame"
+    },
+    "axis-battle-cutin-20261128-emulator-extras.png": {
+      "sha256": "647cb0a2ac4e398bcd7c1c1cfc5e36a5f8b06ed1eb0bd7faf8892776034347a3",
+      "width": 1280,
+      "height": 720,
+      "source_run": "20261128-025359",
+      "backend": "emulator-extras",
+      "kind": "full-frame"
+    },
+    "axis-battle-cutin-20261128-minicap-stream.png": {
+      "sha256": "40bd31d76765942e4eaf8ae3d7848691f00b3448f4e6e0708fa558a97df5ecb3",
+      "width": 1280,
+      "height": 720,
+      "source_run": "20261128-025359",
+      "backend": "minicap-stream",
+      "kind": "full-frame"
+    },
+    "axis-battle-4x-20261128-emulator-extras.png": {
+      "sha256": "c4f9b89dc00ff518cadcf8b6366d8b1d3854f8966cf28671a99cbea359d6bd04",
+      "width": 1280,
+      "height": 720,
+      "source_run": "20261128-031529",
+      "backend": "emulator-extras",
+      "kind": "full-frame"
+    },
+    "axis-battle-4x-20261128-minicap-stream.png": {
+      "sha256": "94c47e962c500a26980ef47ea2cca0898de8df331da229aaaeb09479a7aac2fb",
+      "width": 1280,
+      "height": 720,
+      "source_run": "20261128-031529",
+      "backend": "minicap-stream",
+      "kind": "full-frame"
+    },
+    "axis-clock-4x-20261128-emulator-extras.png": {
+      "sha256": "3a32e43a4c8b15ad272d7a0c5b2b37f49108b59d4715d99b3752c0aca80833b3",
+      "width": 280,
+      "height": 160,
+      "source_run": "20261128-031529",
+      "backend": "emulator-extras",
+      "kind": "clock-4x-crop"
+    },
+    "axis-clock-4x-20261128-minicap-stream.png": {
+      "sha256": "0922239e3ef5f15aeddd03b274ed2871167d680cb58fe6dde3a2866eb85f281e",
+      "width": 280,
+      "height": 160,
+      "source_run": "20261128-031529",
+      "backend": "minicap-stream",
+      "kind": "clock-4x-crop"
+    }
+  },
+  "runs": [
+    {
+      "run": "20261128-023854",
+      "scenario": "setup run, no MuMu extras config, 50ms quantized wait (superseded)",
+      "frames": 15,
+      "input_methods": "None",
+      "mumu_extras": false,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 355.2,
+          "p95_ms": 508.4,
+          "error": null,
+          "hud": null
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 202.7,
+          "p95_ms": 203.7,
+          "error": null,
+          "hud": null
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 202.6,
+          "p95_ms": 252.3,
+          "error": null,
+          "hud": null
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 50.8,
+          "p95_ms": 51.1,
+          "error": null,
+          "hud": null
+        },
+        "emulator-extras": {
+          "selected": null,
+          "p50_ms": null,
+          "p95_ms": null,
+          "error": "connection_failed",
+          "hud": null
+        }
+      }
+    },
+    {
+      "run": "20261128-024022",
+      "scenario": "emulator-extras only, MuMu extras config validation",
+      "frames": 15,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 50.7,
+          "p95_ms": 50.9,
+          "error": null,
+          "hud": null
+        }
+      }
+    },
+    {
+      "run": "20261128-024045",
+      "scenario": "team-battle page, 20 frames, precise wait",
+      "frames": 20,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 317.3,
+          "p95_ms": 407.4,
+          "error": null,
+          "hud": null
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 180.5,
+          "p95_ms": 215.4,
+          "error": null,
+          "hud": null
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 176.2,
+          "p95_ms": 329.8,
+          "error": null,
+          "hud": null
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 13.6,
+          "p95_ms": 17.6,
+          "error": null,
+          "hud": null
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.2,
+          "p95_ms": 7.1,
+          "error": null,
+          "hud": null
+        }
+      }
+    },
+    {
+      "run": "20261128-024523",
+      "scenario": "paused battle HUD (1:30), 15 frames, --ocr",
+      "frames": 15,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 301.1,
+          "p95_ms": 310.9,
+          "error": null,
+          "hud": {
+            "text": null,
+            "score": null,
+            "valid": false,
+            "tick": {
+              "page": null,
+              "remaining_seconds": null,
+              "auto": null,
+              "ub_fractions": null
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 185.5,
+          "p95_ms": 279.5,
+          "error": null,
+          "hud": {
+            "text": null,
+            "score": null,
+            "valid": false,
+            "tick": {
+              "page": null,
+              "remaining_seconds": null,
+              "auto": null,
+              "ub_fractions": null
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 182.5,
+          "p95_ms": 197.9,
+          "error": null,
+          "hud": {
+            "text": null,
+            "score": null,
+            "valid": false,
+            "tick": {
+              "page": null,
+              "remaining_seconds": null,
+              "auto": null,
+              "ub_fractions": null
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 13.5,
+          "p95_ms": 15.4,
+          "error": null,
+          "hud": {
+            "text": null,
+            "score": null,
+            "valid": false,
+            "tick": {
+              "page": null,
+              "remaining_seconds": null,
+              "auto": null,
+              "ub_fractions": null
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.6,
+          "p95_ms": 7.6,
+          "error": null,
+          "hud": {
+            "text": null,
+            "score": null,
+            "valid": false,
+            "tick": {
+              "page": null,
+              "remaining_seconds": null,
+              "auto": null,
+              "ub_fractions": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-024957",
+      "scenario": "paused battle HUD (1:30), 15 frames, --ocr (post-pipeline-fix)",
+      "frames": 15,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 303.1,
+          "p95_ms": 336.5,
+          "error": null,
+          "hud": {
+            "text": "1:30",
+            "score": 0.985198,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 90,
+              "auto": false,
+              "ub_fractions": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 212.3,
+          "p95_ms": 224.4,
+          "error": null,
+          "hud": {
+            "text": "1:30",
+            "score": 0.985054,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 90,
+              "auto": false,
+              "ub_fractions": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 189.0,
+          "p95_ms": 199.5,
+          "error": null,
+          "hud": {
+            "text": "1:30",
+            "score": 0.985255,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 90,
+              "auto": false,
+              "ub_fractions": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 12.8,
+          "p95_ms": 17.1,
+          "error": null,
+          "hud": {
+            "text": "1:30",
+            "score": 0.976355,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 90,
+              "auto": false,
+              "ub_fractions": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.6,
+          "p95_ms": 7.4,
+          "error": null,
+          "hud": {
+            "text": "1:30",
+            "score": 0.984784,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 90,
+              "auto": false,
+              "ub_fractions": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-025359",
+      "scenario": "live 1x battle cut-in flash, 4 frames, --ocr",
+      "frames": 4,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 311.5,
+          "p95_ms": 312.2,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.989091,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.513,
+                0.471,
+                0.983,
+                0.983,
+                0.445
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 171.6,
+          "p95_ms": 175.1,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.982296,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.513,
+                0.16,
+                0.0,
+                0.0,
+                0.445
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 183.4,
+          "p95_ms": 186.1,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.984005,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.513,
+                0.471,
+                0.185,
+                0.983,
+                0.445
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 15.9,
+          "p95_ms": 16.5,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.987505,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.504,
+                0.471,
+                0.185,
+                0.983,
+                0.437
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.7,
+          "p95_ms": 6.9,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.984375,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.513,
+                0.471,
+                0.185,
+                0.983,
+                0.445
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-030043",
+      "scenario": "live 1x battle, 12 frames, --ocr",
+      "frames": 12,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 330.1,
+          "p95_ms": 334.0,
+          "error": null,
+          "hud": {
+            "text": "1:18",
+            "score": 0.980785,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 78,
+              "auto": false,
+              "ub_fractions": [
+                0.647,
+                0.387,
+                0.807,
+                0.79,
+                0.353
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 185.9,
+          "p95_ms": 190.9,
+          "error": null,
+          "hud": {
+            "text": "1:14",
+            "score": 0.97889,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 74,
+              "auto": false,
+              "ub_fractions": [
+                0.798,
+                0.563,
+                0.95,
+                0.0,
+                0.387
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 185.0,
+          "p95_ms": 193.4,
+          "error": null,
+          "hud": {
+            "text": "1:14",
+            "score": 0.974743,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 74,
+              "auto": false,
+              "ub_fractions": [
+                0.807,
+                0.563,
+                0.95,
+                0.0,
+                0.387
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 14.6,
+          "p95_ms": 16.2,
+          "error": null,
+          "hud": {
+            "text": "1:14",
+            "score": 0.976192,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 74,
+              "auto": false,
+              "ub_fractions": [
+                0.798,
+                0.555,
+                0.941,
+                0.0,
+                0.387
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 7.0,
+          "p95_ms": 7.2,
+          "error": null,
+          "hud": {
+            "text": "1:14",
+            "score": 0.974048,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 74,
+              "auto": false,
+              "ub_fractions": [
+                0.807,
+                0.563,
+                0.95,
+                0.0,
+                0.387
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-030550",
+      "scenario": "live 2x battle, 12 frames, --ocr",
+      "frames": 12,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 271.1,
+          "p95_ms": 344.3,
+          "error": null,
+          "hud": {
+            "text": "1:11",
+            "score": 0.977224,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 71,
+              "auto": false,
+              "ub_fractions": [
+                0.0,
+                0.0,
+                0.025,
+                0.008,
+                0.555
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 181.9,
+          "p95_ms": 195.5,
+          "error": null,
+          "hud": {
+            "text": "1:09",
+            "score": 0.987849,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 69,
+              "auto": false,
+              "ub_fractions": [
+                0.353,
+                0.941,
+                0.353,
+                0.387,
+                0.689
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 186.3,
+          "p95_ms": 192.8,
+          "error": null,
+          "hud": {
+            "text": "1:07",
+            "score": 0.987905,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 67,
+              "auto": false,
+              "ub_fractions": [
+                0.958,
+                0.445,
+                0.773,
+                0.16,
+                0.0
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 14.4,
+          "p95_ms": 16.4,
+          "error": null,
+          "hud": {
+            "text": "1:07",
+            "score": 0.987054,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 67,
+              "auto": false,
+              "ub_fractions": [
+                0.95,
+                0.437,
+                0.765,
+                0.672,
+                0.126
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.5,
+          "p95_ms": 6.9,
+          "error": null,
+          "hud": {
+            "text": "1:07",
+            "score": 0.990128,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 67,
+              "auto": false,
+              "ub_fractions": [
+                0.958,
+                0.445,
+                0.773,
+                0.672,
+                0.126
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-031051",
+      "scenario": "live 2x battle, 12 frames, --ocr",
+      "frames": 12,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 324.8,
+          "p95_ms": 364.4,
+          "error": null,
+          "hud": {
+            "text": "1:14",
+            "score": 0.978254,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 74,
+              "auto": false,
+              "ub_fractions": [
+                0.807,
+                0.563,
+                0.95,
+                0.0,
+                0.387
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 185.9,
+          "p95_ms": 194.1,
+          "error": null,
+          "hud": {
+            "text": "1:12",
+            "score": 0.982479,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 72,
+              "auto": false,
+              "ub_fractions": [
+                0.832,
+                0.731,
+                0.185,
+                0.218,
+                0.529
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 204.7,
+          "p95_ms": 212.0,
+          "error": null,
+          "hud": {
+            "text": "1:11",
+            "score": 0.99108,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 71,
+              "auto": false,
+              "ub_fractions": [
+                0.202,
+                0.773,
+                0.328,
+                0.361,
+                0.555
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 13.5,
+          "p95_ms": 16.4,
+          "error": null,
+          "hud": {
+            "text": "1:09",
+            "score": 0.98536,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 69,
+              "auto": false,
+              "ub_fractions": [
+                0.361,
+                0.0,
+                0.361,
+                0.387,
+                0.697
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.7,
+          "p95_ms": 7.1,
+          "error": null,
+          "hud": {
+            "text": "1:09",
+            "score": 0.987749,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 69,
+              "auto": false,
+              "ub_fractions": [
+                0.361,
+                0.0,
+                0.37,
+                0.395,
+                0.706
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-031529",
+      "scenario": "live 4x battle, 8 frames, --ocr",
+      "frames": 8,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 289.1,
+          "p95_ms": 337.9,
+          "error": null,
+          "hud": {
+            "text": "1:06",
+            "score": 0.989955,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 66,
+              "auto": false,
+              "ub_fractions": [
+                0.966,
+                0.0,
+                0.782,
+                0.689,
+                0.143
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 189.9,
+          "p95_ms": 214.0,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.979442,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.513,
+                0.471,
+                0.983,
+                0.983,
+                0.445
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 189.4,
+          "p95_ms": 196.2,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.982078,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.513,
+                0.471,
+                0.185,
+                0.983,
+                0.445
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 13.7,
+          "p95_ms": 20.4,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.982567,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.521,
+                0.487,
+                0.193,
+                0.0,
+                0.454
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.4,
+          "p95_ms": 7.2,
+          "error": null,
+          "hud": {
+            "text": "1:01",
+            "score": 0.988205,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 61,
+              "auto": false,
+              "ub_fractions": [
+                0.521,
+                0.487,
+                0.193,
+                0.202,
+                0.462
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "run": "20261128-032044",
+      "scenario": "live 4x battle, 8 frames, --ocr",
+      "frames": 8,
+      "input_methods": "None",
+      "mumu_extras": true,
+      "methods": {
+        "encode": {
+          "selected": "Encode",
+          "p50_ms": 264.9,
+          "p95_ms": 344.8,
+          "error": null,
+          "hud": {
+            "text": "1:11",
+            "score": 0.980702,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 71,
+              "auto": false,
+              "ub_fractions": [
+                0.202,
+                0.773,
+                0.328,
+                0.361,
+                0.555
+              ]
+            }
+          }
+        },
+        "raw-gzip": {
+          "selected": "RawWithGzip",
+          "p50_ms": 188.0,
+          "p95_ms": 211.2,
+          "error": null,
+          "hud": {
+            "text": "1:07",
+            "score": 0.989063,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 67,
+              "auto": false,
+              "ub_fractions": [
+                0.958,
+                0.445,
+                0.773,
+                0.126,
+                0.0
+              ]
+            }
+          }
+        },
+        "raw-netcat": {
+          "selected": "RawByNetcat",
+          "p50_ms": 201.4,
+          "p95_ms": 206.1,
+          "error": null,
+          "hud": {
+            "text": "1:06",
+            "score": 0.990145,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 66,
+              "auto": false,
+              "ub_fractions": [
+                0.966,
+                0.0,
+                0.782,
+                0.681,
+                0.143
+              ]
+            }
+          }
+        },
+        "minicap-stream": {
+          "selected": "MinicapStream",
+          "p50_ms": 11.8,
+          "p95_ms": 18.0,
+          "error": null,
+          "hud": {
+            "text": "1:05",
+            "score": 0.983706,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 65,
+              "auto": false,
+              "ub_fractions": [
+                0.202,
+                0.261,
+                0.807,
+                0.807,
+                0.269
+              ]
+            }
+          }
+        },
+        "emulator-extras": {
+          "selected": "MuMuPlayerExtras",
+          "p50_ms": 6.8,
+          "p95_ms": 11.7,
+          "error": null,
+          "hud": {
+            "text": "1:05",
+            "score": 0.985334,
+            "valid": true,
+            "tick": {
+              "page": "battle",
+              "remaining_seconds": 65,
+              "auto": false,
+              "ub_fractions": [
+                0.202,
+                0.261,
+                0.807,
+                0.815,
+                0.277
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

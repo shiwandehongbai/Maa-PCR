@@ -90,7 +90,7 @@ internal static class AgentProfileChecks
             var owner = typeof(PcrAlphaOwner);
             object Construct(Type type, params object?[] values) => Activator.CreateInstance(type, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, values, null)!;
             var sessionType = owner.GetNestedType("Session", BindingFlags.NonPublic)!;
-            session = Construct(sessionType, processor, selection, Construct(owner.GetNestedType("ValidatedConfig", BindingFlags.NonPublic)!, "{}"), consent);
+            session = Construct(sessionType, processor, selection, Construct(owner.GetNestedType("ValidatedConfig", BindingFlags.NonPublic)!, "{}"), consent, PcrAxisRunner.RawGzipBackend);
             ownerCurrent.SetValue(null, session);
             Require((string?)owner.GetProperty("ActiveProfile", hidden)!.GetValue(null) == PcrClanGuide.ProfileId, "owner_retains_agent_source_profile");
             Require(!PcrAlphaOwner.ClaimStart(other), "other_profile_cannot_claim_agent_start");

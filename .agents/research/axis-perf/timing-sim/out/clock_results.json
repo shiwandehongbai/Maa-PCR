@@ -1,0 +1,488 @@
+{
+  "coverage": [
+    {
+      "model": "dev",
+      "speed": 1,
+      "W": 1000.0,
+      "mean": 312.7,
+      "p95": 355.0,
+      "p99": 355.0,
+      "reads_per_game_sec": 3.2,
+      "boss_miss": 0.0126,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "dev",
+      "speed": 2,
+      "W": 500.0,
+      "mean": 312.7,
+      "p95": 355.0,
+      "p99": 355.0,
+      "reads_per_game_sec": 1.6,
+      "boss_miss": 0.0189,
+      "boss_miss_lateness1": 0.0126
+    },
+    {
+      "model": "dev",
+      "speed": 3,
+      "W": 333.3333333333333,
+      "mean": 312.7,
+      "p95": 355.0,
+      "p99": 355.0,
+      "reads_per_game_sec": 1.07,
+      "boss_miss": 0.0246,
+      "boss_miss_lateness1": 0.0168
+    },
+    {
+      "model": "dev",
+      "speed": 4,
+      "W": 250.0,
+      "mean": 312.7,
+      "p95": 355.0,
+      "p99": 355.0,
+      "reads_per_game_sec": 0.8,
+      "boss_miss": 0.2006,
+      "boss_miss_lateness1": 0.0189
+    },
+    {
+      "model": "owner-log",
+      "speed": 1,
+      "W": 1000.0,
+      "mean": 519.3,
+      "p95": 694.9,
+      "p99": 791.0,
+      "reads_per_game_sec": 1.93,
+      "boss_miss": 0.0,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "owner-log",
+      "speed": 2,
+      "W": 500.0,
+      "mean": 519.3,
+      "p95": 694.9,
+      "p99": 791.0,
+      "reads_per_game_sec": 0.96,
+      "boss_miss": 0.0935,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "owner-log",
+      "speed": 3,
+      "W": 333.3333333333333,
+      "mean": 519.3,
+      "p95": 694.9,
+      "p99": 791.0,
+      "reads_per_game_sec": 0.64,
+      "boss_miss": 0.3585,
+      "boss_miss_lateness1": 0.0091
+    },
+    {
+      "model": "owner-log",
+      "speed": 4,
+      "W": 250.0,
+      "mean": 519.3,
+      "p95": 694.9,
+      "p99": 791.0,
+      "reads_per_game_sec": 0.48,
+      "boss_miss": 0.5185,
+      "boss_miss_lateness1": 0.0935
+    },
+    {
+      "model": "owner-opt",
+      "speed": 1,
+      "W": 1000.0,
+      "mean": 397.5,
+      "p95": 450.0,
+      "p99": 1500.0,
+      "reads_per_game_sec": 2.52,
+      "boss_miss": 0.0126,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "owner-opt",
+      "speed": 2,
+      "W": 500.0,
+      "mean": 397.5,
+      "p95": 450.0,
+      "p99": 1500.0,
+      "reads_per_game_sec": 1.26,
+      "boss_miss": 0.0252,
+      "boss_miss_lateness1": 0.0126
+    },
+    {
+      "model": "owner-opt",
+      "speed": 3,
+      "W": 333.3333333333333,
+      "mean": 397.5,
+      "p95": 450.0,
+      "p99": 1500.0,
+      "reads_per_game_sec": 0.84,
+      "boss_miss": 0.1615,
+      "boss_miss_lateness1": 0.021
+    },
+    {
+      "model": "owner-opt",
+      "speed": 4,
+      "W": 250.0,
+      "mean": 397.5,
+      "p95": 450.0,
+      "p99": 1500.0,
+      "reads_per_game_sec": 0.63,
+      "boss_miss": 0.3711,
+      "boss_miss_lateness1": 0.0252
+    },
+    {
+      "model": "cheap",
+      "speed": 1,
+      "W": 1000.0,
+      "mean": 217.1,
+      "p95": 270.3,
+      "p99": 297.2,
+      "reads_per_game_sec": 4.61,
+      "boss_miss": 0.0,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "cheap",
+      "speed": 2,
+      "W": 500.0,
+      "mean": 217.1,
+      "p95": 270.3,
+      "p99": 297.2,
+      "reads_per_game_sec": 2.3,
+      "boss_miss": 0.0,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "cheap",
+      "speed": 3,
+      "W": 333.3333333333333,
+      "mean": 217.1,
+      "p95": 270.3,
+      "p99": 297.2,
+      "reads_per_game_sec": 1.54,
+      "boss_miss": 0.0,
+      "boss_miss_lateness1": 0.0
+    },
+    {
+      "model": "cheap",
+      "speed": 4,
+      "W": 250.0,
+      "mean": 217.1,
+      "p95": 270.3,
+      "p99": 297.2,
+      "reads_per_game_sec": 1.15,
+      "boss_miss": 0.012,
+      "boss_miss_lateness1": 0.0
+    }
+  ],
+  "required": [
+    {
+      "speed": 1,
+      "W": 1000.0,
+      "budget": 0.001,
+      "needed_gap_p95": 998.0,
+      "needed_tick_p95": 948.0,
+      "needed_gap_p95_margin2x": 666.7,
+      "needed_tick_p95_margin2x": 616.7
+    },
+    {
+      "speed": 1,
+      "W": 1000.0,
+      "budget": 0.01,
+      "needed_gap_p95": 980.0,
+      "needed_tick_p95": 930.0,
+      "needed_gap_p95_margin2x": 666.7,
+      "needed_tick_p95_margin2x": 616.7
+    },
+    {
+      "speed": 2,
+      "W": 500.0,
+      "budget": 0.001,
+      "needed_gap_p95": 499.0,
+      "needed_tick_p95": 449.0,
+      "needed_gap_p95_margin2x": 333.3,
+      "needed_tick_p95_margin2x": 283.3
+    },
+    {
+      "speed": 2,
+      "W": 500.0,
+      "budget": 0.01,
+      "needed_gap_p95": 490.0,
+      "needed_tick_p95": 440.0,
+      "needed_gap_p95_margin2x": 333.3,
+      "needed_tick_p95_margin2x": 283.3
+    },
+    {
+      "speed": 3,
+      "W": 333.3,
+      "budget": 0.001,
+      "needed_gap_p95": 332.7,
+      "needed_tick_p95": 282.7,
+      "needed_gap_p95_margin2x": 222.2,
+      "needed_tick_p95_margin2x": 172.2
+    },
+    {
+      "speed": 3,
+      "W": 333.3,
+      "budget": 0.01,
+      "needed_gap_p95": 326.7,
+      "needed_tick_p95": 276.7,
+      "needed_gap_p95_margin2x": 222.2,
+      "needed_tick_p95_margin2x": 172.2
+    },
+    {
+      "speed": 4,
+      "W": 250.0,
+      "budget": 0.001,
+      "needed_gap_p95": 249.5,
+      "needed_tick_p95": 199.5,
+      "needed_gap_p95_margin2x": 166.7,
+      "needed_tick_p95_margin2x": 116.7
+    },
+    {
+      "speed": 4,
+      "W": 250.0,
+      "budget": 0.01,
+      "needed_gap_p95": 245.0,
+      "needed_tick_p95": 195.0,
+      "needed_gap_p95_margin2x": 166.7,
+      "needed_tick_p95_margin2x": 116.7
+    }
+  ],
+  "boundary": [
+    {
+      "model": "cheap",
+      "speed": 1,
+      "W": 1000.0,
+      "boundary_detect": 1.0,
+      "boundary_detect_as_row": 1.0,
+      "skip_two_seconds": 0.0
+    },
+    {
+      "model": "cheap",
+      "speed": 2,
+      "W": 500.0,
+      "boundary_detect": 1.0,
+      "boundary_detect_as_row": 1.0,
+      "skip_two_seconds": 0.0
+    },
+    {
+      "model": "cheap",
+      "speed": 3,
+      "W": 333.3,
+      "boundary_detect": 1.0,
+      "boundary_detect_as_row": 1.0,
+      "skip_two_seconds": 0.0
+    },
+    {
+      "model": "cheap",
+      "speed": 4,
+      "W": 250.0,
+      "boundary_detect": 0.9879,
+      "boundary_detect_as_row": 0.9879,
+      "skip_two_seconds": 0.0
+    },
+    {
+      "model": "dev",
+      "speed": 1,
+      "W": 1000.0,
+      "boundary_detect": 0.9871,
+      "boundary_detect_as_row": 0.9871,
+      "skip_two_seconds": 0.0
+    },
+    {
+      "model": "dev",
+      "speed": 2,
+      "W": 500.0,
+      "boundary_detect": 0.9806,
+      "boundary_detect_as_row": 0.9806,
+      "skip_two_seconds": 0.01293
+    },
+    {
+      "model": "dev",
+      "speed": 3,
+      "W": 333.3,
+      "boundary_detect": 0.975,
+      "boundary_detect_as_row": 0.975,
+      "skip_two_seconds": 0.01724
+    },
+    {
+      "model": "dev",
+      "speed": 4,
+      "W": 250.0,
+      "boundary_detect": 0.7991,
+      "boundary_detect_as_row": 0.7991,
+      "skip_two_seconds": 0.01939
+    },
+    {
+      "model": "owner-log",
+      "speed": 1,
+      "W": 1000.0,
+      "boundary_detect": 1.0,
+      "boundary_detect_as_row": 1.0,
+      "skip_two_seconds": 0.0
+    },
+    {
+      "model": "owner-log",
+      "speed": 2,
+      "W": 500.0,
+      "boundary_detect": 0.9069,
+      "boundary_detect_as_row": 0.9069,
+      "skip_two_seconds": 1e-05
+    },
+    {
+      "model": "owner-log",
+      "speed": 3,
+      "W": 333.3,
+      "boundary_detect": 0.642,
+      "boundary_detect_as_row": 0.642,
+      "skip_two_seconds": 0.00896
+    },
+    {
+      "model": "owner-log",
+      "speed": 4,
+      "W": 250.0,
+      "boundary_detect": 0.4818,
+      "boundary_detect_as_row": 0.4818,
+      "skip_two_seconds": 0.09306
+    }
+  ],
+  "cost": [
+    {
+      "speed": 1,
+      "W": 1000.0,
+      "full_reads_baseline": 176.5,
+      "full_reads_hybrid": 54.0,
+      "reduction_pct": 69.4,
+      "full_reads_per_game_sec_baseline": 1.96,
+      "cheap_reads_per_game_sec": 4.65
+    },
+    {
+      "speed": 2,
+      "W": 500.0,
+      "full_reads_baseline": 88.2,
+      "full_reads_hybrid": 54.0,
+      "reduction_pct": 38.8,
+      "full_reads_per_game_sec_baseline": 0.98,
+      "cheap_reads_per_game_sec": 2.33
+    },
+    {
+      "speed": 3,
+      "W": 333.3,
+      "full_reads_baseline": 58.8,
+      "full_reads_hybrid": 54.0,
+      "reduction_pct": 8.2,
+      "full_reads_per_game_sec_baseline": 0.65,
+      "cheap_reads_per_game_sec": 1.55
+    },
+    {
+      "speed": 4,
+      "W": 250.0,
+      "full_reads_baseline": 44.1,
+      "full_reads_hybrid": 54.0,
+      "reduction_pct": -22.4,
+      "full_reads_per_game_sec_baseline": 0.49,
+      "cheap_reads_per_game_sec": 1.16
+    }
+  ],
+  "extrapolation": [
+    {
+      "speed": 1,
+      "tau_ms": 500.0,
+      "err_p50": 0,
+      "err_p95": 0.41,
+      "err_p99": 0.48,
+      "frac_err_gt_0_5": 0.0
+    },
+    {
+      "speed": 1,
+      "tau_ms": 1000.0,
+      "err_p50": 0.04,
+      "err_p95": 0.87,
+      "err_p99": 0.96,
+      "frac_err_gt_0_5": 0.251
+    },
+    {
+      "speed": 1,
+      "tau_ms": 1500.0,
+      "err_p50": 0.17,
+      "err_p95": 1.12,
+      "err_p99": 1.42,
+      "frac_err_gt_0_5": 0.318
+    },
+    {
+      "speed": 2,
+      "tau_ms": 250.0,
+      "err_p50": 0,
+      "err_p95": 0.41,
+      "err_p99": 0.48,
+      "frac_err_gt_0_5": 0.0
+    },
+    {
+      "speed": 2,
+      "tau_ms": 500.0,
+      "err_p50": 0,
+      "err_p95": 0.84,
+      "err_p99": 0.94,
+      "frac_err_gt_0_5": 0.23
+    },
+    {
+      "speed": 2,
+      "tau_ms": 750.0,
+      "err_p50": 0.06,
+      "err_p95": 0.92,
+      "err_p99": 1.36,
+      "frac_err_gt_0_5": 0.266
+    },
+    {
+      "speed": 3,
+      "tau_ms": 167.0,
+      "err_p50": 0,
+      "err_p95": 0.4,
+      "err_p99": 0.48,
+      "frac_err_gt_0_5": 0.0
+    },
+    {
+      "speed": 3,
+      "tau_ms": 333.0,
+      "err_p50": 0.0,
+      "err_p95": 0.8,
+      "err_p99": 0.92,
+      "frac_err_gt_0_5": 0.207
+    },
+    {
+      "speed": 3,
+      "tau_ms": 500.0,
+      "err_p50": 0,
+      "err_p95": 0.87,
+      "err_p99": 1.29,
+      "frac_err_gt_0_5": 0.234
+    },
+    {
+      "speed": 4,
+      "tau_ms": 125.0,
+      "err_p50": 0,
+      "err_p95": 0.42,
+      "err_p99": 0.48,
+      "frac_err_gt_0_5": 0.0
+    },
+    {
+      "speed": 4,
+      "tau_ms": 250.0,
+      "err_p50": 0.0,
+      "err_p95": 0.78,
+      "err_p99": 0.91,
+      "frac_err_gt_0_5": 0.179
+    },
+    {
+      "speed": 4,
+      "tau_ms": 375.0,
+      "err_p50": 0.0,
+      "err_p95": 0.83,
+      "err_p99": 1.23,
+      "frac_err_gt_0_5": 0.199
+    }
+  ]
+}

@@ -22,6 +22,15 @@ public sealed record PcrStartConsent(string GameDay, string CountContext,
 
     internal static PcrStartConsent Validate(JObject selection, JObject config, PcrStartConsent consent)
     {
+        // The axis profile carries no game day, count context or schedule authority;
+        // only the empty consent is accepted and the daily requirements do not apply.
+        if ((string?)selection["kind"] == PcrAxisRunner.Kind)
+        {
+            if (consent.GameDay != "" || consent.CountContext != ""
+                || consent.ScheduleAuthorizations is not { Length: 0 } || consent.AttestCurrentPlan)
+                throw new InvalidOperationException("打轴器执行不携带游戏日、次数或日程授权。");
+            return consent;
+        }
         var needs = ConsentRequirements(selection, config);
         // GUI requests fresh counter/completion observations, never a human
         // assertion. Python derives the bookkeeping day with its game-day tool.

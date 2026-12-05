@@ -23,6 +23,11 @@ PRIVATE_PARTS = {'.runtime', '.venv', '.git', 'pcr-alpha-v1', '.pcr-alpha-v1',
 MODULES = ('schedule_onekey', 'event', 'abyss', 'deep', 'rewards', 'very_hard', 'hard', 'normal',
            'sanctum_survey', 'temple_survey', 'tower_cloister')
 RUN_ID = re.compile(r'run-[0-9a-f]{32}')
+# Runtime run families under the repository: the daily/clan/guide chain and the
+# axis runner's own root. Report lookup accepts both; each still validates the
+# run id inside the report it reads.
+RUN_FAMILIES = ('supported-daily-work', 'axis-work')
+AXIS_KIND = 'axis_runner'
 MAX_JSON = 16 * 1024 * 1024
 MAX_PAYLOAD = 4 * 1024 * 1024 * 1024
 MAX_ARCHIVE = MAX_PAYLOAD + 64 * 1024 * 1024
@@ -642,6 +647,15 @@ def _diagnostic_run_report(path):
     return _read_json(path)
 
 
+def _run_report_path(repository, run_id):
+    """The report of one run in any runtime run family this build can read."""
+    for family in RUN_FAMILIES:
+        path = _path(repository, '.runtime/' + family + '/' + run_id + '/report.json', optional=True)
+        if path.is_file():
+            return path
+    _require(False, 'payload_missing')
+
+
 def export_diagnostics(player, repository=None, *, run_id=None, output=None):
     """Export a whitelist summary; no recursive runtime read, ledger or images."""
     player = _root(player)
@@ -657,10 +671,10 @@ def export_diagnostics(player, repository=None, *, run_id=None, output=None):
     _rows(manifest)
     version = _version(manifest, legacy=True)
     entry, report = {}, {}
-    report_root = repository / '.runtime/supported-daily-work'
+    report_roots = tuple(repository / '.runtime' / family for family in RUN_FAMILIES)
     if run_id is not None:
         _require(type(run_id) is str and RUN_ID.fullmatch(run_id) is not None, 'invalid_run_id')
-        report = _diagnostic_run_report(_path(repository, '.runtime/supported-daily-work/' + run_id + '/report.json'))
+        report = _diagnostic_run_report(_run_report_path(repository, run_id))
         _require(report.get('run_id') == run_id, 'report_run_mismatch')
     else:
         entry_root = repository / '.runtime/alpha-agent'
@@ -673,24 +687,32 @@ def export_diagnostics(player, repository=None, *, run_id=None, output=None):
                 reference = entry.get('report_path')
                 if type(reference) is str:
                     path = Path(reference).absolute()
-                    if path.parent.parent == report_root and path.name == 'report.json' and RUN_ID.fullmatch(path.parent.name):
+                    if (path.name == 'report.json' and RUN_ID.fullmatch(path.parent.name)
+                            and path.parent.parent in report_roots):
                         if path.is_file():
                             report = _diagnostic_run_report(_path(repository, path.relative_to(repository).as_posix()))
                             _require(report.get('run_id') == path.parent.name, 'report_run_mismatch')
-        if not entry and report_root.exists():
-            _root(report_root)
-            candidates = [path for path in report_root.glob('run-*/report.json')
-                if RUN_ID.fullmatch(path.parent.name)]
+        if not entry:
+            candidates = []
+            for root in report_roots:
+                if root.exists():
+                    _root(root)
+                    candidates.extend(path for path in root.glob('run-*/report.json')
+                        if RUN_ID.fullmatch(path.parent.name))
             if candidates:
                 path = max(candidates, key=lambda item: _plain(item).st_mtime_ns)
                 report = _diagnostic_run_report(_path(repository, path.relative_to(repository).as_posix()))
                 _require(report.get('run_id') == path.parent.name, 'report_run_mismatch')
     combination = entry.get('combination', {})
+    axis_report = report.get('kind') == AXIS_KIND
     selected = report.get('selected_modules', combination.get('selected_modules', []))
     _require(type(selected) is list and all(name in MODULES for name in selected), 'invalid_report_selection')
+    step_names = (*MODULES, 'event_current', 'event_revival', 'rewards_final')
+    if axis_report:
+        step_names += (AXIS_KIND,)
     steps = []
     for step in report.get('steps', []):
-        _require(type(step) is dict and step.get('name') in (*MODULES, 'event_current', 'event_revival', 'rewards_final'), 'invalid_report_step')
+        _require(type(step) is dict and step.get('name') in step_names, 'invalid_report_step')
         result = step.get('result') if type(step.get('result')) is dict else {}
         state = step.get('status')
         _require(type(state) is str and re.fullmatch('[a-z_]{1,64}', state), 'invalid_report_state')
@@ -707,7 +729,7 @@ def export_diagnostics(player, repository=None, *, run_id=None, output=None):
     actual_run = report.get('run_id')
     _require(actual_run is None or type(actual_run) is str and RUN_ID.fullmatch(actual_run), 'invalid_run_id')
     complete = (outcome == 'complete' and report.get('supported_chain_complete') is True
-        and report.get('daily_complete') is False)
+        and (axis_report or report.get('daily_complete') is False))
     document = {'diagnostic_version': 1, 'player_version': version['version'],
         'revision': version['revision'], 'manifest_sha256': hashlib.sha256(manifest_bytes).hexdigest(),
         'selected_modules': selected, 'rewards_final': report.get('rewards_final', combination.get('rewards_final')) is True,

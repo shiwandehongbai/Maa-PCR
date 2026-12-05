@@ -176,6 +176,26 @@ def test_sdk_deadline_no_retry(sdk, phase):
     assert sdk[2].clicks == ([[10, 20]] if phase == 'after' else [])
 
 
+def test_sdk_tolerated_late_read_does_not_block(sdk):
+    """A tolerated read that returns just past its window must not block the scope."""
+    from pcr_maa.context_backend import ContextTasker
+
+    def callback(context):
+        with ContextTasker(context) as facade:
+            assert facade.resource.override_pipeline({'Nested': {'post_delay': 100}})
+            token = native.RUN_DEADLINE.set(time.monotonic() + 0.05)
+            try:
+                result = native.run(facade, 'Nested', tolerate_failure=True)
+            finally:
+                native.RUN_DEADLINE.reset(token)
+            assert result['native_ok'] is True
+            # The facade still accepts further runs (not blocked by the late read).
+            assert native.run(facade, 'Nested')['native_ok'] is True
+
+    invoke(sdk, callback)
+    assert sdk[2].clicks == [[10, 20], [10, 20]]
+
+
 def test_sdk_stop_is_request_not_callback_wait_or_result(sdk):
     from pcr_maa.context_backend import ContextTasker
     state = {}

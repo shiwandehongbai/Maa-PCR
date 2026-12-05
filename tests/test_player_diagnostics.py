@@ -142,3 +142,51 @@ def test_stopped_exception_error_is_reduced_to_a_safe_code(diagnostic_case):
     assert document['error'] == 'owner_channel_closed_or_invalid'
     assert document['selected_modules'] == ['rewards'] and document['run_id'] is None
     assert 'C:/' not in text and '5555' not in text
+
+
+def _write_axis_run(player, entry_path, run_id):
+    directory = player / '.runtime/axis-work' / run_id
+    directory.mkdir(parents=True)
+    report = {'kind': 'axis_runner', 'run_id': run_id, 'outcome': 'complete',
+        'supported_chain_complete': True,
+        'steps': [dict(name='axis_runner', status='complete',
+            result=dict(outcome='complete', battle_start='sent', error=None,
+                axis=dict(total=2, executed=[dict(index=0), dict(index=1)])))],
+        'request': dict(version=2, kind='axis_runner', end_mode='full')}
+    path = directory / 'report.json'
+    path.write_text(json.dumps(report), encoding='utf-8')
+    entry_path.write_text(json.dumps({'report_path': str(path), 'outcome': 'complete',
+        'combination': dict(version=2, kind='axis_runner')}), encoding='utf-8')
+    return path
+
+
+def test_axis_run_in_its_own_family_is_exported(diagnostic_case):
+    player, _, _, entry_path, _ = diagnostic_case
+    run_id = 'run-' + 'c' * 32
+    _write_axis_run(player, entry_path, run_id)
+    result, document, text = exported(diagnostic_case)
+    assert result['status'] == 'diagnostics_exported' and document['run_id'] == run_id
+    assert document['selected_modules'] == [] and document['supported_chain_complete'] is True
+    assert document['steps'] == [dict(name='axis_runner', status='complete')]
+    assert document['summary'].startswith('本次所选支持项目已安全结束')
+    assert 'SECRET' not in text
+
+
+def test_explicit_axis_run_id_is_read_from_the_axis_family(diagnostic_case):
+    player, daily_run, _, entry_path, _ = diagnostic_case
+    _, daily_document, _ = exported(diagnostic_case, run_id=daily_run)
+    assert daily_document['selected_modules'] == ['event', 'hard']
+    run_id = 'run-' + 'c' * 32
+    _write_axis_run(player, entry_path, run_id)
+    _, document, _ = exported(diagnostic_case, run_id=run_id)
+    assert document['run_id'] == run_id and document['outcome'] == 'complete'
+    assert document['steps'][0]['name'] == 'axis_runner'
+
+
+def test_axis_step_name_is_only_accepted_in_an_axis_report(diagnostic_case):
+    path = diagnostic_case[2]
+    report = json.loads(path.read_text(encoding='utf-8'))
+    report['steps'] = [dict(name='axis_runner', status='complete')]
+    path.write_text(json.dumps(report), encoding='utf-8')
+    with pytest.raises(ValueError, match='invalid_report_step'):
+        maintenance.export_diagnostics(diagnostic_case[0], run_id=diagnostic_case[1])

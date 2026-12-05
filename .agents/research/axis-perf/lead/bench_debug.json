@@ -1,0 +1,100 @@
+{
+ "tick_debug_False": {
+  "n": 20,
+  "mean": 51.32,
+  "p50": 51.51,
+  "p95": 52.24,
+  "max": 52.24
+ },
+ "clock_debug_False": {
+  "n": 20,
+  "mean": 51.3,
+  "p50": 51.28,
+  "p95": 51.87,
+  "max": 51.87
+ },
+ "label_battle_0_debug_False": {
+  "n": 20,
+  "mean": 51.18,
+  "p50": 51.16,
+  "p95": 51.77,
+  "max": 51.77
+ },
+ "page_result_debug_False": {
+  "n": 20,
+  "mean": 1167.26,
+  "p50": 1164.57,
+  "p95": 1220.69,
+  "max": 1220.69
+ },
+ "detail_convert_debug_False": {
+  "n": 20,
+  "mean": 0.0,
+  "p50": 0.0,
+  "p95": 0.01,
+  "max": 0.01
+ },
+ "tick_debug_True": {
+  "n": 20,
+  "mean": 153.49,
+  "p50": 153.06,
+  "p95": 160.54,
+  "max": 160.54
+ },
+ "clock_debug_True": {
+  "n": 20,
+  "mean": 69.08,
+  "p50": 51.64,
+  "p95": 152.98,
+  "max": 152.98
+ },
+ "label_battle_0_debug_True": {
+  "n": 20,
+  "mean": 51.6,
+  "p50": 51.7,
+  "p95": 52.48,
+  "max": 52.48
+ },
+ "page_result_debug_True": {
+  "n": 20,
+  "mean": 1252.61,
+  "p50": 1265.1,
+  "p95": 1328.07,
+  "max": 1328.07
+ },
+ "detail_convert_debug_True": {
+  "n": 20,
+  "mean": 0.0,
+  "p50": 0.0,
+  "p95": 0.0,
+  "max": 0.0
+ },
+ "py_sha256_full_frame": {
+  "n": 20,
+  "mean": 2.44,
+  "p50": 2.39,
+  "p95": 2.93,
+  "max": 2.93
+ },
+ "py_tp_fraction_x5": {
+  "n": 20,
+  "mean": 0.37,
+  "p50": 0.39,
+  "p95": 0.52,
+  "max": 0.52
+ },
+ "py_auto_template": {
+  "n": 20,
+  "mean": 0.26,
+  "p50": 0.28,
+  "p95": 0.33,
+  "max": 0.33
+ },
+ "py_cvtcolor_hsv_5bars": {
+  "n": 20,
+  "mean": 0.04,
+  "p50": 0.03,
+  "p95": 0.11,
+  "max": 0.11
+ }
+}

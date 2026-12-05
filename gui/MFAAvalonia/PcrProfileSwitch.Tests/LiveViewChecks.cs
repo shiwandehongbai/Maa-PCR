@@ -209,7 +209,7 @@ internal static class LiveViewChecks
                 };
                 var config = Activator.CreateInstance(configType, """{"config":{"version":4,"controller":{"kind":"adb","app_package":"com.bilibili.priconne"}},"connection":{}}""")!;
                 var session = Activator.CreateInstance(sessionType, processor, new JObject(), config,
-                    new PcrStartConsent("", "gui-current-state", [], false, true))!;
+                    new PcrStartConsent("", "gui-current-state", [], false, true), "raw-gzip")!;
                 void Set(string name, object value) => sessionType.GetField(name)!.SetValue(session, value);
                 Set("Controller", control);
                 Set("Mapping", Activator.CreateInstance(mappingType, 0, "0", "viewport_verified")!);

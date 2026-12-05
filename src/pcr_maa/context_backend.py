@@ -109,6 +109,8 @@ class ContextTasker:
     A synchronous SDK call cannot be hard-interrupted here. Deadlines are checked
     before entry and after return. An exception, stop, timeout or unsuccessful
     task blocks further runs on this facade; no recovery or retry is attempted.
+    The one exception is an explicitly tolerated recognition miss on a single
+    guarded read/click node (see ``run_task(tolerate_failure=True)``).
     This is not a persistent deduplication ledger or a complete business port.
     """
 
@@ -117,6 +119,7 @@ class ContextTasker:
         self._callback_scope = callback_scope
         self._closed = False
         self._blocked = False
+        self._blocked_reason = None
         self._stop_requested = False
         self._stop_request = _StopRequest()
         self.resource = _ContextResource(self)
@@ -165,7 +168,9 @@ class ContextTasker:
             self._callback_scope.check()
         from .native import tasker_blocked
         if self.stop_requested or self._blocked or tasker_blocked(self._context.tasker):
-            raise RuntimeError('Borrowed Context stopped or blocked; outcome unknown, no retry')
+            reason = ('（' + self._blocked_reason + '）') if self._blocked_reason else ''
+            raise RuntimeError('Borrowed Context stopped or blocked; outcome unknown, no retry'
+                + reason)
         if not self.inited:
             raise RuntimeError('Borrowed Context tasker is not initialized')
 
@@ -198,7 +203,15 @@ class ContextTasker:
             self._context.tasker.post_stop()
         return self._stop_request
 
-    def run_task(self, entry, *, deadline, reset_hits=()):
+    def run_task(self, entry, *, deadline, reset_hits=(), tolerate_failure=False):
+        """Run one nested task.
+
+        ``tolerate_failure`` is only for a single guarded read/click node whose
+        owner treats a recognition miss as proven-no-input (the axis runner's
+        battle tick and card tap): the nested task failed before any action, so
+        the facade may keep running. Any exception or a missing detail still
+        blocks further runs.
+        """
         self._check_ready()
         deadline = min(deadline, time.monotonic() + 90)
         if self._callback_scope is not None:
@@ -232,13 +245,27 @@ class ContextTasker:
                         except Exception:
                             pass
             # No post_task, wait, retry, or post_stop-and-wait on this path.
-            if time.monotonic() >= deadline:
+            if time.monotonic() >= deadline and not tolerate_failure:
+                # A tolerated read may return just after its window; the caller's
+                # own loop deadline decides what to do with that (a single late
+                # "battle/paused page" read must not block the whole scope).
                 raise RuntimeError('Context deadline exceeded after synchronous return; outcome unknown')
             if self.stop_requested:
                 raise RuntimeError('Context stop requested; outcome unknown')
-            if detail is None or not detail.status.succeeded:
+            if detail is None:
+                # A tolerated read may come back without a detail (the nested
+                # task failed before any input); the owner treats it as a
+                # provisional miss instead of blocking the business scope.
+                if tolerate_failure:
+                    return None
                 self._blocked = True
+                self._blocked_reason = self._blocked_reason or ('missing task detail: ' + entry)
+            elif not detail.status.succeeded and not tolerate_failure:
+                self._blocked = True
+                self._blocked_reason = self._blocked_reason or ('task failed: ' + entry)
             return detail
-        except BaseException:
+        except BaseException as exc:
+            if self._blocked_reason is None:
+                self._blocked_reason = type(exc).__name__ + ': ' + (str(exc) or '')
             self._blocked = True
             raise

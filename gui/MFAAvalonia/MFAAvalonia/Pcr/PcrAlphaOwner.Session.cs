@@ -14,8 +14,11 @@ namespace MFAAvalonia.Pcr;
 // The same owner and locks span startup, channel revocation and child cleanup.
 public static partial class PcrAlphaOwner
 {
-    private sealed class Session(MaaProcessor processor, JObject selection, ValidatedConfig config, PcrStartConsent consent)
+    private sealed class Session(MaaProcessor processor, JObject selection, ValidatedConfig config,
+        PcrStartConsent consent, string captureBackend)
     {
+        // MAA-level screenshot scheme; applied to the controller before any input.
+        public readonly string CaptureBackend = captureBackend;
         // Capture the test-only construction seam per session. Changing static
         // hooks later cannot turn a production session into an offline one.
         public readonly Func<JObject, MaaController>? OfflineControllerBuilder = OfflineAgentScript != null ? ControllerBuilder : null;
@@ -26,6 +29,11 @@ public static partial class PcrAlphaOwner
         public bool ValidatePhysicalViewport { get; init; } = true;
         public PcrMuMuDisplay.Mapping? Mapping;
         public TimeSpan MappingChecked;
+        // The axis profile derives its foreground component from the device readback.
+        // Bind package+activity on the first verified mapping read, then require the
+        // same component per round: a display mapping alone cannot prove the app.
+        public string? ForegroundPackage;
+        public string? ForegroundActivity;
         public Task? MappingWatch;
         public GuiTarget? Target;
         public bool Preparing;
@@ -206,7 +214,9 @@ public static partial class PcrAlphaOwner
                     : new[] { "-B", script, request.Identifier };
                 if (owner.DiagnosticRunId is { } logId && Path.GetFileName(script) == "start-alpha-owned-agent.py")
                     arguments = arguments.Concat(new[] { "--player-log", logId,
-                        owner.Selection["selected_modules"] is JArray { Count: 1 } chosen && ((string?)chosen[0])?.StartsWith("clan_battle_",StringComparison.Ordinal) == true ? "clan" : "daily" }).ToArray();
+                        (string?)owner.Selection["kind"] == PcrAxisRunner.Kind ? "axis"
+                        : owner.Selection["selected_modules"] is JArray { Count: 1 } chosen
+                            && ((string?)chosen[0])?.StartsWith("clan_battle_", StringComparison.Ordinal) == true ? "clan" : "daily" }).ToArray();
                 process.Start(PcrRuntimePaths.ResolvePython(root), root, arguments);
                 _ = process.Send(owner.Config.Json).ContinueWith(RevokeChannel,
                     CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);

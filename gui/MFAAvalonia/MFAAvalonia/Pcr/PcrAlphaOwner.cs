@@ -96,6 +96,11 @@ public static partial class PcrAlphaOwner
                 p[node.Name] = combined;
             }
         }
+        // The axis profile passes its confirmed request itself; rebuild it canonically
+        // instead of reading daily module nodes, which an axis request does not have.
+        if (p["PCRAlphaEntry"]?["custom_action_param"] is JObject axisRequest
+            && (string?)axisRequest["kind"] == PcrAxisRunner.Kind)
+            return PcrAxisRunner.RequireRequest(axisRequest);
         string[] nodes = {"Schedule", "Event", "Abyss", "Deep", "Rewards", "VeryHard", "Hard", "Normal", "GuideTrial", "ClanBattleSimulation", "ClanBattleDaily",
             "SanctumSurvey", "TempleSurvey", "TowerCloister", "RewardsFinal"};
         string[] modules = {"schedule_onekey", "event", "abyss", "deep", "rewards", "very_hard", "hard", "normal", "guide_trial", "clan_battle_simulation", "clan_battle_daily",
@@ -132,6 +137,14 @@ public static partial class PcrAlphaOwner
 
     internal static void RequireProfileSelection(MaaProcessor processor, JObject selection)
     {
+        if (processor.InstanceId == PcrAxisRunner.ProfileId)
+        {
+            if ((string?)selection["kind"] != PcrAxisRunner.Kind)
+                throw new InvalidOperationException("打轴器只运行五人轴配置，请在打轴器页核对保存后开始。" + PcrAxisRunner.ConfigRequired);
+            return;
+        }
+        if ((string?)selection["kind"] == PcrAxisRunner.Kind)
+            throw new InvalidOperationException("所选任务与当前配置不一致，请在 PCR Agent 配置选择单次模拟或正式三刀预设。");
         var clan = selection["selected_modules"]!.Values<string>().Any(id => id is "clan_battle_simulation" or "clan_battle_daily");
         if (processor.InstanceId == PcrClanGuide.ProfileId
             ? !clan || selection["selected_modules"]!.Count() != 1 || (bool?)selection["rewards_final"] != false
@@ -164,6 +177,11 @@ public static partial class PcrAlphaOwner
         var handedToProcessor = false;
         try
         {
+            // The axis profile ships one confirmed five-unit plan. This pre-check only
+            // revalidates the saved document; the request itself is injected by the
+            // pipeline parameter and canonicalized again by Selection below.
+            if (vm.Processor.InstanceId == PcrAxisRunner.ProfileId)
+                PcrAxisRunner.RequireStartAllowed(AppPaths.ConfigDirectory);
             PcrRuntimePaths.RequireUpdateComplete(AppContext.BaseDirectory, repository);
             lock (Gate) if (current != null && !current.Revoked) throw new InvalidOperationException("Previous owner has not closed");
             var offline = HasOfflineConstruction;
@@ -189,7 +207,8 @@ public static partial class PcrAlphaOwner
             // GUI one-key uses a fresh Owner-bound session and the current game button.
             // MuMu continuity remains checked where its Manager source exists;
             // generic ADB must not fabricate or inherit a historical instance identity.
-            if (!PcrFormalPreflight.Enabled && playerSettings && selection["selected_modules"]!.Values<string>().Contains("schedule_onekey")
+            if (!PcrFormalPreflight.Enabled && playerSettings && selection["selected_modules"] is JArray scheduleModules
+                && scheduleModules.Values<string>().Contains("schedule_onekey")
                 && vm.PcrSettings.GamePackage == PcrMuMuDisplay.Package
                 && PcrMuMuIdentity.HasManagerSource(new JObject { ["adb_path"] = selectedTarget!.AdbPath, ["serial"] = selectedTarget.Serial }))
             {
@@ -263,7 +282,8 @@ public static partial class PcrAlphaOwner
                     throw new InvalidOperationException("Offline construction changed during Start");
                 if (offline && offlineReader == null || offlineReader != null && offlineMuMu == null && offlineBuilder == null)
                     throw new InvalidOperationException("Offline allocation and fixed readback must be installed together");
-                current = new Session(vm.Processor, selection, snapshot, consent) {
+                current = new Session(vm.Processor, selection, snapshot, consent,
+                    vm.PcrSettings.ScreenshotBackend) {
                     ReportSummary = line => vm.ReceivePcrRunOutput(feedbackRun, line),
                     ReportPlayerLog = value => vm.ReceivePlayerLog(feedbackRun, value),
                     DiagnosticRunId = vm.PlayerLog?.RunId,
@@ -321,7 +341,9 @@ public static partial class PcrAlphaOwner
             else if (ex.Message == "schedule_manager_timeout")
                 message += "\n读取所选 MuMu 信息超过 5 秒，任务尚未开始。请等模拟器启动完成，确认 PCR 已打开，再开始；仍超时时请保留日志。";
             else if (ex.Message is "PCR resumed target missing or ambiguous" or "PCR activity focus mismatch" or "PCR input focus mismatch")
-                message += "\n无法确认所选模拟器中的 PCR 游戏画面，任务尚未开始。请打开并登录 PCR，切回游戏主页后再开始；请在高级设置选择正确渠道，未收录渠道请反馈维护者，仍提示冲突时请核对设备选择并保留日志。";
+                message += vm.IsAxisProfile
+                    ? "\n无法确认所选模拟器的前台应用与输入焦点，任务尚未开始。打轴器从游戏内页面开始；请打开并登录 PCR，停在与打轴器页“开始设置”一致的页面（魔物详情页或队伍编组页）后再开始，仍提示冲突时请核对设备选择并保留日志。"
+                    : "\n无法确认所选模拟器中的 PCR 游戏画面，任务尚未开始。请打开并登录 PCR，切回游戏主页后再开始；请在高级设置选择正确渠道，未收录渠道请反馈维护者，仍提示冲突时请核对设备选择并保留日志。";
             else if (ex.Message.StartsWith("schedule_manager_", StringComparison.Ordinal))
                 message += "\n无法核验所选模拟器，任务尚未开始。请确认所选 MuMu 和 PCR 已打开并核对设备；仍失败时保留日志交维护端核查。";
             vm.ShowPcrStartError(feedbackRun, message);
@@ -447,14 +469,82 @@ public static partial class PcrAlphaOwner
         var input = await Read(PcrDisplayRead.Input).ConfigureAwait(false);
         s.Cancel.Token.ThrowIfCancellationRequested();
         var target = s.Config.Binding();
-        return PcrMuMuDisplay.ParseMapping(activity, input, s.ValidatePhysicalViewport,
-            (string?)(target["controller"] ?? target["mumu"])?["app_package"] ?? PcrMuMuDisplay.Package,
-            (string?)target["controller"]?["app_activity"] ?? ".MainActivity");
+        var axis = (string?)s.Selection["kind"] == PcrAxisRunner.Kind;
+        string package;
+        string appActivity;
+        if (axis)
+        {
+            // 打轴器不判断渠道/服务器：前台组件从设备读回反推，再复用同一套映射校验。
+            (package, appActivity) = PcrMuMuDisplay.ForegroundComponent(activity, input);
+        }
+        else
+        {
+            package = (string?)(target["controller"] ?? target["mumu"])?["app_package"] ?? PcrMuMuDisplay.Package;
+            appActivity = (string?)target["controller"]?["app_activity"] ?? ".MainActivity";
+        }
+        var mapping = PcrMuMuDisplay.ParseMapping(activity, input, s.ValidatePhysicalViewport, package, appActivity);
+        // 同一显示屏切到其他应用时显示屏映射可能完全相同。打轴器在首次成功读取时
+        // 绑定前台组件，此后每轮都用刚读到的组件与绑定值核对。
+        if (axis) RequireBoundForeground(s, package, appActivity);
+        return mapping;
+    }
+
+    // 打轴器首次成功读取映射时绑定前台组件（package + activity），之后每轮读取
+    // 都先与绑定值核对：同一显示屏上换应用时映射可以不变，但前台组件已变，必须
+    // 停止而不是继续用同一个显示屏映射输入。失败信息保持中文、可操作且不重连。
+    private static void RequireBoundForeground(Session s, string package, string activity)
+    {
+        lock (Gate)
+        {
+            if (current != s || s.Revoked) throw new InvalidOperationException("Mapping session revoked");
+            if (s.ForegroundPackage == null)
+            {
+                s.ForegroundPackage = package;
+                s.ForegroundActivity = activity;
+                return;
+            }
+            if (string.Equals(s.ForegroundPackage, package, StringComparison.Ordinal)
+                && string.Equals(s.ForegroundActivity, activity, StringComparison.Ordinal))
+                return;
+            throw new InvalidOperationException(
+                "PCR 前台应用在运行中已变化（已核对 " + s.ForegroundPackage + "/" + s.ForegroundActivity
+                + "，当前 " + package + "/" + activity + "）；为避免截图与输入指向不同应用已停止，且不会自动重连。"
+                + "请把游戏切回前台后重新开始任务。");
+        }
+    }
+
+    private static async Task<PcrMuMuDisplay.Mapping> ReadMappingWithRetryAsync(Session s)
+    {
+        // Two adb `dumpsys` reads run every second while the run is live. A long
+        // input action or a battle-load stall can occupy the adb server past the
+        // 5 s read budget (2026-11-29 02:26: "PCR mapping stopped: A task was
+        // canceled." 13 s into the run). A failed read is provisional: re-read a
+        // few times instead of revoking the session. A real mapping/foreground
+        // change still fails every attempt and is stopped by the caller.
+        Exception? error = null;
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            try { return await ReadMappingAsync(s).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (s.Cancel.IsCancellationRequested) { throw; }
+            catch (Exception read) when (read is InvalidOperationException or OperationCanceledException)
+            {
+                error = read;
+                await Task.Delay(150 + 250 * attempt, s.Cancel.Token).ConfigureAwait(false);
+            }
+        }
+        throw error!;
     }
 
     private static async Task CheckMappingAsync(Session s)
     {
-        var observed = await ReadMappingAsync(s).ConfigureAwait(false);
+        lock (Gate)
+            // Fail closed if a live axis session somehow has a display mapping but no
+            // verified foreground: the per-round app comparison would otherwise be
+            // skipped. Non-axis sessions keep their configured package semantics.
+            if ((string?)s.Selection["kind"] == PcrAxisRunner.Kind && s.Mapping != null && s.ForegroundPackage == null)
+                throw new InvalidOperationException(
+                    "PCR 前台应用未在映射前绑定；无法确认游戏仍在前台，已停止且不会自动重连。请重新开始任务。");
+        var observed = await ReadMappingWithRetryAsync(s).ConfigureAwait(false);
         RequireConfigFile(s);
         if (s.Target != null) RequireSelectedTarget(s.Processor.ViewModel!, s.Target, s.Config);
         lock (Gate)
@@ -834,16 +924,35 @@ public static partial class PcrAlphaOwner
             current.ConstructionAttempted = true;
             var binding = current.Config.Binding();
             var builder = current.OfflineControllerBuilder;
+            var agentPath = Path.Combine(AppContext.BaseDirectory, "libs", "MaaAgentBinary");
+            // The axis profile's saved scheme picks the capture backend before any
+            // device work. Other profiles keep the existing Encode|RawWithGzip pair.
+            // The MAA settings card owns the screenshot scheme; other profiles keep
+            // the standard Encode|RawWithGzip pair until they validate it too.
+            var axis = current.Processor.InstanceId == PcrAxisRunner.ProfileId;
+            var backend = current.Mapping != null && axis
+                && PcrCaptureBackends.IsKnown(current.CaptureBackend)
+                ? current.CaptureBackend : PcrCaptureBackends.Default;
+            // 原生截图后端按包名定位显示屏。打轴器只能用已与 ADB 输入焦点核对过的
+            // 前台包名，不能再用配置或设备上未经核对的值重新推导，否则截图可能
+            // 和输入焦点指向不同应用/显示屏。
+            var verifiedPackage = axis ? current.ForegroundPackage : null;
+            if (current.Mapping != null && axis && verifiedPackage == null)
+                throw new InvalidOperationException(
+                    "PCR 前台应用未在映射前绑定，无法配置原生截图；已停止且不会自动重连。请重新开始任务。");
+            var capture = !preparation && current.Mapping != null
+                ? PcrMuMuDisplay.AxisCapture(backend, binding, current.Mapping, verifiedPackage) : default;
             if (!preparation && current.Mapping != null && !current.IsOffline)
                 current.CapturePerformance = PcrCapturePerformance.Begin(repository, current.Invocation,
-                    PcrMuMuDisplay.StandardOptions(current.Mapping), current.Mapping, (string)binding["connection"]!["serial"]!);
+                    capture.Options, current.Mapping, (string)binding["connection"]!["serial"]!,
+                    (int)capture.Methods, capture.Allowed);
             var controller = preparation
-                ? PcrMuMuDisplay.CreatePreparationController(binding, Path.Combine(AppContext.BaseDirectory, "libs", "MaaAgentBinary"), current.MuMuFactory)
+                ? PcrMuMuDisplay.CreatePreparationController(binding, agentPath, current.MuMuFactory)
                 : current.Mapping != null
-                ? PcrMuMuDisplay.CreateStandardController(binding, Path.Combine(AppContext.BaseDirectory, "libs", "MaaAgentBinary"), current.Mapping, current.MuMuFactory)
+                ? PcrMuMuDisplay.CreateAxisController(binding, agentPath, current.Mapping, capture, current.MuMuFactory)
                 : builder != null
                 ? builder((JObject)binding.DeepClone()) ?? throw new InvalidOperationException("Injected controller returned null")
-                : PcrMuMuDisplay.CreateController(binding, Path.Combine(AppContext.BaseDirectory, "libs", "MaaAgentBinary"));
+                : PcrMuMuDisplay.CreateController(binding, agentPath);
             if (builder != null && controller is not MaaCustomController)
             {
                 controller.Dispose();
