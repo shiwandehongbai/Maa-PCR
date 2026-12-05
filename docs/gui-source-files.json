@@ -986,6 +986,7 @@
     "scripts/start-alpha-agent.py",
     "scripts/start-alpha-owned-agent.py",
     "scripts/sync_clan_calibration_index.py",
+    "scripts/sync_role_catalog.py",
     "scripts/validate-alpha-config.py",
     "src/pcr_maa/__init__.py",
     "src/pcr_maa/_clan_calibration_pin.py",

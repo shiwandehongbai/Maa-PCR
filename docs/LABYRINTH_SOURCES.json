@@ -739,6 +739,43 @@
       ]
     },
     {
+      "local": "src/pcr_maa/database/common_cn.py",
+      "kind": "adapted-code",
+      "license": "CC-BY-NC-SA-4.0",
+      "author": "wbero and project contributors; MAA PCR adaptation contributors",
+      "upstream": [],
+      "local_sha256": "1b856be249d99c062b3a9d83ce5e96050347570dfaad841c9533be7194149e20",
+      "production_runtime": true,
+      "upstream_updates": [
+        {
+          "commit": "b809b196988b019571caf5679ccf8d7ebb7f072d",
+          "path": "android/app/src/main/java/com/landosol/toolbox/labyrinth/AndroidLabyrinthCnDatabaseRepository.kt",
+          "sha256": "064069da432ff5e5eca46cfba500c12b748cebbb4e43c4cf869cc331d59e96b3"
+        },
+        {
+          "commit": "b809b196988b019571caf5679ccf8d7ebb7f072d",
+          "path": "android/app/src/main/java/com/landosol/toolbox/labyrinth/LabyrinthCnDatabaseUpdater.kt",
+          "sha256": "d0a4a8ae5d7854ad7f4147d3ca7a8e343b0f8028ac2bea0ebcd0a265476b69ca"
+        }
+      ]
+    },
+    {
+      "local": "src/pcr_maa/character/facts.py",
+      "kind": "adapted-code",
+      "license": "CC-BY-NC-SA-4.0",
+      "author": "wbero and project contributors; MAA PCR adaptation contributors",
+      "upstream": [],
+      "local_sha256": "285c6148a6745bd41cc734c956c93efbcfcc0b7f6907809432b0ffcf2c6cdcf8",
+      "production_runtime": true,
+      "upstream_updates": [
+        {
+          "commit": "b809b196988b019571caf5679ccf8d7ebb7f072d",
+          "path": "android/app/src/main/java/com/landosol/toolbox/labyrinth/AndroidLabyrinthCnDatabaseRepository.kt",
+          "sha256": "064069da432ff5e5eca46cfba500c12b748cebbb4e43c4cf869cc331d59e96b3"
+        }
+      ]
+    },
+    {
       "local": "src/pcr_maa/labyrinth/diagnostics.py",
       "kind": "adapted-code",
       "license": "CC-BY-NC-SA-4.0",
@@ -876,7 +913,7 @@
         "png": 796,
         "webp": 4
       },
-      "inventory_sha256": "a9da3fe387784640c528dd01777d477b05ff8a7e25005c51f63805b3d1a5880f",
+      "inventory_sha256": "d0e055019b317bc5fbc43b8aa8c030d1449ac51329193b97a8b02b95f9a13b98",
       "inventory_sha256_format": "sorted local path TAB local_sha256 LF, UTF-8",
       "local_edits": [
         {
@@ -903,7 +940,7 @@
           "field": "characters[].attribute",
           "before": "absent",
           "after": "FIRE/WATER/WIND/LIGHT/DARK for 351 of 373 characters; null where the master has no attribute",
-          "reason": "属性是角色自身的游戏事实，不属于评分。原先只存在于 labyrinth-role-decision.json，导致角色基础层反向依赖黎明界评分库。此处按角色 ID 补入图鉴；成对/连携卡面（1183/1184→1807 等）取其所归角色的属性，22 个在主库中确实无属性的角色保持 null。评分表保留同值，由图鉴优先。"
+          "reason": "属性是角色自身的游戏事实，不属于评分。原先只存在于 labyrinth-role-decision.json，导致角色基础层反向依赖黎明界评分库。此处按角色 ID 补入图鉴；成对/连携卡面（1183/1184→1807 等）取其所归角色的属性，22 个在主库中确实无属性的角色保持 null。图鉴维护属性，评分表维护评分。"
         }
       ],
       "provenance": {
@@ -917,11 +954,13 @@
       "files": [
         {
           "local": "assets/labyrinth/character-pack/characters.landosolroster.json",
-          "local_sha256": "93a53d2825b79c0dcd5c25a415b1359c3f59988491dce43b44fce35d7af5e503",
-          "local_edit": "officialName[id=1357] 日和莉（沙漠）；见 asset_packages.local_edits",
+          "local_sha256": "48e6fe5ea5778720b1416b711b1a4e25c768ab20d7ba92cee9655903b3762e2b",
+          "local_edit": "按稳定角色 ID 保留已核实的属性；官方名修订见 asset_packages.local_edits",
           "upstream": {
             "path": "android/app/src/main/assets/resource-packs/cn-bilibili/characters.landosolroster.json",
-            "sha256": "a4e38ecbbd0b278d4f51163ed95c6c4f22c53205319442ed68ef6ccbfce966a5"
+            "sha256": "a4e38ecbbd0b278d4f51163ed95c6c4f22c53205319442ed68ef6ccbfce966a5",
+            "repository": "wbero/limingjie-assistant",
+            "commit": "b8d8af912269cfea9ad65fd4e284d0d64da8e118"
           }
         },
         {
@@ -8798,7 +8837,7 @@
     },
     {
       "local": "src/pcr_maa/database/common_cn.py",
-      "local_sha256": "54c044b66f6e6898ba2d523af4f0771451075c24893f692c2e9f403e68745cc0",
+      "local_sha256": "1b856be249d99c062b3a9d83ce5e96050347570dfaad841c9533be7194149e20",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },

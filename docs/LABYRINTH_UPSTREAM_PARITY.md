@@ -38,6 +38,17 @@
 
 当前动态事实用于角色站位和物理／魔法攻击类型；个人评分、主观评分、原有战斗估计和头像模板保留。无法可靠辨认的字段继续使用原有静态事实。缓存位于 `data/master-cn`（旧版为 `data/labyrinth/master-cn`，已装用户首次启动时原地迁移），不进入源码交付。
 
+## 角色图鉴同步
+
+先从上游固定提交取得角色图鉴原文件，核对仓库、完整提交号和 SHA-256，再从仓库根目录执行。
+
+```powershell
+python -X utf8 -B scripts/sync_role_catalog.py --upstream $catalogFile --upstream-repository $upstreamRepo --upstream-commit $upstreamCommit --upstream-sha256 $upstreamSha256 --write
+python -X utf8 -B scripts/sync_role_catalog.py
+```
+
+首次重放已登记的来源或重复同步同一个版本时，可以省略三个来源参数，脚本会核对来源清单中已登记的 SHA-256。同步按角色 ID 保留现有已核实属性，应用已登记的官方名修订。新角色没有可靠属性时保持未知。属性冲突、上游删除现有 ID 或改动已有官方名修订时会停止，先核实差异。头像和头像索引保留现有文件，图鉴同步完成后一起核对角色包库存和来源哈希。若旧图鉴意外被覆盖或输出中断，先恢复最近一次已核对的图鉴和两份清单，再重新同步。
+
 ## 渠道服与账号库
 
 支持 Bilibili、小米、华为、vivo、OPPO、九游、4399、MuMu 和应用宝。B 服使用原登录方式，渠道服使用该渠道授权所得 UID 与 `access_key`。游戏玩家 ID 仍为个人简介中的 ID。协议网关、请求标识、客户端包名及安装版本均随服务器绑定；未知渠道拒绝启动。
