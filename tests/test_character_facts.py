@@ -45,3 +45,15 @@ def test_cancel_interrupts_sqlite_validation_before_any_install(tmp_path):
     master(path)
     with pytest.raises(DatabaseError, match='database_update_cancelled'):
         character_facts.read_unit_facts(path, cancelled=lambda: True)
+
+
+def test_standalone_fact_read_reports_database_error(tmp_path, monkeypatch):
+    path = tmp_path/'source.db'
+    master(path)
+
+    def interrupt(connection, database_path, *, cancelled):
+        raise sqlite3.OperationalError('private diagnostic: interrupted')
+
+    monkeypatch.setattr(character_facts, 'validate_unit_facts', interrupt)
+    with pytest.raises(DatabaseError, match='^database_integrity_invalid$'):
+        character_facts.read_unit_facts(path)

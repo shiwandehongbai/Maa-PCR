@@ -6,6 +6,7 @@ rather than by name.  Only three mechanically known columns are read, and a
 missing one degrades to "no facts" instead of a guess.
 """
 import re
+import sqlite3
 from types import MappingProxyType
 
 from ..database.common_cn import DatabaseError, verify_master
@@ -149,5 +150,7 @@ def read_unit_facts(path, *, cancelled=lambda: False):
     db = verify_master(path, cancelled=cancelled)
     try:
         return validate_unit_facts(db, path, cancelled=cancelled)
+    except sqlite3.DatabaseError:
+        raise DatabaseError('database_integrity_invalid') from None
     finally:
         db.close()

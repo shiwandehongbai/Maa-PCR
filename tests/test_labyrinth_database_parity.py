@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sqlite3
 import threading
 import time
 from types import MappingProxyType
@@ -81,7 +82,7 @@ def test_facts_snapshot_and_nested_facts_are_immutable(tmp_path):
     assert len(list(cache.directory.glob('master_cn.*.db'))) == 2
 
 
-@pytest.mark.parametrize('failure', ['hash', 'size', 'schema', 'header', 'network', 'truncated_network'])
+@pytest.mark.parametrize('failure', ['hash', 'size', 'schema', 'header', 'network', 'truncated_network', 'validator'])
 def test_failed_update_keeps_usable_previous_cache_and_metadata(tmp_path, failure):
     cache, _ = installed(tmp_path)
     before = cache.metadata.read_bytes()
@@ -102,13 +103,71 @@ def test_failed_update_keeps_usable_previous_cache_and_metadata(tmp_path, failur
         raise IncompleteRead(b'private response content')
     cache._opener = offline if failure == 'network' else source
     if failure=='truncated_network':cache._opener=truncated
+    if failure == 'validator':
+        def validate(connection, path, *, cancelled):
+            if path.suffix == '.candidate':
+                raise sqlite3.OperationalError('private diagnostic: interrupted')
+            return character_facts.validate_unit_facts(connection, path, cancelled=cancelled)
+        cache.validator = validate
     result = cache.update()
     assert result['status'] == 'failed'
+    if failure == 'validator':
+        assert result['reason'] == 'database_integrity_invalid'
     assert 'private' not in json.dumps(result)
     assert cache.metadata.read_bytes() == before
     assert cache.snapshot() == old
     assert not list(cache.directory.glob('*.candidate'))
     assert not list(cache.directory.glob('*.metadata'))
+
+
+def test_snapshot_uses_previous_master_after_sqlite_read_failure(tmp_path):
+    cache, _ = installed(tmp_path)
+    previous = cache.snapshot()
+    cache._opener = Source(master(tmp_path/'newer.db', position=400), version='202610241448')
+    assert cache.update()['status'] == 'updated'
+    current = cache.snapshot()
+    assert current.facts['1001']['position'] == 400
+    before = cache.metadata.read_bytes()
+
+    def validate(connection, path, *, cancelled):
+        if path.name == f'master_cn.{current.sha256}.db':
+            raise sqlite3.OperationalError('interrupted')
+        return character_facts.validate_unit_facts(connection, path, cancelled=cancelled)
+
+    cache.validator = validate
+    assert cache.snapshot() == previous
+    assert cache.metadata.read_bytes() == before
+
+
+@pytest.mark.parametrize('failure', ['integrity_invalid', 'update_cancelled'])
+def test_verify_master_closes_connection_on_rejection(tmp_path, monkeypatch, failure):
+    path = tmp_path/'source.db'
+    master(path)
+    connect = sqlite3.connect
+    opened = []
+
+    class Connection(sqlite3.Connection):
+        def execute(self, statement, parameters=()):
+            if statement == 'PRAGMA quick_check':
+                # The real SQLite handle stays open while the verification outcome is forced.
+                statement = 'SELECT ?'
+                parameters = ('not ok' if failure == 'integrity_invalid' else 'ok',)
+            return super().execute(statement, parameters)
+
+    def connect_for_test(*args, **kwargs):
+        connection = connect(*args, **kwargs, factory=Connection)
+        opened.append(connection)
+        return connection
+
+    monkeypatch.setattr(sqlite3, 'connect', connect_for_test)
+    with pytest.raises(db.DatabaseError, match=f'database_{failure}'):
+        db.verify_master(path, cancelled=lambda: failure == 'update_cancelled' and bool(opened))
+    assert len(opened) == 1
+    try:
+        with pytest.raises(sqlite3.ProgrammingError, match='closed database'):
+            opened[0].execute('SELECT 1')
+    finally:
+        opened[0].close()
 
 
 @pytest.mark.parametrize('manifest', [

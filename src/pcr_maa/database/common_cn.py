@@ -208,8 +208,9 @@ def verify_master(path, *, cancelled=lambda: False):
         if stream.read(16) != b'SQLite format 3\0':
             raise DatabaseError('database_header_invalid')
     deadline = time.monotonic() + 10
-    db = sqlite3.connect(path.resolve().as_uri() + '?mode=ro&immutable=1', uri=True)
+    db = None
     try:
+        db = sqlite3.connect(path.resolve().as_uri() + '?mode=ro&immutable=1', uri=True)
         db.execute('PRAGMA trusted_schema=OFF')
         db.execute('PRAGMA query_only=ON')
         db.set_progress_handler(lambda: cancelled() or time.monotonic() >= deadline, 10000)
@@ -217,10 +218,13 @@ def verify_master(path, *, cancelled=lambda: False):
             raise DatabaseError('database_integrity_invalid')
         if cancelled():
             raise DatabaseError('database_update_cancelled')
-        return db
-    except sqlite3.DatabaseError:
-        db.close()
-        raise DatabaseError('database_integrity_invalid') from None
+    except BaseException as error:
+        if db is not None:
+            db.close()
+        if isinstance(error, sqlite3.DatabaseError):
+            raise DatabaseError('database_integrity_invalid') from None
+        raise
+    return db
 
 
 def _safe_url(url):
@@ -310,6 +314,8 @@ class DatabaseCache:
             if self.validator is None:
                 return MappingProxyType({})
             return self.validator(db, path, cancelled=cancelled)
+        except sqlite3.DatabaseError:
+            raise DatabaseError('database_integrity_invalid') from None
         finally:
             db.close()
 
