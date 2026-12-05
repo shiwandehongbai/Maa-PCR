@@ -3,6 +3,8 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import threading
+import time
 from types import MappingProxyType
 
 import pytest
@@ -260,6 +262,70 @@ def legacy_layout(tmp_path, monkeypatch):
     monkeypatch.undo()
     source.calls.clear()
     return legacy.directory, source
+
+
+def test_concurrent_first_starts_keep_one_verified_master(tmp_path, legacy_layout, monkeypatch):
+    """Two first starts must not delete the tree the other one just migrated.
+
+    Both used to observe "no neutral master" before either moved the legacy tree;
+    the second then removed the directory the first had renamed there and the only
+    verified master was gone.  The two observations are ordered here so the stale
+    interleaving is deterministic: without the cache lock this loses the master,
+    with it the move is serialized.
+    """
+    path, source = legacy_layout
+    product = tmp_path/'product'
+    neutral = product/'data/master-cn'
+    original = db._has_master
+    observed = threading.Event()
+    def controlled(directory):
+        if Path(directory) != neutral:
+            return original(directory)
+        if threading.current_thread().name == 'second':
+            value = original(directory)
+            observed.set()
+            # Let the first instance complete the move it started from the same
+            # stale answer; the second used to delete that moved tree next.
+            time.sleep(.05)
+            return value
+        # Only move after the other instance has observed the same old tree.
+        observed.wait(1)
+        return original(directory)
+    monkeypatch.setattr(db, '_has_master', controlled)
+
+    instances, errors = [], []
+    start = threading.Barrier(2)
+    def construct():
+        start.wait()
+        try:
+            instances.append(db.DatabaseCache(product, opener=source,
+                                              validator=character_facts.validate_unit_facts))
+        except BaseException as error:
+            errors.append(error)
+    threads = [threading.Thread(target=construct, name=name) for name in ('first', 'second')]
+    for thread in threads: thread.start()
+    for thread in threads: thread.join(10)
+
+    assert errors == [] and len(instances) == 2
+    assert db._has_master(neutral)
+    assert not path.exists()
+    assert all(cache.directory == neutral for cache in instances)
+    assert all(cache.snapshot().version == '202610141448' for cache in instances)
+    assert source.calls == []
+
+
+def test_busy_migration_keeps_the_verified_tree_and_never_moves_it(tmp_path, legacy_layout, monkeypatch):
+    """A first start that cannot take the migration lock only reads a verified tree."""
+    path, source = legacy_layout
+    product = tmp_path/'product'
+    monkeypatch.setattr(db, 'CACHE_LOCK_WAIT_SECONDS', 0.)
+    with db._cache_lock(product, timeout=0):
+        cache = db.DatabaseCache(product, opener=source,
+                                 validator=character_facts.validate_unit_facts)
+        assert cache.directory == path
+        assert cache.snapshot().version == '202610141448'
+        assert path.is_dir() and db._has_master(path)
+    assert source.calls == []
 
 
 def test_fresh_install_uses_the_neutral_cache_directory(tmp_path):

@@ -40,6 +40,12 @@ DATABASE_SNAPSHOT = ContextVar('labyrinth_database_snapshot', default=None)
 CACHE_DIRECTORY = 'data/master-cn'
 LEGACY_CACHE_DIRECTORY = 'data/labyrinth/master-cn'
 
+# The migration renames the cache tree and an update writes into it, so both run
+# under one cross-process lock outside ``data/``.  The lock cannot live inside the
+# tree: the tree moves while the migration holds it.
+CACHE_LOCK = '.runtime/cn-master.lock'
+CACHE_LOCK_WAIT_SECONDS = 2.0
+
 
 class DatabaseError(ValueError):
     pass
@@ -108,22 +114,29 @@ def _has_master(directory):
     return False
 
 
-def _move_cache(root):
-    """Move a legacy Labyrinth cache to the neutral directory; never fatal.
+def _verified_directory(current, legacy):
+    """The best verified tree, without moving or deleting anything."""
+    if _has_master(current):
+        return current
+    if legacy.is_dir() and _has_master(legacy):
+        return legacy
+    return current
 
-    The master files are ``master_cn.<sha256>.db`` plus a pointer JSON, so they
-    stay valid under any directory name.  A blocked move keeps the legacy tree
-    in use, and an already-downloaded master is never thrown away — not even by
-    a neutral directory left behind by an interrupted copy.
+
+def _resolve_cache_locked(current, legacy):
+    """Re-check both trees under the cache lock, then move if it is still needed.
+
+    Every observation happens inside the lock: a concurrent first start may have
+    finished the move — or left a partial copy — while this caller waited.
     """
-    current = root / CACHE_DIRECTORY
-    legacy = root / LEGACY_CACHE_DIRECTORY
     try:
         if not legacy.is_dir():
             return current
         # A neutral directory only wins when it actually holds a verified master.
         # An interrupted copy leaves an empty one; keeping it would strand the
-        # good legacy copy and force a re-download.
+        # good legacy copy and force a re-download.  The legacy tree is the only
+        # copy while a move is blocked, so it is never removed before the neutral
+        # tree is verified.
         if _has_master(current):
             return current
         if current.exists():
@@ -151,6 +164,32 @@ def _move_cache(root):
         if legacy.is_dir():
             return legacy
         return current
+
+
+def _move_cache(root):
+    """Move a legacy Labyrinth cache to the neutral directory; never fatal.
+
+    The master files are ``master_cn.<sha256>.db`` plus a pointer JSON, so they
+    stay valid under any directory name.  A blocked move keeps the legacy tree
+    in use, and an already-downloaded master is never thrown away — not even by
+    a neutral directory left behind by an interrupted copy.  The decision runs
+    under the cache lock so two first starts cannot act on the same stale state.
+    """
+    current = root / CACHE_DIRECTORY
+    legacy = root / LEGACY_CACHE_DIRECTORY
+    if not legacy.is_dir():
+        return current
+    try:
+        with _cache_lock(root):
+            return _resolve_cache_locked(current, legacy)
+    except DatabaseError:
+        # Another instance owns the migration or an update right now.  Pick a
+        # verified tree without moving or deleting anything; the next start
+        # retries the move.
+        return _verified_directory(current, legacy)
+    except OSError:
+        # No writable lock directory (read-only install): keep the legacy tree.
+        return _verified_directory(current, legacy)
 
 
 def verify_master(path, *, cancelled=lambda: False):
@@ -199,27 +238,31 @@ class _Redirects(HTTPRedirectHandler):
 
 
 @contextlib.contextmanager
-def _update_lock(path):
+def _update_lock(path, *, timeout=0.0):
+    """Take the byte lock, waiting up to ``timeout`` seconds while it is held."""
     stream = open(path, 'a+b')
-    locked = False
     try:
         stream.seek(0, os.SEEK_END)
         if not stream.tell():
             stream.write(b'0'); stream.flush()
-        stream.seek(0)
+        deadline = time.monotonic() + timeout
+        while True:
+            stream.seek(0)
+            try:
+                if os.name == 'nt':
+                    import msvcrt
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise DatabaseError('database_update_busy') from None
+                time.sleep(.02)
         try:
-            if os.name == 'nt':
-                import msvcrt
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            raise DatabaseError('database_update_busy') from None
-        locked = True
-        yield
-    finally:
-        if locked:
+            yield
+        finally:
             stream.seek(0)
             if os.name == 'nt':
                 import msvcrt
@@ -227,7 +270,16 @@ def _update_lock(path):
             else:
                 import fcntl
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+    finally:
         stream.close()
+
+
+def _cache_lock(root, *, timeout=None):
+    """The one cross-process lock shared by the migration and every update."""
+    path = root / CACHE_LOCK
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wait = CACHE_LOCK_WAIT_SECONDS if timeout is None else timeout
+    return _update_lock(path, timeout=wait)
 
 
 class DatabaseCache:
@@ -238,7 +290,8 @@ class DatabaseCache:
     queries the database itself.
     """
     def __init__(self, root, *, opener=None, validator=None):
-        self.directory = _move_cache(Path(root).resolve())
+        self.root = Path(root).resolve()
+        self.directory = _move_cache(self.root)
         self.metadata = self.directory / 'master_cn.metadata.json'
         self.validator = validator
         self._opener = opener or build_opener(_Redirects()).open
@@ -310,56 +363,72 @@ class DatabaseCache:
             return hashlib.file_digest(stream, 'sha256').hexdigest()
 
     def update(self):
-        candidate = metadata_temp = None
+        """Download and commit a newer master under the cache and update locks."""
         try:
-            self.directory.mkdir(parents=True, exist_ok=True)
-            with _update_lock(self.directory / '.update.lock'):
-                import io
-                deadline = time.monotonic() + 120
-                body = io.BytesIO()
-                self._read(MANIFEST_URL, body, 65536, deadline)
-                manifest = _json(body.getvalue())
-                version = _version(manifest.get('db_version')); digest = _hash(manifest.get('checksum_sha256'))
-                size = manifest.get('size_bytes')
-                if size is not None and (type(size) is not int or not MIN_DATABASE_BYTES <= size <= MAX_DATABASE_BYTES):
-                    raise DatabaseError('database_manifest_invalid')
-                current = self.snapshot()
-                if current.version and version < current.version:
-                    raise DatabaseError('database_version_rollback')
-                if (current.version, current.sha256) == (version, digest):
-                    return dict(status='up_to_date', version=version)
-                fd, name = tempfile.mkstemp(prefix='master-cn-', suffix='.candidate', dir=self.directory)
-                candidate = Path(name)
-                with os.fdopen(fd, 'wb') as stream:
-                    actual_size = self._read(DATABASE_URL.format(version=version), stream, MAX_DATABASE_BYTES, deadline)
-                    stream.flush(); os.fsync(stream.fileno())
-                if size is not None and actual_size != size:
-                    raise DatabaseError('database_size_invalid')
-                if self._digest(candidate) != digest:
-                    raise DatabaseError('database_checksum_invalid')
-                self._extract(candidate, cancelled=self._cancelled.is_set)
-                self._check(deadline)
-                metadata = dict(version=version, sha256=digest)
-                if current.version:
-                    metadata['previous'] = dict(version=current.version, sha256=current.sha256)
-                fd, name = tempfile.mkstemp(prefix='master-cn-', suffix='.metadata', dir=self.directory)
-                metadata_temp = Path(name)
-                with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as stream:
-                    json.dump(metadata, stream, separators=(',', ':'))
-                    stream.flush(); os.fsync(stream.fileno())
-                target = self.directory / ('master_cn.' + digest + '.db')
-                if not target.exists():
-                    os.replace(candidate, target)
-                elif self._digest(target) != digest:
-                    os.replace(candidate, target)
-                self._check(deadline)
-                # The pointer is the sole commit; the old file remains available.
-                os.replace(metadata_temp, self.metadata)
-                return dict(status='updated', version=version)
+            with _cache_lock(self.root):
+                # Re-resolve under the lock: another process may have migrated or
+                # updated the tree after this instance was constructed.
+                self._resolve_directory()
+                self.directory.mkdir(parents=True, exist_ok=True)
+                with _update_lock(self.directory / '.update.lock'):
+                    return self._update_locked()
         except DatabaseError as error:
             return dict(status='failed', reason=str(error))
         except (OSError, ValueError, KeyError, TypeError, HTTPException):
             return dict(status='failed', reason='database_update_failed')
+
+    def _resolve_directory(self):
+        """Locate the verified tree again while holding the cache lock."""
+        self.directory = _resolve_cache_locked(self.root / CACHE_DIRECTORY,
+                                               self.root / LEGACY_CACHE_DIRECTORY)
+        self.metadata = self.directory / 'master_cn.metadata.json'
+
+    def _update_locked(self):
+        """Download, verify and commit one update; the caller holds both locks."""
+        candidate = metadata_temp = None
+        try:
+            import io
+            deadline = time.monotonic() + 120
+            body = io.BytesIO()
+            self._read(MANIFEST_URL, body, 65536, deadline)
+            manifest = _json(body.getvalue())
+            version = _version(manifest.get('db_version')); digest = _hash(manifest.get('checksum_sha256'))
+            size = manifest.get('size_bytes')
+            if size is not None and (type(size) is not int or not MIN_DATABASE_BYTES <= size <= MAX_DATABASE_BYTES):
+                raise DatabaseError('database_manifest_invalid')
+            current = self.snapshot()
+            if current.version and version < current.version:
+                raise DatabaseError('database_version_rollback')
+            if (current.version, current.sha256) == (version, digest):
+                return dict(status='up_to_date', version=version)
+            fd, name = tempfile.mkstemp(prefix='master-cn-', suffix='.candidate', dir=self.directory)
+            candidate = Path(name)
+            with os.fdopen(fd, 'wb') as stream:
+                actual_size = self._read(DATABASE_URL.format(version=version), stream, MAX_DATABASE_BYTES, deadline)
+                stream.flush(); os.fsync(stream.fileno())
+            if size is not None and actual_size != size:
+                raise DatabaseError('database_size_invalid')
+            if self._digest(candidate) != digest:
+                raise DatabaseError('database_checksum_invalid')
+            self._extract(candidate, cancelled=self._cancelled.is_set)
+            self._check(deadline)
+            metadata = dict(version=version, sha256=digest)
+            if current.version:
+                metadata['previous'] = dict(version=current.version, sha256=current.sha256)
+            fd, name = tempfile.mkstemp(prefix='master-cn-', suffix='.metadata', dir=self.directory)
+            metadata_temp = Path(name)
+            with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as stream:
+                json.dump(metadata, stream, separators=(',', ':'))
+                stream.flush(); os.fsync(stream.fileno())
+            target = self.directory / ('master_cn.' + digest + '.db')
+            if not target.exists():
+                os.replace(candidate, target)
+            elif self._digest(target) != digest:
+                os.replace(candidate, target)
+            self._check(deadline)
+            # The pointer is the sole commit; the old file remains available.
+            os.replace(metadata_temp, self.metadata)
+            return dict(status='updated', version=version)
         finally:
             for path in (candidate, metadata_temp):
                 if path is not None:
