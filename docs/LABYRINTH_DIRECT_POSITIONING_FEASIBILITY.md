@@ -13,7 +13,7 @@
 
 原先的主要缺口已按以下方式解决或记录：
 
-1. **2 节点列**：两个槽位固定（实测框顶 153/357）。上下槽与协议 row 的对应已由 2026-12-05 的完整实跑确认：`row2` 命中上方槽、`row1` 命中下方槽（§10.6）。实现仍按目标类型做“整列唯一命中”，同类型成对时回退全图扫描（§10.1），不依赖该对应关系（§9 第 8 项）。
+1. **2 节点列**：两个槽位固定（实测框顶 153/357）。上下槽与协议 row 的对应已由 2026-12-05 的完整实跑确认：`row2` 命中上方槽、`row1` 命中下方槽（§10.6）。实现先按协议整列要求目标类型唯一（同类型成对直接回退全图拓扑），再只验证与 `row` 对应的期望槽（§10.1、§10.8），不再“两槽都验、命中唯一即绑定”。
 2. **区域 1/3/5 的普通下一列、平移后最上/最下行、区域切换和末端**：均已在 2026-11-26 实机帧中实测，下一列框位偏差 ≤3 px，没有区域 override 需要（§3.6、§10.3）。
 3. **纵向跟随**：15 帧实测下一列行位固定，不随当前列 y 漂移；槽位表按“列内节点数 + 行”冻结即可。
 4. **停稳时序**：连拍一致只证明“两张一致时已稳”；实现仍以“本帧局部复核命中”作为点击前提，不看运动曲线（§10.1）。
@@ -371,7 +371,7 @@
 5. 协议 `+2` 边：已采 33 局无 `+2`；换公会或难度时保留抽查。实现要求 `target.column == current.column + 1`，不满足即回退全图扫描，`+2` 仍走原有路径。
 6. 1080p：仍未采到（模拟器只输出 720p）；缩到 720p 的槽位验证与实机点击验证都待做。**仍开放**（§10.7）。
 7. 是否接受“查表后做毫秒级局部模板/颜色复核”，还是要求严格零图像读取？**已决**：采用局部复核；没有像素证据不点击（§10.1）。
-8. 2 节点列上下两点分别对应协议 `row2`/`row1` 哪一行：**已结案**——2026-12-05 完整实跑中 `row2` 命中上方槽、`row1` 命中下方槽（§10.6）。实现不依赖该对应关系：2 节点列按目标类型唯一命中，同类型成对时回退全图扫描。
+8. 2 节点列上下两点分别对应协议 `row2`/`row1` 哪一行：**已结案**——2026-12-05 完整实跑中 `row2` 命中上方槽、`row1` 命中下方槽（§10.6）。实现现已使用该对应关系：2 节点列先要求协议整列目标类型唯一（同类型成对回退全图），再只验证 `row` 对应的期望槽。
 
 ## 10. 2026-12-05 实现与验收
 
@@ -379,7 +379,7 @@
 
 - **槽位表唯一真源**：[`map_layout.py`](../src/pcr_maa/labyrinth/map_layout.py)。CN master 行槽 `ROW_Y`、`LAYOUT_VERSION`、`REGION_COLUMNS` 从 [`screen_map_survey.py`](../src/pcr_maa/labyrinth/screen_map_survey.py) 移入并由其重新导出，screen 模式行为不变。该模块同时拥有平台几何：普通/Boss 体框相对平台线的偏移（active 29、inactive 25）、Boss 体框尺寸（203×141 / 204×119）、首领名牌锚点表 `BOSS_ANCHOR_SPECS`、由 `ROW_Y` 派生的屏幕槽位与 `COLUMN_PITCH` 搜索窗。普通节点框顶 = 平台线 − 134；协议列最多 3 节点，`visual_index(count,row)=count-row`（`row` 从下往上）。
 - **水平锚点**：当前列框左 ≈215（中心 290），下一列框左 `NEXT_COLUMN_LEFT=565`（中心 ≈640），列距 350。Boss 平台槽 `BOSS_PLATFORM_BOX=(539,366,203,141)`，首领名牌左上 = 平台框 + `(72,31)`。
-- **定位**：[`direct_positioning.locate_fixed`](../src/pcr_maa/labyrinth/direct_positioning.py) 只在协议能直接给出目标时尝试槽位：同区域、`target.column == current.column + 1`、`target.block_id in current.next_ids`、列节点数 1–3、row 合法（这三条路由不变量来自 [`route_geometry.py`](../src/pcr_maa/labyrinth/route_geometry.py)，与 `route_viewport` 共用）。3 节点列按 row3=上/row2=中/row1=下只验期待槽；1 节点列只验中间槽；2 节点列两槽都验，要求目标类型“整列唯一命中”，同类型成对或都不命中都返回 None。Boss 只验固定平台槽附近的“首领”名牌。
+- **定位**：[`direct_positioning.locate_fixed`](../src/pcr_maa/labyrinth/direct_positioning.py) 只在协议能直接给出目标时尝试槽位：同区域、`target.column == current.column + 1`、`target.block_id in current.next_ids`、列节点数 1–3、row 合法（这三条路由不变量来自 [`route_geometry.py`](../src/pcr_maa/labyrinth/route_geometry.py)，与 `route_viewport` 共用）。3 节点列按 row3=上/row2=中/row1=下只验期待槽；1 节点列只验中间槽；2 节点列先按协议整列要求目标类型唯一（同类型成对直接回退全图拓扑，§10.8），再只验证与 `row` 对应的期望槽（实跑已确认 row2=上、row1=下），因此另一格即使通过局部复核也不会被绑定给目标。Boss 只验固定平台槽附近的“首领”名牌。
 - **局部复核证据**：[`NodePixels.verify_slot`](../src/pcr_maa/labyrinth/node_pixels.py) 在小 ROI 内复用与全图 `collect` 相同的候选判定：masked NCC（亮度/梯度两通道取大）+ 颜色门 + 平台/青色 `active` 判定 + `_semantic` 类型修正 + `_type_support`。两条路径现在走同一个 `_classify` 策略（§10.1.1），固定槽位策略是显式子集：目标必须 active、底分 .40、颜色 .75，且不接受全图 `collect` 的 EX 分数兜底（只会更严，不会多接受）。`verify_boss_slot` 读取同一张 `BOSS_ANCHOR_SPECS` 表的两套首领名牌锚点，要求 NCC ≥.80、颜色 ≥.75 且锚点展开后的平台框在 ±40px 内。
 - **回退与页面守卫**：`locate_fixed` 返回 None 时 `analyze` 完全走原路径（`collect` / `final_boss` + `route_viewport`），错误码、停止原因和确认框校验不变。**读帧**先用窄页面守卫 `probe_kinds=('map',)`（`scene._probe_scope` 仍强制检查 battle/team/map/move_confirmation/home，所以盖在地图页上的“移动目标确认”仍会被识别）；非地图、区域不符或槽位未命中时立即回退全量守卫，与旧行为一致。**点击帧始终保持全量守卫**并重新取帧、重新识别，不复用上一次的 box——因此读帧的页面判断只决定“是否尝试一次点击”，不可能把输入发到未识别页面。
 - **观测字段**：识别 `detail` 新增 `scan: fixed_slot|full_scan` 和 `fixed_slot`（`count/row/visual/score/color/template` 或 `kind=boss`），随原生回执写入 `transactions.jsonl`，用于验收统计。没有新增玩家设置项；内部性能改动按仓库惯例始终生效，回退本身就是安全阀。
@@ -399,13 +399,13 @@
 - 不再需要“每区域先扫一次并缓存槽位”：槽位来自 CN master 行槽表并经帧复核，首次读帧就按固定槽位 + 局部复核，不学习。
 - 读帧和点击帧都走固定槽位复核；`read_marks` 仍在同一帧完成，遗物 ROI/OCR 未改动。
 - Boss 也固定（平台槽 + 名牌局部复核），不再依赖整条名牌带搜索；失败时回退原 `final_boss`。
-- 2 节点列不依赖未确认的 row 对应关系，改为类型唯一命中，规避 §3.4 的边界；该对应关系已由 2026-12-05 完整实跑确认（`row2`=上、`row1`=下，§10.6）。
+- 2 节点列使用 2026-12-05 实跑确认的 row 对应关系（`row2`=上、`row1`=下）：先按协议整列判断目标类型唯一，再只验证期望槽。原先“两槽都验、命中唯一即绑定”在 2026-12-06 评审回放中被发现会把另一格坐标绑定给目标（同类型确认框无法纠正），已按 §10.8 修复。
 
 ### 10.3 离线验收
 
 - **15 张已提交 1280×720 帧**逐格复核：下一列锚点 564–567（中心 ≈640）、列距 349–353；3 节点行框顶 83–86 / 258–261 / 433–436；2 节点 153/357；1 节点 254；Boss 平台 [539,366,203,141]。下一列偏差 ≤3px（+2 列 inactive 长模板最多 12px，不影响目标列）。各帧的“下一列”槽位与点击点见 10.4 表。
-- 新增 [`tests/test_labyrinth_fixed_positioning.py`](../tests/test_labyrinth_fixed_positioning.py) 45 项（验收时 32 项，验收后补 13 个“固定槽位只重复全图证据”用例）：14 个逐帧槽位正例（框与点击点精确固定）、未激活目标拒绝、2 节点同类型回退、3 节点只验期待槽、局部失败回退全图、快路径不调用 `collect`、原生离线 locate+preview 真实帧点击（(640,313)/(640,309)/(640,411)）、Boss 不调用 `final_boss`、非地图页不点击、`read_marks` 不触发全图扫描、点击帧换页不点击、读帧窄守卫命中/未命中回退、`labyrinth-map-move-confirm-20261205.png` 上窄守卫识别为 `move_confirmation` 且不移动/不点击。
-- 全部 `tests/test_labyrinth_*.py`（`-m "not private_replay"`）：**3633 passed、187 skipped**（该轮为 26 项版本；现测试文件 45 项；最终公开回归见附录 A）。
+- 新增 [`tests/test_labyrinth_fixed_positioning.py`](../tests/test_labyrinth_fixed_positioning.py) 49 项（验收时 32 项；验收后补 13 个“固定槽位只重复全图证据”用例；2026-12-06 评审后补 4 个 2 节点行身份/native 回放用例，§10.8）：14 个逐帧槽位正例（框与点击点精确固定）、未激活目标拒绝、2 节点同类型回退、3 节点只验期待槽、局部失败回退全图、快路径不调用 `collect`、原生离线 locate+preview 真实帧点击（(640,313)/(640,309)/(640,411)）、Boss 不调用 `final_boss`、非地图页不点击、`read_marks` 不触发全图扫描、点击帧换页不点击、读帧窄守卫命中/未命中回退、`labyrinth-map-move-confirm-20261205.png` 上窄守卫识别为 `move_confirmation` 且不移动/不点击。
+- 全部 `tests/test_labyrinth_*.py`（`-m "not private_replay"`）：**3633 passed、187 skipped**（该轮为 26 项版本；现测试文件 49 项；最终公开回归见附录 A）。
 
 ### 10.4 同帧 A/B（离线，真实 Maa 管线）
 
@@ -486,9 +486,23 @@
 
 1. **1080p**：表只存 720 坐标，由 Maa 统一下采样；真实 1080p 帧的槽位与点击落点未验证。固定槽位失败会回退全图扫描，最坏结果是慢而不是点错。
 2. **点击帧页面确认收窄**（10.5）：读帧已收窄；点击帧仍保留全量守卫，因为它才决定输入。要进一步降低，需要为“非强制集弹窗盖地图”（如遗物效果、奖励弹窗）采帧，并证明窄守卫不会把它们误判成地图。
-3. **2 节点列的 row 对应关系**：**已结案**（§10.6：`row2`=上、`row1`=下；实现本身不依赖）。
+3. **2 节点列的 row 对应关系**：**已结案**（§10.6：`row2`=上、`row1`=下；2 节点列现在按该对应只验证期望槽，同类型成对回退全图拓扑，§10.8）。
 4. **Boss 增益有限**（25%）：原名牌锚点已便宜，进一步提速同样受限于页面确认。
 5. **停稳时序曲线**：未测毫秒曲线，用“本帧局部复核命中”代替。
+
+### 10.8 2026-12-06 评审修复：2 节点同类型列的行身份
+
+评审离线回放发现：2 节点列两格同为普通战斗、只有一格通过局部复核时，旧实现会把另一格的坐标绑定给协议目标；移动确认框只核对格子类型，同类型无法纠正这次绑定。问题出在 `locate_fixed` 的 2 节点分支——它“两槽都验、命中唯一即绑定”，把像素命中当成了行身份证据。
+
+复现（评审方法，不需要新帧）：取已提交的 `tests/data/labyrinth-map-ex-20261022-target.png`，清空下一列后把上方暗格（inactive 普通战斗）和下方亮格（active 普通战斗）贴进 2 节点列的两个槽位（平台 y=295/495 → 框顶 161/361）；协议列两格均为类型 2，目标设为上方 `20502`。旧实现对下方槽复核成功并返回其坐标 `[564,361,150,187]`（点击 (639,421)），把下方格绑定给了上方目标；全图扫描则因拓扑/激活不唯一返回 `target_detection_gap`。
+
+修复（[`direct_positioning.py`](../src/pcr_maa/labyrinth/direct_positioning.py)）：
+
+- 2 节点列先按协议整列判断目标类型是否唯一；同类型成对直接返回 None，走全图 `collect` + `route_viewport` 拓扑。
+- 所有列数统一只验证与协议 `row` 对应的期望槽（2 节点列 `row2`=上、`row1`=下，§10.6），不再“另一槽命中则采信”——另一行即使通过局部复核也不会成为目标。
+- 回退路径不变：读帧回退全量页面守卫后走全图；点击帧保持全量守卫、重新取帧。合成帧上读帧/点击帧均为 `scan=full_scan`、`target_not_visible`，native 回放不发送点击。
+
+回归：[`tests/test_labyrinth_fixed_positioning.py`](../tests/test_labyrinth_fixed_positioning.py) 新增 3 个离线回放/行身份用例与 1 个 native 回放用例（共 49 项），覆盖：同类型协议列在像素探测前回退、只探测期望槽（另一行通过复核也不绑定）、评审合成帧 `locate_fixed` 返回 None、读/点击帧都回退全图、native 不点击。
 
 ## 附录 A：测量方法与原始数字
 
@@ -525,7 +539,7 @@
   - `map_layout.py` 补齐 active/inactive Boss 平台偏移（29/25）、Boss 体框尺寸（203×141 / 204×119）、`ROW_Y` 派生槽位和 `COLUMN_PITCH±6`；`screen_map_survey.py`/`screen_map_rails.py` 改为引用，不再硬编码。
   - 新增 [`route_geometry.py`](../src/pcr_maa/labyrinth/route_geometry.py)：`next_node`/`edge_declared`/`can_move`/`column_nodes`，`route_viewport` 与 `locate_fixed` 共用，各自保留原错误码与回退。
   - 新旧差分：20 张已提交 720p 地图/Boss 帧上 `collect`、`final_boss` 输出逐字段一致；2880 次 `verify_slot`、360 次 `verify_boss_slot` 一致；400 组随机协议图与视觉列的 `route_viewport`（含停止原因异常）、600 次 `locate_fixed` 一致。
-  - 测试：`tests/test_labyrinth_fixed_positioning.py` 新增 13 项“固定槽位只重复全图证据”用例（共 45 项），专项套件全绿；其余公开回归见 `docs/DEVELOPMENT.md` 同日条目。
+  - 测试：`tests/test_labyrinth_fixed_positioning.py` 新增 13 项“固定槽位只重复全图证据”用例；2026-12-06 评审后补 4 项 2 节点行身份/native 回放用例（共 49 项，§10.8），专项套件全绿；其余公开回归见 `docs/DEVELOPMENT.md` 同日条目。
   - 离线 A/B 原始输出与测量脚本在本机 `.runtime/direct-check/`，未入库。
 - 2026-12-05 完整实机 A/B（MuMu 12、1280×720、B 服协议、难度 5，账本 `4fa0b475f3cb49da8f71c4fd15ce2d69`，15:40:16–16:31:42）：开局筛选 67 次后接受 `enter_id=14922`；31 次移动 30 次固定槽位、1 次回退（开局第一张地图）；`node_move_confirm` 31/31 原生成功；点击链只在 4 处区域切换节点断开，同类型错节点 0；目标识别回调 63 次（fixed 60 / full 2 / 无标签 1），中位 2185ms、p10 1974、p90 2423、max 6560；对照改动前 2026-12-05 13:16 实跑同类回调 3729/3820ms（n=2）。2 节点列实跑确认 `row2`=上、`row1`=下；Boss 2 次（区域 3 与最终 Boss）点击 (640,411)、名牌 NCC 1.000；`outcome=complete`、`completed={1:1}`、`batch_complete=true`。账本、诊断、玩家日志在本机 `.runtime/labyrinth-work/`、`.runtime/player-logs/labyrinth/`，未入库。
 - 微基准、合成缩放与离线检测框均为本机离线数字，不含页面等待、动画和真实输入。

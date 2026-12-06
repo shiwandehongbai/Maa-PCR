@@ -27,6 +27,22 @@ def frame(name):
     return image
 
 
+def two_node_same_type_replay():
+    """Reviewer replay frame: an upper dark and a lower bright normal battle.
+
+    The committed EX frame's next column is cleared and the upper inactive and
+    lower active normal-battle bodies are pasted into the measured two-node
+    slots (platform y 295/495 -> box top 161/361). Both protocol nodes are type
+    2, so only the protocol column could prove which row matched.
+    """
+    source = frame('labyrinth-map-ex-20261022-target.png')
+    image = source.copy()
+    image[60:640, 540:740] = image[60:640, 540:740].mean(axis=(0, 1)).astype(np.uint8)
+    image[161:161 + 168, 565:565 + 144] = source[86:86 + 168, 565:565 + 144]
+    image[361:361 + 187, 564:564 + 150] = source[433:433 + 187, 564:564 + 150]
+    return image
+
+
 def node(block_id, area, column, row, kind, next_ids=()):
     return Node(block_id, area, column, row, kind, tuple(next_ids))
 
@@ -184,15 +200,67 @@ def test_three_node_column_checks_only_the_expected_slot(row, expected_top):
     assert pixels.calls == [(map_layout.NEXT_COLUMN_LEFT, expected_top)]
 
 
-def test_same_type_two_node_pair_falls_back_instead_of_guessing():
+def test_two_node_same_type_column_falls_back_before_any_slot_probe():
+    """A same-type pair is ambiguous from the protocol graph alone.
+
+    Whichever row happens to pass the pixel recheck cannot prove the target's
+    row identity, so the fixed slot must not probe or bind either row.
+    """
     current = node(30401, 2, 3, 1, 2, (30502, 30501))
-    target = node(30502, 2, 4, 2, 7)
-    column = [node(30502, 2, 4, 2, 7), node(30501, 2, 4, 1, 6)]
+    target = node(30502, 2, 4, 2, 2)
+    column = [node(30502, 2, 4, 2, 2), node(30501, 2, 4, 1, 2)]
     pixels = _SlotPixels(lambda kind, left, top: dict(box=[0, 0, 144, 168], block_type=kind,
         active=True, score=.9, color_score=.9, template='fake'))
     assert direct_positioning.locate_fixed(pixels, route(current, target, column), current,
         np.zeros((720, 1280, 3), np.uint8)) is None
-    assert len(pixels.calls) == 2
+    assert pixels.calls == []
+
+
+def test_two_node_column_probes_only_the_expected_row():
+    """A different row passing the local recheck must not become the target."""
+    current = node(30401, 2, 3, 1, 2, (30502, 30501))
+    target = node(30502, 2, 4, 2, 7)
+    column = [node(30502, 2, 4, 2, 7), node(30501, 2, 4, 1, 6)]
+    lower_top = map_layout.slot_box_top(2, 1)
+    pixels = _SlotPixels(lambda kind, left, top: dict(box=[0, 0, 144, 168], block_type=kind,
+        active=True, score=.9, color_score=.9, template='fake') if top == lower_top else None)
+    assert direct_positioning.locate_fixed(pixels, route(current, target, column), current,
+        np.zeros((720, 1280, 3), np.uint8)) is None
+    assert pixels.calls == [(map_layout.NEXT_COLUMN_LEFT, map_layout.slot_box_top(2, 2))]
+
+
+def test_review_replay_same_type_two_node_column_binds_no_slot(pixels):
+    """Reviewer replay: the lower slot matches, but the upper-row target does not."""
+    image = two_node_same_type_replay()
+    current = node(20401, 2, 4, 1, 7, (20502, 20501))
+    target = node(20502, 2, 5, 2, 2)
+    column = [node(20502, 2, 5, 2, 2), node(20501, 2, 5, 1, 2)]
+    lower = pixels.verify_slot(image, 2, map_layout.NEXT_COLUMN_LEFT,
+                               map_layout.slot_box_top(2, 1))
+    assert lower is not None and lower['block_type'] == 2
+    assert direct_positioning.locate_fixed(pixels, route(current, target, column),
+                                           current, image) is None
+
+
+def test_review_replay_preview_falls_back_to_the_full_scan(pixels):
+    """The click frame keeps the full guard and the full-scan topology."""
+    image = two_node_same_type_replay()
+    current = node(20401, 2, 4, 1, 7, (20502, 20501))
+    target = node(20502, 2, 5, 2, 2)
+    column = [node(20502, 2, 5, 2, 2), node(20501, 2, 5, 1, 2)]
+    callback = autoplay.RouteTargetRecognition(pixels)
+    callback.route, callback.current = route(current, target, column), current
+    context = SceneContext(set(scene._RULES['map'][0]) | {'AREA'})
+    context.texts['AREA'] = '2'
+    read = callback.analyze(context, NS(image=image,
+        custom_recognition_param=json.dumps(dict(mode='read'))))
+    assert read.detail['scan'] == 'full_scan'
+    assert read.detail['status'] == 'target_not_visible' and read.detail['target'] is None
+    assert read.box == [0, 0, 1, 1]
+    preview = callback.analyze(context, NS(image=image,
+        custom_recognition_param=json.dumps(dict(mode='preview'))))
+    assert preview.detail['scan'] == 'full_scan'
+    assert preview.detail['target'] is None and preview.box is None
 
 
 def test_failed_slot_check_falls_back_to_the_full_scan():
@@ -336,6 +404,30 @@ def test_native_changed_click_frame_never_reuses_the_fixed_slot(tmp_path, monkey
         detail, _ = navigator.locate(route_value, current)
         assert detail['status'] == 'target_observed' and detail['scan'] == 'fixed_slot'
         assert not controller.clicks
+        with pytest.raises(autoplay.BatchStopped):
+            navigator.preview(route_value, current)
+        assert not controller.clicks and not controller.swipes
+    finally:
+        assert native.wait_job(tasker.post_stop(), seconds=10).succeeded
+
+
+def test_native_review_replay_never_clicks_the_other_row(tmp_path, monkeypatch, offline):
+    """Both rows are normal battles; only a full scan may decide, and it cannot."""
+    image = two_node_same_type_replay()
+    current = node(20401, 2, 4, 1, 7, (20502, 20501))
+    target = node(20502, 2, 5, 2, 2)
+    route_value = route(current, target, [node(20502, 2, 5, 2, 2), node(20501, 2, 5, 1, 2)])
+    monkeypatch.setattr(native, 'RUNTIME', tmp_path / 'native')
+    controller = SavedImages([[image]])
+    resource = native.load_resource()
+    tasker = native.bind(resource, controller)
+    try:
+        MaaSceneRuntime(tasker)
+        navigator = MaaNodeNavigator(tasker, pixels=NodePixels())
+        detail, _ = navigator.locate(route_value, current)
+        assert detail['scan'] == 'full_scan'
+        assert detail['status'] == 'target_not_visible' and detail['target'] is None
+        assert not controller.clicks and not controller.swipes
         with pytest.raises(autoplay.BatchStopped):
             navigator.preview(route_value, current)
         assert not controller.clicks and not controller.swipes

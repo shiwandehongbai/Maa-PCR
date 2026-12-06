@@ -30,28 +30,24 @@ def locate_fixed(pixels,route,current,image):
     if target.block_type==8:return _boss_target(pixels,route,target,current,image)
     verify=getattr(pixels,'verify_slot',None)
     if not callable(verify):return None
-    count=len(column_nodes(route,target.area,target.column))
+    column=column_nodes(route,target.area,target.column)
+    count=len(column)
     if count not in _PROTOCOL_COUNTS:return None
     expected=visual_index(count,target.row)
     if expected is None:return None
-    platforms=row_platforms(count)
     if count==2:
-        # Which of the two symmetric rows is protocol row 2 is not yet pinned by
-        # a live map_list run, so the only fixed evidence is the typed match
-        # itself: exactly one of the two slots may carry the target type. A
-        # same-type pair stays ambiguous and falls back to the full scan.
-        found=[]
-        for index in range(count):
-            node=verify(image,target.block_type,NEXT_COLUMN_LEFT,platforms[index]-PLATFORM_OFFSET,SLOT_MARGIN)
-            if node is not None and node['block_type']==target.block_type:found.append((index,node))
-        if len(found)!=1:return None
-        index,node=found[0]
-    else:
-        # Three-row columns keep the route_viewport convention row3=top,
-        # row2=middle, row1=bottom; one-row columns are the middle slot alone.
-        index=expected
-        node=verify(image,target.block_type,NEXT_COLUMN_LEFT,platforms[index]-PLATFORM_OFFSET,SLOT_MARGIN)
-        if node is None or node['block_type']!=target.block_type:return None
+        # The two-row layout is symmetric, so a pixel match alone cannot prove
+        # which protocol row it belongs to. Only a protocol column whose target
+        # type is unique identifies the row; a same-type pair must go through
+        # the full scan's topology instead of binding whichever slot matched.
+        if sum(node.block_type==target.block_type for node in column)!=1:return None
+    # Verify only the expected row's slot (row3=top/row2=middle/row1=bottom;
+    # the live run pinned row2=upper and row1=lower for two-node columns), so a
+    # different row's node can never be bound to this target.
+    index=expected
+    platforms=row_platforms(count)
+    node=verify(image,target.block_type,NEXT_COLUMN_LEFT,platforms[index]-PLATFORM_OFFSET,SLOT_MARGIN)
+    if node is None or node['block_type']!=target.block_type:return None
     return _result(target,current,node['box'],dict(count=count,row=target.row,
         visual=index,score=node['score'],color=node['color_score'],template=node['template']))
 
