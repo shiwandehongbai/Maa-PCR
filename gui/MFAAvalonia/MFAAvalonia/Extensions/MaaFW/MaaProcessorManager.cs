@@ -140,7 +140,7 @@ public sealed class MaaProcessorManager
 
     private MaaProcessor CreateInstanceInternal(string instanceId, bool setCurrent)
     {
-        if (MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled && instanceId != "pcr-alpha-v1" && instanceId != "pcr-labyrinth-v1" && instanceId != MFAAvalonia.Pcr.PcrClanGuide.ProfileId) throw new InvalidOperationException("MAA PCR supports three fixed profiles");
+        if (MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled && instanceId != "pcr-alpha-v1" && instanceId != "pcr-labyrinth-v1" && instanceId != MFAAvalonia.Pcr.PcrClanGuide.ProfileId && instanceId != MFAAvalonia.Pcr.PcrAxisRunner.ProfileId) throw new InvalidOperationException("MAA PCR supports four fixed profiles");
         lock (_lock)
         {
             if (_instances.TryGetValue(instanceId, out var existing))
@@ -825,13 +825,13 @@ public sealed class MaaProcessorManager
         if (MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled)
         {
             LoadSingleInstance("pcr-alpha-v1");
-            var created = new[] { "pcr-labyrinth-v1", MFAAvalonia.Pcr.PcrClanGuide.ProfileId }
+            var created = new[] { "pcr-labyrinth-v1", MFAAvalonia.Pcr.PcrClanGuide.ProfileId, MFAAvalonia.Pcr.PcrAxisRunner.ProfileId }
                 .Where(id => !File.Exists(Path.Combine(InstanceConfiguration.InstancesDir, id + ".json"))).ToArray();
-            foreach (var id in new[] { "pcr-labyrinth-v1", MFAAvalonia.Pcr.PcrClanGuide.ProfileId }) {
+            foreach (var id in new[] { "pcr-labyrinth-v1", MFAAvalonia.Pcr.PcrClanGuide.ProfileId, MFAAvalonia.Pcr.PcrAxisRunner.ProfileId }) {
                 LoadSingleInstance(id);
                 if (!_instanceOrder.Contains(id)) _instanceOrder.Add(id);
             }
-            foreach (var pair in new[] { ("pcr-alpha-v1", "日常&扫荡"), ("pcr-labyrinth-v1", "黎明界bot"), (MFAAvalonia.Pcr.PcrClanGuide.ProfileId, "公会战") }) {
+            foreach (var pair in new[] { ("pcr-alpha-v1", "日常&扫荡"), ("pcr-labyrinth-v1", "黎明界bot"), (MFAAvalonia.Pcr.PcrClanGuide.ProfileId, "公会战"), (MFAAvalonia.Pcr.PcrAxisRunner.ProfileId, MFAAvalonia.Pcr.PcrAxisRunner.ProfileName) }) {
                 var config = _instances[pair.Item1].InstanceConfiguration;
                 if (!config.GetValue("PcrProfileNamedV1", false)
                     || pair.Item1 == MFAAvalonia.Pcr.PcrClanGuide.ProfileId && config.GetValue(ConfigurationKeys.InstanceName, "") == "PCR Agent") {
@@ -858,7 +858,7 @@ public sealed class MaaProcessorManager
                 _instances[id].ViewModel?.RestorePcrAdbSelection();
             }
             var active=GlobalConfiguration.GetValue(ConfigurationKeys.LastActiveInstance, "pcr-alpha-v1");
-            Current=_instances[active is "pcr-labyrinth-v1" or MFAAvalonia.Pcr.PcrClanGuide.ProfileId ? active : "pcr-alpha-v1"];
+            Current=_instances[active is "pcr-labyrinth-v1" or MFAAvalonia.Pcr.PcrClanGuide.ProfileId or MFAAvalonia.Pcr.PcrAxisRunner.ProfileId ? active : "pcr-alpha-v1"];
             SaveInstanceConfig();
             if (MFAAvalonia.Helper.Instances.TryGetResolved<MFAAvalonia.ViewModels.Other.InstanceTabBarViewModel>(out var tabs)) tabs.ReloadTabs();
             return;

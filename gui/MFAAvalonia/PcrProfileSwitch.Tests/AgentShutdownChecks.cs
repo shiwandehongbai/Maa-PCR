@@ -167,7 +167,7 @@ internal static class AgentShutdownChecks
             object Construct(Type target, params object?[] values) => Activator.CreateInstance(target,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, values, null)!;
             var processor = (MaaProcessor)RuntimeHelpers.GetUninitializedObject(typeof(MaaProcessor));
-            var session = Construct(sessionType, processor, new JObject(), Construct(configType, "{}"), new PcrStartConsent("", "", [], false));
+            var session = Construct(sessionType, processor, new JObject(), Construct(configType, "{}"), new PcrStartConsent("", "", [], false), PcrAxisRunner.RawGzipBackend);
             var child = RuntimeHelpers.GetUninitializedObject(childType);
             childType.GetField("shutdown", Hidden)!.SetValue(child, blocked);
             if (cleanup != null)

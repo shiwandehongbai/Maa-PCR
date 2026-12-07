@@ -18,9 +18,9 @@ internal static class AgentProfileRegistrationChecks
 {
     internal static void Run(string directory)
     {
-        const string dailyId = "pcr-alpha-v1", labyrinthId = "pcr-labyrinth-v1", agentId = "pcr-agent-v1";
+        const string dailyId = "pcr-alpha-v1", labyrinthId = "pcr-labyrinth-v1", agentId = "pcr-agent-v1", axisId = "pcr-axis-v1";
         const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var ids = new[] { dailyId, labyrinthId, agentId };
+        var ids = new[] { dailyId, labyrinthId, agentId, axisId };
         var count = 0;
         void Check(bool value, string name)
         {
@@ -120,6 +120,7 @@ internal static class AgentProfileRegistrationChecks
         Check(ReferenceEquals(MaaProcessorManager.Instance, manager), "uses_isolated_manager");
         Check(AppPaths.ConfigDirectory == configDirectory && GlobalConfiguration.ConfigPath == Path.Combine(root, "appsettings.json"), "all_config_paths_are_isolated");
         Check(!File.Exists(ProfilePath(agentId)), "agent_profile_initially_absent");
+        Check(!File.Exists(ProfilePath(axisId)), "axis_profile_initially_absent");
 
         void CheckLegacyBytes()
         {
@@ -127,24 +128,40 @@ internal static class AgentProfileRegistrationChecks
             Check(File.ReadAllBytes(ProfilePath(labyrinthId)).SequenceEqual(labyrinthBytes), "labyrinth_profile_bytes_unchanged");
         }
         manager.LoadInstanceConfig();
-        Check(manager.Instances.Select(p => p.InstanceId).SequenceEqual(ids), "registers_three_fixed_profiles_in_order");
+        Check(manager.Instances.Select(p => p.InstanceId).SequenceEqual(ids), "registers_four_fixed_profiles_in_order");
         Check(manager.Current.InstanceId == agentId, "restores_agent_as_active_profile");
         Check(manager.GetInstanceName(dailyId) == "我的日常配置" && manager.GetInstanceName(labyrinthId) == "我的黎明界配置", "preserves_existing_profile_names");
         Check(manager.GetInstanceName(agentId) == "公会战", "names_new_agent_profile");
+        Check(manager.GetInstanceName(axisId) == "打轴器", "names_new_axis_profile");
+        Check(File.Exists(ProfilePath(agentId)) && File.Exists(ProfilePath(axisId)), "creates_both_new_profiles");
         Check(GlobalConfiguration.GetValue(ConfigurationKeys.InstanceList) == string.Join(",", ids)
-            && GlobalConfiguration.GetValue(ConfigurationKeys.InstanceOrder) == string.Join(",", ids), "persists_three_profile_registration");
+            && GlobalConfiguration.GetValue(ConfigurationKeys.InstanceOrder) == string.Join(",", ids), "persists_four_profile_registration");
         Check(GlobalConfiguration.GetValue(ConfigurationKeys.LastActiveInstanceName) == "公会战", "persists_active_agent_name");
         var agent = JObject.Parse(File.ReadAllText(ProfilePath(agentId)));
+        var axis = JObject.Parse(File.ReadAllText(ProfilePath(axisId)));
         foreach (var key in new[] { ConfigurationKeys.AdbDevice, ConfigurationKeys.CurrentController,
             ConfigurationKeys.CurrentControllerName, ConfigurationKeys.Resource })
+        {
             Check(JToken.DeepEquals(agent[key], daily[key]), "copies_initial_" + key);
+            Check(JToken.DeepEquals(axis[key], daily[key]), "copies_initial_axis_" + key);
+        }
         var copiedSettings = JObject.Parse((string)agent["PcrPlayerSettingsV1"]!);
-        Check(copiedSettings.Properties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(
-            new[] { "gameActivity", "gamePackage", "validateDisplayMapping" }), "copies_only_necessary_player_settings");
-        foreach (var key in new[] { "gamePackage", "gameActivity", "validateDisplayMapping" })
+        var axisSettings = JObject.Parse((string)axis["PcrPlayerSettingsV1"]!);
+        var necessarySettings = new[] { "gameActivity", "gamePackage", "validateDisplayMapping" };
+        Check(copiedSettings.Properties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(necessarySettings),
+            "copies_only_necessary_player_settings");
+        Check(axisSettings.Properties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(necessarySettings),
+            "axis_copies_only_necessary_player_settings");
+        foreach (var key in necessarySettings)
+        {
             Check(JToken.DeepEquals(copiedSettings[key], dailySettings[key]), "copies_initial_" + key);
+            Check(JToken.DeepEquals(axisSettings[key], dailySettings[key]), "axis_copies_initial_" + key);
+        }
         Check(agent["UnrelatedPrivateState"] == null && copiedSettings["schedule"] == null
             && copiedSettings["guideStage"] == null && copiedSettings["clears"] == null, "does_not_copy_daily_private_state_or_progress");
+        Check(axis["UnrelatedPrivateState"] == null && axisSettings["schedule"] == null
+            && axisSettings["guideStage"] == null && axisSettings["clears"] == null,
+            "axis_does_not_copy_daily_private_state_or_progress");
         CheckLegacyBytes();
 
         var agentConfig = new InstanceConfiguration(agentId);
@@ -166,18 +183,37 @@ internal static class AgentProfileRegistrationChecks
         Check(manager.Current.InstanceConfiguration.GetValue(ConfigurationKeys.Resource, "") == "existing-agent-resource", "reopening_reads_existing_agent_values");
         CheckLegacyBytes();
 
-        foreach (var selected in new[] { dailyId, labyrinthId, agentId, "unsupported-profile" })
+        var axisConfig = new InstanceConfiguration(axisId);
+        Check(axisConfig.GetValue(ConfigurationKeys.Resource, "") == "fixture-daily-resource", "new_axis_profile_reads_back_from_disk");
+        axisConfig.SetValue(ConfigurationKeys.InstanceName, "我的 打轴器 配置");
+        axisConfig.SetValue(ConfigurationKeys.AdbDevice, new JObject { ["Name"] = "existing-axis-device", ["AdbSerial"] = "axis:1" });
+        axisConfig.SetValue(ConfigurationKeys.CurrentControllerName, "existing-axis-controller");
+        axisConfig.SetValue(ConfigurationKeys.Resource, "existing-axis-resource");
+        axisConfig.SetValue("PcrPlayerSettingsV1", "{\"gamePackage\":\"example.axis.pcr\",\"gameActivity\":\".Axis\",\"validateDisplayMapping\":false}");
+        var axisBytes = File.ReadAllBytes(ProfilePath(axisId));
+        ReloadFixtureObjects();
+        manager.LoadInstanceConfig();
+        Check(File.ReadAllBytes(ProfilePath(axisId)).SequenceEqual(axisBytes), "reopening_keeps_existing_axis_profile_bytes");
+        Check(manager.GetInstanceName(axisId) == "我的 打轴器 配置", "reopening_restores_custom_axis_name");
+        Check(manager.Current.InstanceId == agentId && manager.GetInstanceName(agentId) == "我的 Agent 配置",
+            "reopening_keeps_agent_active_while_axis_profile_exists");
+        Check(manager.Current.InstanceConfiguration.GetValue(ConfigurationKeys.Resource, "") == "existing-agent-resource",
+            "reopening_reads_existing_agent_values_after_axis_reopen");
+        CheckLegacyBytes();
+
+        foreach (var selected in new[] { dailyId, labyrinthId, agentId, axisId, "unsupported-profile" })
         {
             GlobalConfiguration.SetValue(ConfigurationKeys.LastActiveInstance, selected);
             ReloadFixtureObjects();
             manager.LoadInstanceConfig();
             Check(manager.Current.InstanceId == (selected == "unsupported-profile" ? dailyId : selected), "restores_active_" + selected);
             Check(File.ReadAllBytes(ProfilePath(agentId)).SequenceEqual(agentBytes), "active_restore_does_not_rewrite_agent_" + selected);
+            Check(File.ReadAllBytes(ProfilePath(axisId)).SequenceEqual(axisBytes), "active_restore_does_not_rewrite_axis_" + selected);
             CheckLegacyBytes();
         }
         Check(GlobalConfiguration.GetValue("UnrelatedGlobalSetting") == "preserved", "preserves_unrelated_global_setting");
         Check(Directory.EnumerateFiles(instancesDirectory, "*.json").Select(Path.GetFileNameWithoutExtension).OrderBy(id => id)
-            .SequenceEqual(ids.OrderBy(id => id)), "writes_only_three_fixed_profile_files");
+            .SequenceEqual(ids.OrderBy(id => id)), "writes_only_four_fixed_profile_files");
         Check(PcrAlphaOwner.ControllerCreations == 0 && PcrAlphaOwner.AgentCreations == 0
             && PcrAlphaOwner.Grants == 0 && PcrAlphaOwner.SessionCreations == 0, "no_controller_agent_grant_or_session_created");
         Console.WriteLine($"Agent profile registration checks passed: {count}; fixture={root}; controller/agent/grant/session starts=0");

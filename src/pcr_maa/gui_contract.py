@@ -4,7 +4,7 @@ Only module choices are restored. The caller supplies fresh execute, game day,
 context, device/config and schedule permissions to supported_daily separately.
 This module never dispatches work, stores files, or establishes permission.
 """
-from . import supported_daily
+from . import axis_contract, supported_daily
 
 
 def make_combination(selected_modules, *, rewards_final=False):
@@ -51,4 +51,9 @@ def result_text(report):
         return '\n'.join(['本次执行已停止；未确认的结果不能视为成功。', message,
             '请核对所选设备和游戏当前状态并保留本次日志；结果未确认时不要直接重跑、删账或换日，请交维护端核查。',
             reason])
+    if report.get('kind') == axis_contract.KIND:
+        # The axis runner owns its execution and its player-facing words; this
+        # module only routes the saved report to the right renderer.
+        from .axis_report import summary as axis_summary
+        return axis_summary(report, player=True)
     return supported_daily.summary(report, player=True)

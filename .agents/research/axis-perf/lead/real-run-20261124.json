@@ -1,0 +1,345 @@
+{
+ "tasks": {
+  "AXChoose": [
+   26,
+   {
+    "n": 26,
+    "mean": 367.3,
+    "p50": 325,
+    "p95": 438,
+    "max": 1775
+   }
+  ],
+  "AXChallenge": [
+   1,
+   {
+    "n": 1,
+    "mean": 990.0,
+    "p50": 990,
+    "p95": 990,
+    "max": 990
+   }
+  ],
+  "AXReadTeam": [
+   1,
+   {
+    "n": 1,
+    "mean": 656.0,
+    "p50": 656,
+    "p95": 656,
+    "max": 656
+   }
+  ],
+  "AXStartBattle": [
+   1,
+   {
+    "n": 1,
+    "mean": 1051.0,
+    "p50": 1051,
+    "p95": 1051,
+    "max": 1051
+   }
+  ],
+  "AXBattleClock": [
+   1,
+   {
+    "n": 1,
+    "mean": 335.0,
+    "p50": 335,
+    "p95": 335,
+    "max": 335
+   }
+  ],
+  "AXOpenMenu": [
+   13,
+   {
+    "n": 13,
+    "mean": 740.7,
+    "p50": 732,
+    "p95": 791,
+    "max": 791
+   }
+  ],
+  "AXOpeningRead": [
+   26,
+   {
+    "n": 26,
+    "mean": 826.1,
+    "p50": 821,
+    "p95": 919,
+    "max": 929
+   }
+  ],
+  "AXOpeningSet": [
+   23,
+   {
+    "n": 23,
+    "mean": 2402.4,
+    "p50": 2111,
+    "p95": 3158,
+    "max": 3177
+   }
+  ],
+  "AXOpeningResume": [
+   13,
+   {
+    "n": 13,
+    "mean": 1204.3,
+    "p50": 1200,
+    "p95": 1328,
+    "max": 1328
+   }
+  ],
+  "AXResumeConfirmed": [
+   1,
+   {
+    "n": 1,
+    "mean": 1761.0,
+    "p50": 1761,
+    "p95": 1761,
+    "max": 1761
+   }
+  ],
+  "AXBattleTick": [
+   352,
+   {
+    "n": 352,
+    "mean": 355.9,
+    "p50": 355,
+    "p95": 413,
+    "max": 496
+   }
+  ],
+  "AXOpeningAuto": [
+   4,
+   {
+    "n": 4,
+    "mean": 2068.0,
+    "p50": 1958,
+    "p95": 2445,
+    "max": 2445
+   }
+  ],
+  "AXResultRead": [
+   1,
+   {
+    "n": 1,
+    "mean": 941.0,
+    "p50": 941,
+    "p95": 941,
+    "max": 941
+   }
+  ],
+  "AXResultNext": [
+   1,
+   {
+    "n": 1,
+    "mean": 1087.0,
+    "p50": 1087,
+    "p95": 1087,
+    "max": 1087
+   }
+  ]
+ },
+ "recognitions": {
+  "AXPage_boss_detail": [
+   1,
+   {
+    "n": 1,
+    "mean": 241.0,
+    "p50": 241,
+    "p95": 241,
+    "max": 241
+   }
+  ],
+  "AXActionLabel_challenge": [
+   1,
+   {
+    "n": 1,
+    "mean": 103.0,
+    "p50": 103,
+    "p95": 103,
+    "max": 103
+   }
+  ],
+  "AXPage_formation": [
+   2,
+   {
+    "n": 2,
+    "mean": 246.5,
+    "p50": 275,
+    "p95": 275,
+    "max": 275
+   }
+  ],
+  "AXActionLabel_start": [
+   1,
+   {
+    "n": 1,
+    "mean": 107.0,
+    "p50": 107,
+    "p95": 107,
+    "max": 107
+   }
+  ],
+  "AXPage_paused": [
+   103,
+   {
+    "n": 103,
+    "mean": 210.5,
+    "p50": 207,
+    "p95": 247,
+    "max": 293
+   }
+  ],
+  "AXPausedSpeed1": [
+   93,
+   {
+    "n": 93,
+    "mean": 98.8,
+    "p50": 96,
+    "p95": 123,
+    "max": 139
+   }
+  ],
+  "AXPausedSpeed2": [
+   93,
+   {
+    "n": 93,
+    "mean": 98.7,
+    "p50": 96,
+    "p95": 116,
+    "max": 146
+   }
+  ],
+  "AXPausedSpeed4": [
+   93,
+   {
+    "n": 93,
+    "mean": 99.1,
+    "p50": 97,
+    "p95": 118,
+    "max": 149
+   }
+  ],
+  "AXPage_battle": [
+   2,
+   {
+    "n": 2,
+    "mean": 153.0,
+    "p50": 158,
+    "p95": 158,
+    "max": 158
+   }
+  ],
+  "AXBattleClock": [
+   338,
+   {
+    "n": 338,
+    "mean": 104.0,
+    "p50": 103,
+    "p95": 118,
+    "max": 146
+   }
+  ],
+  "AXPage_result": [
+   16,
+   {
+    "n": 16,
+    "mean": 140.9,
+    "p50": 126,
+    "p95": 204,
+    "max": 204
+   }
+  ],
+  "AXResultTitleResult": [
+   1,
+   {
+    "n": 1,
+    "mean": 104.0,
+    "p50": 104,
+    "p95": 104,
+    "max": 104
+   }
+  ],
+  "AXResultTitleWin": [
+   1,
+   {
+    "n": 1,
+    "mean": 112.0,
+    "p50": 112,
+    "p95": 112,
+    "max": 112
+   }
+  ],
+  "AXResultDamage": [
+   1,
+   {
+    "n": 1,
+    "mean": 93.0,
+    "p50": 93,
+    "p95": 93,
+    "max": 93
+   }
+  ],
+  "AXResultScore": [
+   1,
+   {
+    "n": 1,
+    "mean": 92.0,
+    "p50": 92,
+    "p95": 92,
+    "max": 92
+   }
+  ],
+  "AXResultRatio": [
+   1,
+   {
+    "n": 1,
+    "mean": 92.0,
+    "p50": 92,
+    "p95": 92,
+    "max": 92
+   }
+  ]
+ },
+ "screencaps": [
+  523,
+  {
+   "n": 523,
+   "mean": 182.5,
+   "p50": 180,
+   "p95": 218,
+   "max": 468
+  }
+ ],
+ "tick_gap": {
+  "n": 339,
+  "mean": 399.3,
+  "p50": 386.0,
+  "p95": 568.0,
+  "max": 631.0
+ },
+ "debug_lines": [
+  "[2026-11-23 20:32:22.342][TRC][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 8ms",
+  "[2026-11-23 20:32:22.342][DBG][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=2] [value=true] [val_size=1] | enter",
+  "[2026-11-23 20:32:22.342][TRC][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-23 20:32:22.342][DBG][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=7] [value=true] [val_size=1] | enter",
+  "[2026-11-23 20:32:22.342][TRC][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-23 20:32:22.342][DBG][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=4] [value=true] [val_size=4] | enter",
+  "[2026-11-23 20:32:22.343][TRC][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-23 20:32:22.343][DBG][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=8] [value=true] [val_size=4] | enter",
+  "[2026-11-23 20:32:22.343][TRC][Px12348][Tx36276][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-24 19:04:23.527][TRC][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 5ms",
+  "[2026-11-24 19:04:23.527][DBG][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=2] [value=true] [val_size=1] | enter",
+  "[2026-11-24 19:04:23.527][TRC][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-24 19:04:23.527][DBG][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=7] [value=true] [val_size=1] | enter",
+  "[2026-11-24 19:04:23.527][TRC][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-24 19:04:23.527][DBG][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=4] [value=true] [val_size=4] | enter",
+  "[2026-11-24 19:04:23.527][TRC][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-24 19:04:23.527][DBG][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=8] [value=true] [val_size=4] | enter",
+  "[2026-11-24 19:04:23.527][TRC][Px28588][Tx30472][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 0ms",
+  "[2026-11-24 19:12:03.664][TRC][Px2560][Tx15081][MaaFramework.cpp][L418][MaaGlobalSetOption] | leave, 1ms",
+  "[2026-11-24 19:12:03.664][DBG][Px2560][Tx15081][MaaFramework.cpp][L418][MaaGlobalSetOption] [key=2] [value=true] [val_size=1] | enter"
+ ]
+}

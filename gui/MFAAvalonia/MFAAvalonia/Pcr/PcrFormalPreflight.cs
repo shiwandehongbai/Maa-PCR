@@ -212,6 +212,8 @@ public static class PcrFormalPreflight
     }
     internal static void RequireSelection(TaskQueueViewModel vm, JObject selection)
     {
+        // The axis profile carries its own confirmed request and has no daily modules.
+        if ((string?)selection["kind"] == PcrAxisRunner.Kind) return;
         if (SettingsOnly) throw new InvalidOperationException("settings_only_start_forbidden");
         if (!Enabled) return;
         Trace("owner_entry");

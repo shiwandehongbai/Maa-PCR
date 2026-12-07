@@ -1,0 +1,198 @@
+{
+ "AXBattleTick": {
+  "count": 270,
+  "duration_ms": {
+   "n": 270,
+   "mean": 438.3,
+   "p50": 438,
+   "p90": 492,
+   "p95": 508,
+   "max": 575
+  },
+  "start_gap_ms": {
+   "n": 257,
+   "mean": 518.7,
+   "p50": 510.0,
+   "p90": 589.0,
+   "p95": 695.0,
+   "max": 791.0
+  }
+ },
+ "AXOpeningRead": {
+  "count": 26,
+  "duration_ms": {
+   "n": 26,
+   "mean": 931.3,
+   "p50": 911,
+   "p90": 1048,
+   "p95": 1059,
+   "max": 1106
+  },
+  "start_gap_ms": {
+   "n": 5,
+   "mean": 3672.0,
+   "p50": 3644.0,
+   "p90": 4119.0,
+   "p95": 4119.0,
+   "max": 4119.0
+  }
+ },
+ "AXChoose": {
+  "count": 24,
+  "duration_ms": {
+   "n": 24,
+   "mean": 378.3,
+   "p50": 367,
+   "p90": 489,
+   "p95": 506,
+   "max": 1128
+  },
+  "start_gap_ms": {
+   "n": 10,
+   "mean": 1034.4,
+   "p50": 692.0,
+   "p90": 2322.0,
+   "p95": 2322.0,
+   "max": 2322.0
+  }
+ },
+ "AXOpeningSet": {
+  "count": 23,
+  "duration_ms": {
+   "n": 23,
+   "mean": 2611.3,
+   "p50": 2418,
+   "p90": 3263,
+   "p95": 3297,
+   "max": 3398
+  },
+  "start_gap_ms": {
+   "n": 11,
+   "mean": 2795.3,
+   "p50": 2579.0,
+   "p90": 3321.0,
+   "p95": 3463.0,
+   "max": 3463.0
+  }
+ },
+ "AXOpenMenu": {
+  "count": 13,
+  "duration_ms": {
+   "n": 13,
+   "mean": 802.8,
+   "p50": 801,
+   "p90": 853,
+   "p95": 865,
+   "max": 865
+  },
+  "start_gap_ms": null
+ },
+ "AXOpeningResume": {
+  "count": 13,
+  "duration_ms": {
+   "n": 13,
+   "mean": 1312.5,
+   "p50": 1306,
+   "p90": 1379,
+   "p95": 1436,
+   "max": 1436
+  },
+  "start_gap_ms": null
+ },
+ "AXOpeningAuto": {
+  "count": 4,
+  "duration_ms": {
+   "n": 4,
+   "mean": 2435.8,
+   "p50": 2526,
+   "p90": 2663,
+   "p95": 2663,
+   "max": 2663
+  },
+  "start_gap_ms": null
+ },
+ "AXChallenge": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 934.0,
+   "p50": 934,
+   "p90": 934,
+   "p95": 934,
+   "max": 934
+  },
+  "start_gap_ms": null
+ },
+ "AXReadTeam": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 546.0,
+   "p50": 546,
+   "p90": 546,
+   "p95": 546,
+   "max": 546
+  },
+  "start_gap_ms": null
+ },
+ "AXStartBattle": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 1218.0,
+   "p50": 1218,
+   "p90": 1218,
+   "p95": 1218,
+   "max": 1218
+  },
+  "start_gap_ms": null
+ },
+ "AXBattleClock": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 307.0,
+   "p50": 307,
+   "p90": 307,
+   "p95": 307,
+   "max": 307
+  },
+  "start_gap_ms": null
+ },
+ "AXResumeConfirmed": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 1756.0,
+   "p50": 1756,
+   "p90": 1756,
+   "p95": 1756,
+   "max": 1756
+  },
+  "start_gap_ms": null
+ },
+ "AXResultRead": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 1156.0,
+   "p50": 1156,
+   "p90": 1156,
+   "p95": 1156,
+   "max": 1156
+  },
+  "start_gap_ms": null
+ },
+ "AXResultNext": {
+  "count": 1,
+  "duration_ms": {
+   "n": 1,
+   "mean": 1166.0,
+   "p50": 1166,
+   "p90": 1166,
+   "p95": 1166,
+   "max": 1166
+  },
+  "start_gap_ms": null
+ }
+}

@@ -107,5 +107,9 @@ public static class PcrClanDailyExecution
         }
     }
     public static void RequireSelectionAllowed(JObject selection)
-    { if (selection["selected_modules"]!.Values<string>().Contains("clan_battle_daily")) RequireStartAllowed(FormalDaily); }
+    {
+        // The axis profile has its own request and never reads daily modules.
+        if ((string?)selection["kind"] == PcrAxisRunner.Kind) return;
+        if (selection["selected_modules"]!.Values<string>().Contains("clan_battle_daily")) RequireStartAllowed(FormalDaily);
+    }
 }

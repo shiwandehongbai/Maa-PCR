@@ -4078,7 +4078,19 @@ public class MaaProcessor
         var taskParams = SerializeTaskParams(taskModels);
         if (MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled && task.InterfaceItem?.Entry == "PCRAlphaEntry")
         {
-            if (InstanceId == MFAAvalonia.Pcr.PcrClanGuide.ProfileId)
+            if (InstanceId == MFAAvalonia.Pcr.PcrAxisRunner.ProfileId)
+            {
+                // The axis profile always runs the one confirmed five-unit plan. The
+                // Agent receives the canonical request as this node's custom action
+                // parameter; no daily module/order selection applies.
+                var request = new JObject { ["PCRAlphaEntry"] = new JObject {
+                    ["custom_action_param"] = MFAAvalonia.Pcr.PcrAxisRunner.CreateStartRequest(MFAAvalonia.Helper.AppPaths.ConfigDirectory) } };
+                var original = JToken.Parse(taskParams);
+                var layers = original as JArray ?? new JArray(original);
+                layers.Add(request);
+                taskParams = layers.ToString(Formatting.None);
+            }
+            else if (InstanceId == MFAAvalonia.Pcr.PcrClanGuide.ProfileId)
             {
                 // Agent execution mode is independent of daily checkboxes; formal input remains gated.
                 var formalDaily = MFAAvalonia.Pcr.PcrClanDailyExecution.ModeFor(MFAAvalonia.Helper.AppPaths.ConfigDirectory) == MFAAvalonia.Pcr.PcrClanDailyExecution.FormalDaily;

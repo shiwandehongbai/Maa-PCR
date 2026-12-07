@@ -1,0 +1,1186 @@
+[
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 12.22,
+    "latency_ms": {
+      "mean": 713.8,
+      "p50": 674.1,
+      "p95": 835.5,
+      "max": 3579.2
+    },
+    "latency_game_sec": 0.0,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1192,
+      "miss": 8
+    },
+    "reads_mean": 25.52,
+    "latency_ms": {
+      "mean": 697.7,
+      "p50": 663.4,
+      "p95": 836.8,
+      "max": 3282.2
+    },
+    "latency_game_sec": 0.0,
+    "fail_rate": 0.0067
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 12.22,
+    "latency_ms": {
+      "mean": 713.8,
+      "p50": 674.1,
+      "p95": 835.5,
+      "max": 3579.2
+    },
+    "latency_game_sec": 0.714,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 1,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1191,
+      "miss": 9
+    },
+    "reads_mean": 9.59,
+    "fail_rate": 0.0075
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "false_accept": 193,
+      "miss": 1007
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 8.37,
+    "latency_ms": {
+      "mean": 1214.4,
+      "p50": 1176.1,
+      "p95": 1591.5,
+      "max": 3430.9
+    },
+    "latency_game_sec": 0.0,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1191,
+      "miss": 9
+    },
+    "reads_mean": 16.54,
+    "latency_ms": {
+      "mean": 1212.7,
+      "p50": 1183.8,
+      "p95": 1535.6,
+      "max": 3210.7
+    },
+    "latency_game_sec": 0.0,
+    "fail_rate": 0.0075
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 8.37,
+    "latency_ms": {
+      "mean": 1214.4,
+      "p50": 1176.1,
+      "p95": 1591.5,
+      "max": 3430.9
+    },
+    "latency_game_sec": 1.214,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 1,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1188,
+      "miss": 12
+    },
+    "reads_mean": 6.46,
+    "fail_rate": 0.01
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 1,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1039,
+      "false_accept": 161
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 7.39,
+    "latency_ms": {
+      "mean": 700.7,
+      "p50": 664.8,
+      "p95": 827.3,
+      "max": 3121.7
+    },
+    "latency_game_sec": 0.008,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1181,
+      "miss": 19
+    },
+    "reads_mean": 14.14,
+    "latency_ms": {
+      "mean": 699.4,
+      "p50": 671.2,
+      "p95": 812.9,
+      "max": 3137.6
+    },
+    "latency_game_sec": 0.011,
+    "fail_rate": 0.0158
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 7.39,
+    "latency_ms": {
+      "mean": 700.7,
+      "p50": 664.8,
+      "p95": 827.3,
+      "max": 3121.7
+    },
+    "latency_game_sec": 1.401,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1182,
+      "miss": 18
+    },
+    "reads_mean": 5.56,
+    "fail_rate": 0.015
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "false_accept": 110,
+      "miss": 1090
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 5.45,
+    "latency_ms": {
+      "mean": 1232.6,
+      "p50": 1194.2,
+      "p95": 1587.2,
+      "max": 3557.8
+    },
+    "latency_game_sec": 0.04,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1170,
+      "miss": 30
+    },
+    "reads_mean": 9.58,
+    "latency_ms": {
+      "mean": 1211.3,
+      "p50": 1190.7,
+      "p95": 1530.5,
+      "max": 3556.3
+    },
+    "latency_game_sec": 0.023,
+    "fail_rate": 0.025
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 5.45,
+    "latency_ms": {
+      "mean": 1232.6,
+      "p50": 1194.2,
+      "p95": 1587.2,
+      "max": 3557.8
+    },
+    "latency_game_sec": 2.465,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1129,
+      "miss": 71
+    },
+    "reads_mean": 3.97,
+    "fail_rate": 0.0592
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1199,
+      "false_accept": 1
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 5.78,
+    "latency_ms": {
+      "mean": 695.8,
+      "p50": 670.4,
+      "p95": 812.2,
+      "max": 3250.2
+    },
+    "latency_game_sec": 0.045,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1168,
+      "miss": 32
+    },
+    "reads_mean": 10.31,
+    "latency_ms": {
+      "mean": 691.1,
+      "p50": 669.8,
+      "p95": 810.5,
+      "max": 3196.9
+    },
+    "latency_game_sec": 0.042,
+    "fail_rate": 0.0267
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 5.78,
+    "latency_ms": {
+      "mean": 695.8,
+      "p50": 670.4,
+      "p95": 812.2,
+      "max": 3250.2
+    },
+    "latency_game_sec": 2.087,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 3,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1178,
+      "miss": 22
+    },
+    "reads_mean": 4.25,
+    "fail_rate": 0.0183
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1194,
+      "false_accept": 6
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1199,
+      "miss": 1
+    },
+    "reads_mean": 4.48,
+    "latency_ms": {
+      "mean": 1199.5,
+      "p50": 1178.5,
+      "p95": 1522.3,
+      "max": 3363.2
+    },
+    "latency_game_sec": 0.151,
+    "fail_rate": 0.0008
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1060,
+      "miss": 140
+    },
+    "reads_mean": 7.31,
+    "latency_ms": {
+      "mean": 1225.3,
+      "p50": 1202.3,
+      "p95": 1547.8,
+      "max": 4427.3
+    },
+    "latency_game_sec": 0.173,
+    "fail_rate": 0.1167
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1199,
+      "miss": 1
+    },
+    "reads_mean": 4.47,
+    "latency_ms": {
+      "mean": 1200.0,
+      "p50": 1179.3,
+      "p95": 1514.8,
+      "max": 3499.4
+    },
+    "latency_game_sec": 3.6,
+    "fail_rate": 0.0008
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 3,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1024,
+      "miss": 176
+    },
+    "reads_mean": 3.0,
+    "fail_rate": 0.1467
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 3,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1197,
+      "false_accept": 3
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 4.96,
+    "latency_ms": {
+      "mean": 686.4,
+      "p50": 665.2,
+      "p95": 809.4,
+      "max": 2871.7
+    },
+    "latency_game_sec": 0.061,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1133,
+      "miss": 67
+    },
+    "reads_mean": 8.39,
+    "latency_ms": {
+      "mean": 689.5,
+      "p50": 674.8,
+      "p95": 809.3,
+      "max": 2884.2
+    },
+    "latency_game_sec": 0.058,
+    "fail_rate": 0.0558
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 4.96,
+    "latency_ms": {
+      "mean": 686.4,
+      "p50": 665.2,
+      "p95": 809.4,
+      "max": 2871.7
+    },
+    "latency_game_sec": 2.746,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 926,
+      "miss": 274
+    },
+    "reads_mean": 3.41,
+    "fail_rate": 0.2283
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1197,
+      "false_accept": 3
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "普通（释放间隔 4 游戏秒，回满 3 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 4.0,
+    "latency_ms": {
+      "mean": 1202.5,
+      "p50": 1170.3,
+      "p95": 1477.4,
+      "max": 3285.9
+    },
+    "latency_game_sec": 0.754,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "label": "连发（间隔 2 游戏秒，回满 1.5 秒）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 903,
+      "miss": 297
+    },
+    "reads_mean": 6.16,
+    "latency_ms": {
+      "mean": 1238.8,
+      "p50": 1217.2,
+      "p95": 1510.1,
+      "max": 3590.9
+    },
+    "latency_game_sec": 0.865,
+    "fail_rate": 0.2475
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 4,
+      "refill_game_sec": 3.0,
+      "label": "无 cut-in 冻结（最坏情况）"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1200
+    },
+    "reads_mean": 4.0,
+    "latency_ms": {
+      "mean": 1202.5,
+      "p50": 1170.3,
+      "p95": 1477.4,
+      "max": 3285.9
+    },
+    "latency_game_sec": 4.81,
+    "fail_rate": 0.0
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "label": "BOSS/时间点行"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1048,
+      "ok": 152
+    },
+    "reads_mean": 2.49,
+    "fail_rate": 0.8733
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例：本行 UB 未发动，S+1 有无关发动"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release_seconds": 1,
+      "refill_game_sec": 1.0,
+      "target_release": false,
+      "label": "负例+无冻结：S+1 无关发动（检验区间证明）"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1200
+    },
+    "fail_rate": 1.0
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "flash_p": 0.02,
+      "unreadable_p": 0.03,
+      "label": "连发 + 2%闪光 + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1166,
+      "miss": 17,
+      "bad": 17
+    },
+    "reads_mean": 14.11,
+    "latency_ms": {
+      "mean": 699.2,
+      "p50": 674.0,
+      "p95": 843.1,
+      "max": 3040.2
+    },
+    "latency_game_sec": 0.008,
+    "fail_rate": 0.0283
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 2,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "unreadable_p": 0.03,
+      "label": "BOSS + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1167,
+      "miss": 33
+    },
+    "reads_mean": 5.57,
+    "fail_rate": 0.0275
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "flash_p": 0.02,
+      "unreadable_p": 0.03,
+      "label": "连发 + 2%闪光 + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1131,
+      "miss": 62,
+      "bad": 7
+    },
+    "reads_mean": 9.61,
+    "latency_ms": {
+      "mean": 1215.1,
+      "p50": 1173.1,
+      "p95": 1575.2,
+      "max": 3381.7
+    },
+    "latency_game_sec": 0.023,
+    "fail_rate": 0.0575
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 2,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "unreadable_p": 0.03,
+      "label": "BOSS + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1116,
+      "miss": 84
+    },
+    "reads_mean": 3.98,
+    "fail_rate": 0.07
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "flash_p": 0.02,
+      "unreadable_p": 0.03,
+      "label": "连发 + 2%闪光 + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 1113,
+      "miss": 86,
+      "bad": 1
+    },
+    "reads_mean": 8.39,
+    "latency_ms": {
+      "mean": 700.5,
+      "p50": 673.5,
+      "p95": 853.8,
+      "max": 2717.6
+    },
+    "latency_game_sec": 0.061,
+    "fail_rate": 0.0725
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 4,
+      "tick_model": "dev",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "unreadable_p": 0.03,
+      "label": "BOSS + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "ok": 897,
+      "miss": 303
+    },
+    "reads_mean": 3.44,
+    "fail_rate": 0.2525
+  },
+  {
+    "scenario": {
+      "kind": "ub",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 2000.0,
+      "earlier_release_seconds": 2,
+      "refill_game_sec": 1.5,
+      "flash_p": 0.02,
+      "unreadable_p": 0.03,
+      "label": "连发 + 2%闪光 + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 307,
+      "ok": 893
+    },
+    "reads_mean": 6.17,
+    "latency_ms": {
+      "mean": 1259.6,
+      "p50": 1228.3,
+      "p95": 1566.6,
+      "max": 4726.8
+    },
+    "latency_game_sec": 0.927,
+    "fail_rate": 0.2558
+  },
+  {
+    "scenario": {
+      "kind": "boss",
+      "speed": 4,
+      "tick_model": "owner",
+      "freeze_2x_ms": 0.0,
+      "earlier_release": false,
+      "unreadable_p": 0.03,
+      "label": "BOSS + 3%读失败"
+    },
+    "n": 1200,
+    "status": {
+      "miss": 1049,
+      "ok": 151
+    },
+    "reads_mean": 2.49,
+    "fail_rate": 0.8742
+  }
+]

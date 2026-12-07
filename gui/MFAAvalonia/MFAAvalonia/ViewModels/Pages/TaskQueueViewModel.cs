@@ -673,13 +673,27 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     private void Toggle()
     {
         if (PcrFormalPreflight.SettingsOnly) return; // no Start in settings diagnostic
-        if (!IsRunning && IsAgentProfile)
+        if (!IsRunning && (IsAgentProfile || IsAxisProfile))
         {
-            try { PcrClanDailyExecution.RequireStartAllowed(PcrSettings.ClanExecutionMode); }
+            try
+            {
+                if (IsAgentProfile)
+                {
+                    PcrClanDailyExecution.RequireStartAllowed(PcrSettings.ClanExecutionMode);
+                }
+                else
+                {
+                    // The axis request is rebuilt from the library on disk, so Start must
+                    // prove the page still shows that same clean, confirmed config; a
+                    // dirty page or a library changed in another window is refused here.
+                    PcrAxisStartGuardForStart();
+                    PcrAxisRunner.RequireStartAllowed(AppPaths.ConfigDirectory);
+                }
+            }
             catch (Exception ex)
             {
                 var feedbackRun = BeginPcrRunFeedback();
-                var message = "PCR Agent 拒绝启动：" + ex.Message;
+                var message = (IsAxisProfile ? "打轴器拒绝启动：" : "PCR Agent 拒绝启动：") + ex.Message;
                 ShowPcrStartError(feedbackRun, message);
                 Processor.AddLog(message, (Avalonia.Media.IBrush?)null);
                 return;
@@ -705,6 +719,29 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
             ToastHelper.Warn(LangKeys.ConfirmExitTitle.ToLocalization());
             LoggerHelper.Warning(LangKeys.ConfirmExitTitle.ToLocalization());
             return;
+        }
+
+        // Start also arrives from the tray/global-start paths, which skip Toggle. The
+        // axis request is rebuilt from the library on disk, so the page must still show
+        // that same clean, confirmed config; otherwise refuse before any device work.
+        if (IsAxisProfile)
+        {
+            try
+            {
+                PcrAxisStartGuardForStart();
+                PcrAxisRunner.RequireStartAllowed(AppPaths.ConfigDirectory);
+            }
+            catch (Exception ex)
+            {
+                // A pending Owner Start owns its cleanup: rethrow so its failure path can
+                // revoke the attempt instead of leaving a half-created owner behind.
+                if (MFAAvalonia.Pcr.PcrAlphaOwner.HasActivePlanningBoundary) throw;
+                var message = "打轴器拒绝启动：" + ex.Message;
+                PcrStartError = message;
+                ToastHelper.Warn(LangKeys.CannotStart.ToLocalization(), message);
+                Processor.AddLog(message, (Avalonia.Media.IBrush?)null);
+                return;
+            }
         }
 
         if (CurrentResources.Count == 0 || string.IsNullOrWhiteSpace(CurrentResource)
@@ -1472,11 +1509,20 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     public bool IsPcrMode => PcrAlphaPolicy.Enabled;
     public bool IsLabyrinthProfile => Processor.InstanceId == "pcr-labyrinth-v1";
     public bool IsAgentProfile => IsPcrMode && Processor.InstanceId == PcrClanGuide.ProfileId;
-    public bool IsDailyProfile => IsPcrMode && !IsLabyrinthProfile && !IsAgentProfile;
+    public bool IsAxisProfile => IsPcrMode && Processor.InstanceId == PcrAxisRunner.ProfileId;
+    public bool IsDailyProfile => IsPcrMode && !IsLabyrinthProfile && !IsAgentProfile && !IsAxisProfile;
+    public bool IsGuideReviewVisible => !IsAgentProfile && !IsAxisProfile;
     internal Func<string?>? PcrClanGuideConfirmation { get; set; }
     internal Func<string?>? PcrClanStartHint { get; set; }
     internal string PcrClanGuideConfirmationForStart() => PcrClanGuideConfirmation?.Invoke() is { Length: 64 } value
         ? value : throw new InvalidOperationException("会战当前模式的作业尚未确认保存；单队模拟与正式三目标确认不能混用。请核对后保存。");
+    // The axis page hands a guard over the same way as the clan confirmation: Start
+    // must run the clean, confirmed config the page currently shows, never a stale
+    // axis that happens to be saved in the library on disk.
+    internal Func<PcrAxisStartGuard?>? PcrAxisStartGuard { get; set; }
+    internal PcrAxisStartGuard PcrAxisStartGuardForStart() => PcrAxisStartGuard?.Invoke()
+        ?? throw new InvalidOperationException(
+            "打轴器页面尚未载入，任务尚未开始。请先打开打轴器页，核对五人和轴并点“核对保存”后再开始。");
     private PcrLabyrinthSettings? _labyrinthSettings;
     public PcrLabyrinthSettings LabyrinthSettings => _labyrinthSettings ??= new(this);
     internal void HideLabyrinthCredentials() => _labyrinthSettings?.HideCredentials();
@@ -1576,6 +1622,7 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
         {
             if (IsLabyrinthProfile) return "本次目标：" + string.Join("，", LabyrinthSettings.Goals.Where(g=>g.Enabled).Select(g=>$"{g.Name}：{(g.TargetMode == g.TargetModes[1] ? "尝试" : "通关")} {g.Clears} 次"));
             if (IsAgentProfile) return PcrClanStartHint?.Invoke() ?? "正在读取会战执行模式";
+            if (IsAxisProfile) return "本次：打轴器 · 按“开始设置”的页面与场景开始→编队→开战→开局设置→按轴战斗内执行→按“结束设置”结束（只支持 1/2 倍速；公会战正式战未实机验证）";
             var options = TaskItemViewModels.FirstOrDefault(item => item.InterfaceItem?.Entry == "PCRAlphaEntry")?.InterfaceItem?.Option;
             var modules = options?.FirstOrDefault(item => item.Name == "AlphaModules")?.SelectedCases;
             var final = options?.FirstOrDefault(item => item.Name == "AlphaRewardsFinal")?.Index == 1;
@@ -1600,7 +1647,7 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                 TaskRunState.Failed => "最近执行未完成 · 请展开运行日志",
                 TaskRunState.Stopped => "最近执行已停止 · 可查看运行日志",
                 TaskRunState.Skipped => "最近执行已跳过 · 请查看运行日志",
-                _ => IsAgentProfile ? "等待开始" : "准备就绪 · 勾选模块后开始" };
+                _ => IsAxisProfile ? PcrSelectionSummary : IsAgentProfile ? "等待开始" : "准备就绪 · 勾选模块后开始" };
         }
     }
 

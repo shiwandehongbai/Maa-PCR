@@ -1,4 +1,4 @@
-"""The local GUI companion inventory must match the GUI product tree.
+"""The local GUI companion inventory must match the GUI product tree and Agent.
 
 ``docs/gui-source-files.json`` is the exact path list that
 ``scripts/build_source_candidate.py`` copies into the local source-only GUI
@@ -6,11 +6,20 @@ companion.  Nothing compared it with the tree, so it silently fell behind: the
 four ``PcrCaptcha*`` files and every product source added since r24 were absent,
 and a companion built from the list could not compile (2026-11-04 review).
 
+The same list gates the Python Agent runtime: a companion that copies only the
+listed ``pcr_maa`` modules fails at import time with
+``ModuleNotFoundError: pcr_maa.control_io`` when a module the Agent imports is
+absent.  The tests below therefore also walk the static ``pcr_maa`` import
+closure of the Agent entrypoints, so a new runtime module must be reviewed into
+the inventory instead of disappearing from the companion (2026-12-02 review).
+
 Policy: the private C# acceptance harness projects (directories ending in
 ``.Tests``) are deliberately excluded and are recorded as such in the inventory
 notes; every other GUI product source with a text/binary suffix must be listed.
 No device, network or build is used here.
 """
+import ast
+from functools import lru_cache
 import importlib.util
 import json
 import os
@@ -22,6 +31,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ROOT / 'docs/gui-source-files.json'
 HARNESS_SUFFIX = '.tests'
+# The two launcher scripts (scripts/start-alpha-agent.py and
+# scripts/start-alpha-owned-agent.py) import exactly these pcr_maa modules.
+AGENT_RUNTIME_ENTRYPOINTS = (
+    'src/pcr_maa/agent_entry.py',
+    'src/pcr_maa/alpha_owner.py',
+    'src/pcr_maa/player_log.py',
+)
 
 
 def _builder():
@@ -113,6 +129,120 @@ def test_inventory_includes_the_clan_and_screen_mode_adapters(listed):
     index = ROOT / "assets/resource/clan-battle-calibrations/index.json"
     paths.update(row["profile_path"] for row in json.loads(index.read_bytes())["entries"])
     assert paths <= listed.keys()
+
+
+def _python_module_name(name):
+    """``src/pcr_maa/a/b.py`` -> ``pcr_maa.a.b`` (package ``__init__`` included)."""
+    parts = name.split('/')[1:]
+    if parts[-1] == '__init__.py':
+        parts = parts[:-1]
+    else:
+        parts[-1] = parts[-1][:-3]
+    return '.'.join(parts)
+
+
+def _python_imports(name, text):
+    """The ``pcr_maa`` modules one module names through absolute/relative imports."""
+    module = _python_module_name(name)
+    package = name.endswith('/__init__.py')
+    found = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Import):
+            found.update(alias.name for alias in node.names
+                         if alias.name.startswith('pcr_maa'))
+            continue
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        parts = module.split('.')
+        if not package:
+            parts = parts[:-1]
+        if node.level:
+            parts = parts[:len(parts) - (node.level - 1)]
+        if node.module:
+            parts = parts + node.module.split('.')
+        base = '.'.join(parts)
+        if not base.startswith('pcr_maa'):
+            continue
+        found.add(base)
+        found.update(base + '.' + alias.name for alias in node.names)
+    return found
+
+
+@lru_cache(maxsize=1)
+def _python_module_graph():
+    """``(module -> path, module -> imported modules)`` for every ``pcr_maa`` file."""
+    sources = {}
+    for path in (ROOT / 'src/pcr_maa').rglob('*.py'):
+        name = path.relative_to(ROOT).as_posix()
+        sources[_python_module_name(name)] = name
+    edges = {module: _python_imports(name, (ROOT / name).read_text(encoding='utf-8'))
+             for module, name in sources.items()}
+    return sources, edges
+
+
+def python_import_closure(seeds):
+    """The static ``pcr_maa`` import closure of the given module paths.
+
+    The companion copies an exact file list, so a module that is statically
+    imported but omitted makes the shipped Python package raise
+    ``ModuleNotFoundError`` (2026-12-02 review: ``pcr_maa.control_io``).
+    Imports are collected from every scope (module level and function body)
+    because the Agent imports the axis runner and some daily branches lazily;
+    that over-approximates, which is the safe direction for a companion that
+    must stay importable and runnable.  Dynamic calls such as
+    ``importlib.import_module('.screen_' + name, ...)`` are not statically
+    resolvable and stay covered by the screen-module adapter check above.
+    """
+    sources, edges = _python_module_graph()
+    closure = set()
+    pending = [sources[_python_module_name(name)] for name in seeds]
+    while pending:
+        name = pending.pop()
+        if name in closure:
+            continue
+        closure.add(name)
+        for target in edges[_python_module_name(name)]:
+            while target and target not in sources:
+                target = target.rsplit('.', 1)[0] if '.' in target else ''
+            if target:
+                pending.append(sources[target])
+    return closure
+
+
+def test_inventory_covers_the_agent_runtime_import_closure(listed):
+    closure = python_import_closure(AGENT_RUNTIME_ENTRYPOINTS)
+    runtime_critical = {
+        'src/pcr_maa/agent_entry.py', 'src/pcr_maa/alpha_owner.py',
+        'src/pcr_maa/player_log.py', 'src/pcr_maa/control_io.py',
+        'src/pcr_maa/axis_contract.py', 'src/pcr_maa/axis_runner.py',
+        'src/pcr_maa/axis_runner_native.py',
+    }
+    assert runtime_critical <= closure, (
+        'the Agent import walker no longer reaches a documented runtime module')
+    missing = sorted(closure - set(listed))
+    assert missing == [], (
+        'pcr_maa modules imported by the Agent runtime are missing from '
+        'docs/gui-source-files.json; a companion built from the list would fail '
+        'at import time')
+
+
+def test_inventory_python_modules_are_import_closed(listed):
+    # Every module the companion already ships must keep its own imports
+    # shipped too; e.g. clan_calculator runs from the GUI's Python bootstrap.
+    sources = sorted(name for name in listed if name.startswith('src/pcr_maa/'))
+    closure = python_import_closure(sources)
+    missing = sorted(closure - set(listed))
+    assert missing == [], (
+        'pcr_maa modules imported by an already-listed companion module are '
+        'missing from docs/gui-source-files.json')
+
+
+def test_inventory_includes_the_documented_axis_capture_backend(listed):
+    # docs/PCR_AXIS_RUNNER.md points at this module for the capture backend
+    # names and MaaFramework masks; scripts/axis-capture-backends.py imports it.
+    # It is also part of the axis-runner source review, so keep it in the
+    # companion inventory even though the Agent entrypoints do not import it.
+    assert 'src/pcr_maa/capture_backend.py' in listed
 
 
 def test_home_icon_source_notice_and_personal_paths():

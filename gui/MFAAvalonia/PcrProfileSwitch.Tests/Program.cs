@@ -20,8 +20,8 @@ try
 {
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 if (args.Length == 4 && args[3] == "--alpha-owner-only") { AlphaOwnerChecks.Run(); return 0; }
-if (args.Length != 3 && !(args.Length == 4 && args[3] is "--guide-only" or "--guide-owner" or "--clan-only" or "--clan-daily-only" or "--clan-workflow-only" or "--clan-workflow-window" or "--clan-package-fixture" or "--clan-formal-only" or "--clan-formal-start-only" or "--clan-postsave-only" or "--clan-calibration-only" or "--profile-registration-only" or "--agent-shutdown-only" or "--channel-config-only" or "--window-lifecycle-only" or "--runbar-only" or "--clan-performance-only" or "--shutdown-only"))
-    throw new ArgumentException("Usage: PcrProfileSwitch.Tests <source-root> <isolated-fixture-directory> <development-python> [--guide-only|--guide-owner|--clan-only|--clan-daily-only|--clan-workflow-only|--clan-workflow-window|--clan-package-fixture|--clan-formal-only|--clan-formal-start-only|--clan-postsave-only|--clan-calibration-only|--profile-registration-only|--agent-shutdown-only|--channel-config-only|--window-lifecycle-only|--runbar-only|--clan-performance-only|--shutdown-only]");
+if (args.Length != 3 && !(args.Length == 4 && args[3] is "--guide-only" or "--guide-owner" or "--clan-only" or "--clan-daily-only" or "--clan-workflow-only" or "--clan-workflow-window" or "--clan-package-fixture" or "--clan-formal-only" or "--clan-formal-start-only" or "--clan-postsave-only" or "--clan-calibration-only" or "--profile-registration-only" or "--agent-shutdown-only" or "--channel-config-only" or "--window-lifecycle-only" or "--runbar-only" or "--clan-performance-only" or "--shutdown-only" or "--axis-only"))
+    throw new ArgumentException("Usage: PcrProfileSwitch.Tests <source-root> <isolated-fixture-directory> <development-python> [--guide-only|--guide-owner|--clan-only|--clan-daily-only|--clan-workflow-only|--clan-workflow-window|--clan-package-fixture|--clan-formal-only|--clan-formal-start-only|--clan-postsave-only|--clan-calibration-only|--profile-registration-only|--agent-shutdown-only|--channel-config-only|--window-lifecycle-only|--runbar-only|--clan-performance-only|--shutdown-only|--axis-only]");
 // Initialize rendering services for log themes without creating a window or the product App.
 AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
 Application.Current!.Styles.Add(new Avalonia.Themes.Fluent.FluentTheme());
@@ -29,6 +29,10 @@ Application.Current!.Styles.Add(new SukiUI.SukiTheme());
 if (args.Length == 3 || args[3] == "--clan-daily-only") ClanTrialCalculatorChecks.Run(args[0], args[1]);
 CaptchaOverlayChecks.Run();
 LabyrinthBossFilterChecks.Run(args[0]);
+// The fourth fixed profile owns only saved data; check it before the interactive fixtures.
+AxisRunnerChecks.Run(args[0], args[1]);
+AxisLibraryChecks.Run(args[0], args[1]);
+if (args.Length == 4 && args[3] == "--axis-only") { AxisViewChecks.Run(args[0], args[1]); AxisFileChecks.Run(args[0], args[1]); AxisNoticeChecks.Run(args[1]); return 0; }
 if (args.Length == 4 && args[3] == "--clan-package-fixture") { ClanWorkflowChecks.SeedPackage(args[0], args[1]); return 0; }
 if (args.Length == 4 && args[3] == "--clan-formal-only") { ClanFormalChecks.Run(args[0], args[1]); return 0; }
 if (args.Length == 4 && args[3] == "--clan-formal-start-only") { ClanFormalChecks.Run(args[0], args[1], checkSaveFailures: false); return 0; }
@@ -44,6 +48,8 @@ if (args.Length == 4 && args[3] == "--window-lifecycle-only") { PcrWindowLifecyc
 if (args.Length == 4 && args[3] == "--runbar-only") { RunBarStateChecks.Run(); return 0; }
 if (args.Length == 4 && args[3] == "--clan-performance-only") { ClanGuidePerformanceChecks.Run(args[0], args[2], args[1]); return 0; }
 if (args.Length == 4 && args[3] == "--shutdown-only") { PcrShutdownChecks.Run(); return 0; }
+// Full run: prove the axis page itself captures and saves a valid document.
+AxisViewChecks.Run(args[0], args[1]);
 PcrShutdownChecks.Run();
 ClanCalibrationChecks.Run(args[0], args[1]);
 ClanUiFlowChecks.Run(args[1]);
@@ -77,6 +83,11 @@ var managerType = typeof(MaaProcessorManager);
 var manager = (MaaProcessorManager)RuntimeHelpers.GetUninitializedObject(managerType);
 var processor = (MaaProcessor)RuntimeHelpers.GetUninitializedObject(typeof(MaaProcessor));
 typeof(MaaProcessor).GetField("<InstanceId>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(processor, "pcr-labyrinth-v1");
+// Production processors always carry an instance configuration; the axis request
+// reads the saved MAA screenshot scheme through it. The uninitialized fixture needs
+// the same, otherwise settings construction fails before any device work.
+typeof(MaaProcessor).GetField("<InstanceConfiguration>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(processor, new MFAAvalonia.Configuration.InstanceConfiguration("pcr-labyrinth-v1"));
 managerType.GetField("<Current>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(manager, processor);
 managerType.GetField("_lock", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(manager, new object());
 managerType.GetField("_instanceOrder", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(manager, new List<string> { processor.InstanceId });

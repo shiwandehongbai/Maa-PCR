@@ -18,6 +18,10 @@ RESOURCE = ROOT / "assets/resource"
 RUNTIME = ROOT / ".runtime"
 RUN_DEADLINE = ContextVar('inspection_deadline', default=float('inf'))
 RUN_CONTROL = ContextVar('owner_run_control', default=None)
+# Native job completion is polled: a short interval keeps the dispatch latency
+# low while still checking the inspection deadline and stop flag between polls
+# (job.wait() blocks without a timeout and cannot enforce either one).
+JOB_POLL_SECONDS = .005
 # A bounded wait that ended before its native dispatch completed. Callers convert
 # these into their own business unknown; the cause still carries native_task and
 # native_stop so a read-only caller can decide about one safe retry.
@@ -342,22 +346,27 @@ def require_native_input(receipt, action_nodes, *, proof_entry=None):
     raise error
 
 
-def run(tasker, entry, *, reset_hits=(), require_input=False):
+def run(tasker, entry, *, reset_hits=(), require_input=False, tolerate_failure=False):
     control = RUN_CONTROL.get()
     if control is not None:
         control.before_dispatch(tasker, entry)
     if isinstance(tasker, ContextTasker):
         try:
             remaining = max(0, RUN_DEADLINE.get() - active_now())
-            detail = tasker.run_task(entry, deadline=time.monotonic() + remaining, reset_hits=reset_hits)
+            detail = tasker.run_task(entry, deadline=time.monotonic() + remaining,
+                reset_hits=reset_hits, tolerate_failure=tolerate_failure)
             receipt = _receipt(detail, native_ok=bool(detail and detail.status.succeeded),
                                tasker_inited=tasker.inited,
                                task_id=detail.task_id if detail else None,
                                tasker=tasker._context.tasker,
-                               check=lambda: _check_receipt(tasker))
+                               check=lambda: _check_receipt(tasker,
+                                   deadline=not tolerate_failure))
         except BaseException:
             # Includes lazy SDK node-detail failures during receipt conversion.
-            tasker._blocked = True
+            # A tolerated read that returned past its window is not a failure of
+            # the business scope (the caller decides how to use the late read).
+            if not tolerate_failure:
+                tasker._blocked = True
             raise
         # Nested synchronous tasks share owner IDs. No correlated task start/end
         # proof is available here; do not attach sinks to borrowed/RPC proxies.
@@ -386,7 +395,9 @@ def run(tasker, entry, *, reset_hits=(), require_input=False):
                 error = RuntimeError('Native task exceeded 90 seconds or inspection deadline')
                 error.native_task = (entry, job.job_id)
                 raise error
-            time.sleep(0.05)
+            # Sleep only to the next poll or the deadline, whichever comes first, so
+            # a short poll interval cannot overshoot the business budget.
+            time.sleep(max(0., min(JOB_POLL_SECONDS, deadline - active_now())))
         detail = job.get()
         receipt = _receipt(detail, native_ok=job.succeeded, tasker_inited=tasker.inited,
                            task_id=job.job_id, tasker=tasker,
@@ -428,8 +439,8 @@ def run_bounded(tasker, entry, *, seconds, reset_hits=(), require_input=False):
         return run(tasker, entry, reset_hits=reset_hits, require_input=require_input)
 
 
-def _check_receipt(tasker):
-    if active_now() >= RUN_DEADLINE.get():
+def _check_receipt(tasker, *, deadline=True):
+    if deadline and active_now() >= RUN_DEADLINE.get():
         raise RuntimeError('Receipt deadline exceeded; outcome unknown, no retry')
     if isinstance(tasker, ContextTasker):
         tasker._check_ready()

@@ -25,6 +25,9 @@ public partial class PcrScheduleChoice(string id, string label) : ObservableObje
 }
 
 // Uses MFA's existing per-instance persistence. A saved plan is data, never a grant.
+// One selectable screenshot scheme for the MAA-level settings card.
+public sealed record PcrScreenshotBackendOption(string Value, string Label);
+
 public partial class PcrPlayerSettings : ObservableObject
 {
     private const string Key = "PcrPlayerSettingsV1";
@@ -55,6 +58,23 @@ public partial class PcrPlayerSettings : ObservableObject
     [ObservableProperty] private string? templeStage = "1";
     [ObservableProperty] private string? templeDailyTarget = "0";
     [ObservableProperty] private bool validateDisplayMapping;
+    // MAA-level capture backend: applies to the axis runner (and later to other
+    // profiles once validated); not part of the saved axis document.
+    [ObservableProperty] private string screenshotBackend = PcrCaptureBackends.Default;
+    public System.Collections.Generic.IReadOnlyList<PcrScreenshotBackendOption> ScreenshotBackendOptions { get; } =
+        PcrCaptureBackends.Ui.Select(backend =>
+            new PcrScreenshotBackendOption(backend, PcrCaptureBackends.UiLabel(backend))).ToList();
+    public PcrScreenshotBackendOption? SelectedScreenshotBackend
+    {
+        get => ScreenshotBackendOptions.FirstOrDefault(option => option.Value == ScreenshotBackend);
+        set { if (value != null) ScreenshotBackend = value.Value; }
+    }
+    public string ScreenshotBackendNote => PcrCaptureBackends.PerformanceNote(ScreenshotBackend);
+    partial void OnScreenshotBackendChanged(string value)
+    {
+        OnPropertyChanged(nameof(SelectedScreenshotBackend));
+        OnPropertyChanged(nameof(ScreenshotBackendNote));
+    }
     [ObservableProperty] private string gamePackage = PcrMuMuDisplay.Package;
     [ObservableProperty] private string gameActivity = ".MainActivity";
     public System.Collections.Generic.IReadOnlyList<PcrChannelPreset> Channels => PcrChannelCatalog.All;
@@ -150,6 +170,7 @@ public partial class PcrPlayerSettings : ObservableObject
         ["sanctumStage"] = SanctumStage, ["sanctumDailyTarget"] = SanctumDailyTarget,
         ["templeStage"] = TempleStage, ["templeDailyTarget"] = TempleDailyTarget,
         ["validateDisplayMapping"] = ValidateDisplayMapping,
+        ["screenshotBackend"] = ScreenshotBackend,
         ["gamePackage"] = GamePackage, ["gameActivity"] = GameActivity,
         ["collectGiftStamina"] = CollectGiftStamina,
         ["event_targets"] = EventTargets(),
@@ -174,6 +195,10 @@ public partial class PcrPlayerSettings : ObservableObject
             ? false : p["validateDisplayMapping"]!.Type == JTokenType.Boolean
             ? p["validateDisplayMapping"]!.Value<bool>()
             : throw new InvalidOperationException("多显示屏映射校验设置必须为布尔值");
+        var backend = (string?)p["screenshotBackend"];
+        ScreenshotBackend = backend == null ? PcrCaptureBackends.Default
+            : PcrCaptureBackends.IsKnown(backend) ? backend
+            : throw new InvalidOperationException("截图方案设置无效");
         CollectGiftStamina = ReadGiftStamina(p, "collectGiftStamina");
         var targets = ReadEventTargets(p);
         CurrentEvent = targets.Contains("current"); RevivalEvent = targets.Contains("revival");
@@ -197,7 +222,10 @@ public partial class PcrPlayerSettings : ObservableObject
         $"普通本次 {NormalCount}" }.Select(x => x.EndsWith(" 0") ? x + "（本次跳过）" : x));
     private JObject Config(string[]? selected = null)
     {
-        if (SelectedChannel == null)
+        // 打轴器不判断渠道：它从游戏内页面开始，前台组件由 Owner 从设备读回反推。
+        // 配置里的渠道字段只保留原有草稿值，不参与前台识别，也不要求是已收录渠道。
+        var axis = vm is { IsAxisProfile: true };
+        if (!axis && SelectedChannel == null)
             throw new InvalidOperationException("该渠道配置尚未收录，请在高级设置选择已收录渠道；原设置和历史记录保留。");
         JObject Preset(string kind, string label, string slot, string? count)
         {
@@ -215,10 +243,10 @@ public partial class PcrPlayerSettings : ObservableObject
         _ = PcrMuMuDisplay.ComponentPattern(GamePackage, GameActivity);
         var controller = new JObject { ["kind"] = "adb", ["app_package"] = GamePackage };
         if (GameActivity != ".MainActivity") controller["app_activity"] = GameActivity;
-        if (ledgerIdentity != null && (string?)ledgerIdentity["app_package"] == GamePackage
+        if (!axis && ledgerIdentity != null && (string?)ledgerIdentity["app_package"] == GamePackage
             && JToken.DeepEquals(connection, identityConnection))
             controller["ledger_identity"] = ledgerIdentity.DeepClone();
-        if (managerIdentity != null && (string?)managerIdentity["app_package"] == GamePackage
+        if (!axis && managerIdentity != null && (string?)managerIdentity["app_package"] == GamePackage
             && JToken.DeepEquals(connection, managerConnection))
             controller["manager_identity"] = managerIdentity.DeepClone();
         // GUI one-key is scoped to this explicit Start, not the legacy CLI ledger.
@@ -282,6 +310,9 @@ public partial class PcrPlayerSettings : ObservableObject
     public string ExportForStart(string repository) => ExportForStart(repository, null);
     public string ExportForStart(string repository, JObject? selection)
     {
+        // The axis profile has no daily modules: its exported config is the ordinary
+        // v3/v4 player-settings binding, with every daily target left as 0/empty.
+        var axis = (string?)selection?["kind"] == PcrAxisRunner.Kind;
         if (selection?["selected_modules"]?.Values<string>().Contains("guide_trial") == true)
             throw new InvalidOperationException("单关试打已从正式版本移除，请取消旧任务并重新选择模块。");
         if (vm.IsAgentProfile) PcrClanDailyExecution.RequireStartAllowed(ClanExecutionMode);
@@ -291,7 +322,7 @@ public partial class PcrPlayerSettings : ObservableObject
             !AdbEditorDialogViewModel.TryNormalizePcrAdbTarget(target.AdbPath, target.AdbSerial, out var path, out var serial))
             throw new InvalidOperationException("设备栏：请选择有效的 ADB 目标后开始；任务草稿已保留。");
         connection = new JObject { ["adb_path"] = path, ["serial"] = serial };
-        var modules = selection?["selected_modules"]?.Values<string>().ToArray();
+        var modules = axis ? Array.Empty<string>() : selection?["selected_modules"]?.Values<string>().ToArray();
         if (selection != null) PcrAlphaOwner.RequireProfileSelection(vm.Processor, selection);
         if (selection != null) _ = ConsentForStart(selection);
         var config = Config(modules);
@@ -323,6 +354,9 @@ public partial class PcrPlayerSettings : ObservableObject
     }
     public PcrStartConsent ConsentForStart(JObject selection)
     {
+        // The axis request never consumes a game day, count context or schedule item.
+        if ((string?)selection["kind"] == PcrAxisRunner.Kind)
+            return new PcrStartConsent("", "", Array.Empty<string>(), false);
         var modules = selection["selected_modules"]!.Values<string>().ToArray();
         bool schedule = modules.Contains("schedule_onekey");
         bool sweep = modules.Contains("event") || modules.Contains("abyss") || modules.Contains("tower_cloister") ||

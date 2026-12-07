@@ -18,7 +18,7 @@ import time
 PREFIX = 'pcr-owner-request:'
 SOURCE_PREFIX = 'pcr-owner-source:'
 CLAN_PREFIX = 'pcr-clan-consent:'
-MAX_LINE = 16384
+MAX_LINE = 64 * 1024  # a near-max axis request is echoed back in one grant line
 
 
 def config_snapshot(value):
