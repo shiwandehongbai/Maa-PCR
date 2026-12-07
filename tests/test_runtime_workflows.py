@@ -120,10 +120,10 @@ def test_workflow_runs_all_prepared_probes_and_retains_failure_evidence(name, fo
             '.runtime/ci/build/Maa-PCR-*-source.zip',
             '.runtime/ci/build/Maa-PCR-v*-to-v*.patch.zip',
         }
-    verify = steps['Verify Release Baseline']
+    verify = steps['Verify Release Baseline and Notes']
     assert 'python -X utf8 -B scripts/release_baselines.py' in verify
     assert ('--tag $env:PCR_RELEASE_TAG' in verify) == (folder == 'release')
-    assert text.index('- name: Verify Release Baseline') < text.index('- name: Install Locked Test Dependencies')
+    assert text.index('- name: Verify Release Baseline and Notes') < text.index('- name: Install Locked Test Dependencies')
     assert '--release-baseline' in text
     assert '--base-manifest delivery/baselines/' not in text
 
