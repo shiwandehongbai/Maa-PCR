@@ -10,10 +10,10 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 27
     env:
-      CANDIDATE_RUN: '47792066694'
-      CANDIDATE_ARTIFACT: '16050882006'
-      CANDIDATE_SOURCE: '562539355961f83b6294a670a7818b0aabe7f07f'
-      CANDIDATE_EVENT: pull_request
+      CANDIDATE_RUN: '47799800172'
+      CANDIDATE_ARTIFACT: '16053213787'
+      CANDIDATE_SOURCE: '871c95f03ac234d73ee35e2fa3018d702af5526a'
+      CANDIDATE_EVENT: push
       QA_ROOT: .runtime/r104qa/release
     steps:
       - uses: actions/checkout@v4
