@@ -1,0 +1,112 @@
+"""Exercise the downloaded CI candidates against clean, isolated R103 installs."""
+from hashlib import file_digest
+from pathlib import Path
+import json
+import subprocess
+import sys
+from zipfile import ZipFile
+
+
+root = Path(__file__).resolve().parent
+route = sys.argv[1]
+assert route in ('delta', 'full')
+case = root / route
+player = case / 'p'
+assert player.is_relative_to(root) and player.is_dir()
+artifacts = root / 'ci' / 'build'
+receipt = json.loads((artifacts / 'BUILD_RECEIPT.json').read_bytes())
+assert receipt['version'] == 'v0.2.16' and receipt['revision'] == 104
+assert receipt['status'] == 'release_staging' and receipt['personal_files_included'] == 0
+asset = receipt['patches'][0] if route == 'delta' else receipt['full']
+archive = artifacts / asset['name']
+
+
+def sha(path):
+    with path.open('rb') as stream:
+        return file_digest(stream, 'sha256').hexdigest()
+
+
+assert archive.stat().st_size == asset['size'] and sha(archive) == asset['sha256']
+fixtures = json.loads((case / 'private-before.json').read_text(encoding='utf-8-sig'))
+
+
+def check_private_state():
+    assert all(sha(player / filename) == digest for filename, digest in fixtures.items())
+
+
+sys.path.insert(0, str(player / 'src'))
+from pcr_maa import player_maintenance as maintenance, player_update as update
+
+base = '522c980f6b1996f25ef26cec218d676a8480c09b4a8ec77f5cc284498b5401a0'
+manifest = player / 'package-manifest.json'
+assert sha(manifest) == base
+check_private_state()
+inspection = update.validate_archive(player, archive)
+replace = maintenance._replace
+interrupted = False
+
+
+def fail_before_manifest(source, destination):
+    global interrupted
+    if not interrupted and destination == manifest:
+        interrupted = True
+        raise OSError('Synthetic failure immediately before manifest commit')
+    replace(source, destination)
+
+
+maintenance._replace = fail_before_manifest
+try:
+    try:
+        maintenance.apply_update(player, archive)
+    except RuntimeError as error:
+        assert str(error) == 'update_failed_rolled_back' and interrupted
+    else:
+        raise AssertionError('Rollback fixture did not fire')
+finally:
+    maintenance._replace = replace
+
+assert sha(manifest) == base
+maintenance._verify(player, maintenance._rows(maintenance._read_json(manifest)))
+check_private_state()
+rollback = [json.loads(path.read_bytes()) for path in
+            (player / '.runtime' / 'player-maintenance').glob('update-*/failure.json')]
+assert len(rollback) == 1 and rollback[0]['status'] == 'rolled_back'
+assert not rollback[0]['rollback_conflicts'] and rollback[0]['written_program_files']
+(case / 'rollback.json').write_text(json.dumps(rollback[0], indent=2), encoding='utf-8')
+
+external = case / 'external'
+external.mkdir()
+worker = update.prepare_worker(player, archive, temp_root=external, archive_sha256=asset['sha256'])
+workspace = Path(worker['workspace'])
+assert workspace.is_relative_to(external) and not workspace.is_relative_to(player)
+code = '''
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd() / 'src'))
+from pcr_maa.player_update import run_worker
+restart = []
+def capture(args, **kwargs):
+    restart.append((args, kwargs['cwd']))
+result = run_worker(Path(sys.argv[1]), Path(sys.argv[2]), archive_sha256=sys.argv[3], popen=capture)
+assert restart == [([str(Path(sys.argv[1]) / 'MFAAvalonia.exe')], sys.argv[1])]
+print(json.dumps(result, ensure_ascii=True))
+'''
+completed = subprocess.run([worker['python'], '-X', 'utf8', '-B', '-c', code, str(player),
+                            worker['archive'], worker['archive_sha256']], cwd=workspace,
+                           capture_output=True, timeout=1200)
+if completed.returncode:
+    raise RuntimeError(completed.stderr.decode('utf-8', 'replace'))
+result = json.loads(completed.stdout)
+assert result['status'] == 'updated' and result['revision'] == 104 and result['archive_kind'] == route
+assert result['private_state_preserved'] and not result['game_tasks_started']
+with ZipFile(archive) as package:
+    assert package.read('package-manifest.json') == manifest.read_bytes()
+owned = maintenance._rows(maintenance._read_json(manifest))
+maintenance._verify(player, owned)
+check_private_state()
+record = dict(route=route, old_manifest_sha256=base, new_manifest_sha256=sha(manifest),
+              archive_sha256=asset['sha256'], archive=asset['name'], owned_files=len(owned),
+              private_files_preserved=len(fixtures), rollback_verified=True,
+              restart_command_verified=True, game_tasks_started=False, inspection=inspection)
+(case / 'upgrade.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
+print(json.dumps({k: v for k, v in record.items() if k != 'inspection'}))
