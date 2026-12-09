@@ -370,7 +370,7 @@ def choose(port, before, progress, decision):
     return dict(action, type='opening_scroll', direction='down' if down else 'up')
 
 
-def close_joined_once(port, unit_ids, *, operation_id=None, expected_frame=None):
+def close_joined_once(port, unit_ids):
     """Click the close button only on the frame that proves this entire joined party."""
     if (not isinstance(unit_ids, list) or not 1 <= len(unit_ids) <= 3
             or any(type(uid) is not int or uid <= 0 for uid in unit_ids)
@@ -378,14 +378,10 @@ def close_joined_once(port, unit_ids, *, operation_id=None, expected_frame=None)
         raise BatchStopped('portrait_joined_unknown')
     reader = port.characters.namespace + 'OpeningJoinedIdentity'
     node = port.characters.namespace + 'OpeningJoinedCloseOnce'
-    if operation_id is not None:
-        node += operation_id
-    params = dict(mode='read', page='joined', expected_unit_ids=sorted(unit_ids))
-    if expected_frame is not None:
-        params['expected_joined_frame'] = expected_frame
     nodes = {
         reader: dict(recognition='Custom', custom_recognition=CALLBACK,
-                     custom_recognition_param=params, action='DoNothing'),
+                     custom_recognition_param=dict(mode='read', page='joined', expected_unit_ids=sorted(unit_ids)),
+                     action='DoNothing'),
         node: dict(recognition='And', all_of=['LabyRoleRewardJoinedClose', reader],
                    action='Click', target=True, max_hit=1, next=[], timeout=3000, pre_delay=0, post_delay=0),
     }

@@ -676,9 +676,6 @@ def run_screen_batch(port, decision, store, settings, *, account_id, checkpoint,
                 checkpoint()
                 store.begin(action, seen)
                 pending = store.pending
-                if (action['type'] == 'close_joined' and (saved.get('move_target') or {}).get('kind') == 'normal'
-                        and current_binding == store.binding):
-                    port.set_progress(dict(saved, pending=pending, pending_action=action))
                 if action['type'] == 'move':
                     moved_at = clock()
                 last_map = None
