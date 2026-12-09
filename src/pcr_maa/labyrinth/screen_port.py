@@ -1,9 +1,9 @@
 """Player-screen observation and one-shot inputs for an ordinary labyrinth run."""
 
 from copy import deepcopy
-from hashlib import sha256
 from importlib import import_module
 
+from ..frame_recognition import frame_pixel_sha256
 from .batch import BatchStopped
 from .config import valid_guild_id
 from .scene import MaaSceneRuntime, _RULES
@@ -124,7 +124,7 @@ class ScreenGamePort:
         image = self.tasker.controller.cached_image
         if image is None or image.shape != (720, 1280, 3):
             raise BatchStopped('screen_frame_unknown')
-        return sha256(image.tobytes()).hexdigest()
+        return frame_pixel_sha256(image)
 
     def _observers(self, kind):
         # The generic scene classifier does not classify the refresh quote. A

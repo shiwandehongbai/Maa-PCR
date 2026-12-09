@@ -7,10 +7,10 @@ route reachability, a fresh run or a completed run by itself.
 """
 from dataclasses import dataclass
 from pathlib import Path
-import hashlib,json,math,re,time,unicodedata
+import json,math,re,time,unicodedata
 from maa.custom_recognition import CustomRecognition
 from .. import native, player_log
-from ..frame_recognition import same_frame_context
+from ..frame_recognition import frame_pixel_sha256, same_frame_context
 from .batch import BatchStopped
 from .timing import Timings
 from .session import reconnect_pipeline
@@ -485,7 +485,7 @@ class SceneRecognition(CustomRecognition):
             if kind in kinds and (key in self.specs or key in _OCR):read(key)
         if kind=='battle_defeat' and 'RETRY' in anchors:read('END')
         payload=dict(anchors=anchors,controls=_controls(kind,anchors),score=score,
-            frame_pixel_sha256=hashlib.sha256(argv.image.tobytes()).hexdigest(),same_frame=True,
+            frame_pixel_sha256=frame_pixel_sha256(argv.image),same_frame=True,
             source='maa',complete_map=False,clear_verified=False,
             probe_kinds=scope if scope is not None else sorted(_RULES),scanned_anchor_keys=sorted(scanned),
             global_scene_complete=not joined_proven and idle_home is None and (scope is None or set(scope)==set(_RULES)),

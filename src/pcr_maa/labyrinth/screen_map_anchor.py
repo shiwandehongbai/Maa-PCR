@@ -1,10 +1,10 @@
 """Observe the occupied platform and its visibly illuminated outgoing bridges."""
-from hashlib import sha256
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+from ..frame_recognition import frame_pixel_sha256
 from .area import area_pipeline, CURRENT_ROI, TOTAL_ROI, LABEL_ROI, _rows, _word
 from .node_pixels import NodePixels
 from .partial_map import PartialMapFailure, _area
@@ -299,4 +299,4 @@ class ScreenMapAnchor:
                           occlusion=boss_foot_occlusion(image, node, source)):
                 edges.append([actor_id, node['id']])
         return dict(region=region,current=actor_id,nodes=nodes,edges=edges,actor_template=actor_template,
-                    frame_sha256=sha256(image.tobytes()).hexdigest())
+                    frame_sha256=frame_pixel_sha256(image))

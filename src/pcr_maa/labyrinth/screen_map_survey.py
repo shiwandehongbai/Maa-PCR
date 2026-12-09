@@ -1,11 +1,12 @@
 """Certify the visible columns of a 1280×720 CN maze map on one captured frame."""
 from functools import lru_cache
-from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
 
 import cv2
 import numpy as np
+
+from ..frame_recognition import frame_pixel_sha256
 
 # The CN master 202611131613 column layout lives in map_layout so the protocol
 # autoplay shares one measured source of truth instead of a second table.
@@ -197,7 +198,7 @@ def survey(image, graph):
             or not 1 <= graph['region'] <= 5 or not isinstance(image, np.ndarray)
             or image.shape != (720, 1280, 3) or image.dtype != np.uint8):
         return result
-    digest = sha256(image.tobytes()).hexdigest()
+    digest = frame_pixel_sha256(image)
     if digest != graph.get('frame_sha256'):
         return result
     region = graph['region']

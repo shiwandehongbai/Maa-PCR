@@ -1,9 +1,8 @@
 """Inspect the exposed span between visible platforms on the same 720p map frame."""
-from hashlib import sha256
-
 import cv2
 import numpy as np
 
+from ..frame_recognition import frame_pixel_sha256
 from .map_layout import (BOSS_PLATFORM_SIZE, BOSS_PLATFORM_SIZE_INACTIVE,
                          PLATFORM_OFFSET, boss_platform_offset)
 from .visible_edges import _masks
@@ -201,7 +200,7 @@ def observe_rails(image, graph):
     if (not isinstance(image, np.ndarray) or image.shape != (720, 1280, 3)
             or image.dtype != np.uint8 or not isinstance(graph, dict)):
         return {'pairs': []}
-    digest = sha256(image.tobytes()).hexdigest()
+    digest = frame_pixel_sha256(image)
     if digest != graph.get('frame_sha256'):
         return {'pairs': []}
     nodes = graph.get('nodes')
