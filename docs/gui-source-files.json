@@ -1108,6 +1108,7 @@
     "src/pcr_maa/labyrinth/screen_shop_area_transfer.py",
     "src/pcr_maa/labyrinth/screen_shop_lineup.py",
     "src/pcr_maa/labyrinth/screen_shop_return.py",
+    "src/pcr_maa/labyrinth/screen_stopped_join_trace.py",
     "src/pcr_maa/labyrinth/screen_unissued_move_trace.py",
     "src/pcr_maa/labyrinth/screen_withdraw_quote.py",
     "src/pcr_maa/labyrinth/shop_execution.py",

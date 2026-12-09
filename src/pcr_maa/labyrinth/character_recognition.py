@@ -1427,6 +1427,8 @@ class CharacterRecognition(CustomRecognition):
 
             if page=='joined':
                 if mode!='read':return None
+                if ('expected_joined_frame' in params
+                        and hashlib.sha256(argv.image.tobytes()).hexdigest()!=params['expected_joined_frame']):return None
                 for name in ('LabyRoleRewardJoinedTitle','LabyRoleRewardJoinedClose'):
                     seen=context.run_recognition(name,argv.image)
                     if seen is None or not seen.hit:return None

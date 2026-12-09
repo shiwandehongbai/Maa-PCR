@@ -261,8 +261,37 @@ def _closed_encounter(port, move, action, before, returned):
     return port.reconcile(action, before, returned)
 
 
-def read_formation_continuation(port, app_root, directory, server, serial):
-    """Recognize an existing run's verified map position, battle or pending action."""
+def _resume_stopped_battle_join(port, app_root, directory, row, seen, expected_account):
+    if type(expected_account) is not int or expected_account <= 0 or expected_account != row['binding']['account_id']:
+        return None
+    import json
+
+    from .screen_opening_invite import close_joined_once
+    from .screen_stopped_join_trace import claim_stopped_join, read_stopped_join, stopped_join_units
+
+    pending = row['pending']
+    units = stopped_join_units(row['state'], pending)
+    if (not units or seen.get('frame') != pending['before']['frame']
+            or seen.get('added_unit_ids') != units or seen.get('candidate_actions') != [pending['action']]):
+        return None
+    proof = read_stopped_join(app_root, row, checkpoint=lambda: _checkpoint(port))
+    if (not proof or json.loads(json.dumps(port.settings.payload())) != row['settings']
+            or not claim_stopped_join(directory, row, seen, proof)):
+        return None
+    _checkpoint(port)
+    close_joined_once(port, units, expected_frame=seen['frame'])
+    deadline = monotonic() + 30
+    while monotonic() < deadline:
+        _checkpoint(port)
+        observed = port.observe()
+        if observed.get('scene') == 'map':
+            return observed
+        sleep(.25)
+    raise BatchStopped('screen_pending_readback_unknown')
+
+
+def read_formation_continuation(port, app_root, directory, server, serial, *, expected_account=None):
+    """Resume a verified run or complete a proven unissued battle reward close."""
     from .screen_formation import formation_continuation_context
     from .screen_joined_resume import _observed_acquisition, battle_join, recruit_count_change
     from .screen_run_store import existing_screen_context
@@ -380,6 +409,10 @@ def read_formation_continuation(port, app_root, directory, server, serial):
         elif action['type'] == 'close_joined':
             region = state.get('challenge_region')
             units = action['unit_ids']
+            if seen.get('scene') == 'joined' and seen.get('handler') == 'encounters':
+                seen = _resume_stopped_battle_join(port, app_root, directory, row, seen, expected_account)
+                if seen is None:
+                    return None
             if (seen.get('handler') != 'map' or seen.get('scene') != 'map' or type(region) is not int
                     or seen.get('region') != region + int(len(units) == 2)
                     or not recruit_count_change(state, units, seen.get('unit_count'))):

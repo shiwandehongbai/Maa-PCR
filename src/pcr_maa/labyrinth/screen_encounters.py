@@ -196,6 +196,13 @@ def dispatch(port, action, before):
         if fresh is None or fresh.get('added_unit_ids') != action['unit_ids']:
             raise BatchStopped('portrait_joined_unknown')
         from .screen_opening_invite import close_joined_once
+        from .screen_stopped_join_trace import stopped_join_units
+
+        progress = getattr(port, 'progress', {})
+        pending = progress.get('pending')
+        if (pending and pending['action'] == action and pending['before'] == before
+                and stopped_join_units(progress, pending)):
+            return close_joined_once(port, action['unit_ids'], operation_id=pending['id'])
         return close_joined_once(port, action['unit_ids'])
     if before['scene'] == 'character_animation' and action['type'] == 'advance_join_animation':
         return port.runtime.perform(port.last_scene, 'advance_character_animation')

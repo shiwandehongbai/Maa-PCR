@@ -414,7 +414,8 @@ class OwnedRuntime:
             relic_navigation = prepare_relic_identity_navigation(screen, directory, server, serial, self._checkpoint)
             screen.relic_offer_context = read_relic_offer_context(directory, server, serial)
             from .screen_account import read_formation_continuation
-            continuation = read_formation_continuation(screen, self.root, directory, server, serial)
+            continuation = read_formation_continuation(screen, self.root, directory, server, serial,
+                                                       expected_account=self.request.account_id)
             account = continuation['binding']['account_id'] if continuation else screen.read_account_id()
             if (type(account) is not int or not 0 < account <= 2**63-1
                     or self.request.account_id is not None and self.request.account_id != account):
