@@ -125,7 +125,10 @@ def _read_badge(context, image, field, result):
     # clipped suffix from the nominal 26px box cannot qualify the total.
     mask = np.where(np.isin(labels, [g[2] for g in glyphs]), 0, 255).astype('uint8')
     first, last = glyphs[0][0], glyphs[-1][1]
-    sources = (cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR), crop[2:21, max(0, first - 2):last + 2])
+    bounds = np.s_[2:21, max(0, first - 2):last + 2]
+    # Remove the empty space before narrow multi-digit badges from the mask OCR.
+    mask_crop = mask[bounds] if len(glyphs) > 1 else mask
+    sources = (cv2.cvtColor(mask_crop, cv2.COLOR_GRAY2BGR), crop[bounds])
     values = []
     node = _PREFIX + name
     for source in sources:
