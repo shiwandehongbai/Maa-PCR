@@ -1,0 +1,86 @@
+name: R105 isolated upgrade verification
+on:
+  push:
+    branches: [codex/r105-upgrade-verification]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      CANDIDATE_RUN: '48244143712'
+      CANDIDATE_ARTIFACT: '16257707870'
+      CANDIDATE_SOURCE: 'db81efb6210996c6aa44a74d87af5d69057f6fc6'
+      RELEASE_PR: '100'
+      QA_ROOT: .runtime/r105qa/release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SOURCE }}
+          path: .runtime/r105qa/worktree
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.16'
+      - name: Verify candidate provenance and get official v0.2.16
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force "$env:QA_ROOT/previous" | Out-Null
+          foreach ($name in @('prepare_qa', 'legacy_attempts', 'upgrade_check', 'gui_check', 'accept_candidate')) {
+              Copy-Item ".github/release-qa/$name.py" $env:QA_ROOT
+          }
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:CANDIDATE_RUN" | Set-Content -Encoding utf8 "$env:QA_ROOT/run.json"
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$env:CANDIDATE_ARTIFACT" | Set-Content -Encoding utf8 "$env:QA_ROOT/artifact.json"
+          $run = Get-Content "$env:QA_ROOT/run.json" -Raw | ConvertFrom-Json
+          $asset = Get-Content "$env:QA_ROOT/artifact.json" -Raw | ConvertFrom-Json
+          if ($run.event -ne 'push' -or $run.head_branch -ne 'main' -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.head_sha -ne $env:CANDIDATE_SOURCE -or $run.repository.full_name -ne $env:GITHUB_REPOSITORY -or $run.path -ne '.github/workflows/ci.yml') { throw 'Invalid main CI run' }
+          if ($asset.expired -or $asset.name -ne 'windows-candidate-and-tests' -or $asset.workflow_run.id -ne $run.id -or $asset.workflow_run.head_sha -ne $run.head_sha) { throw 'Artifact metadata mismatch' }
+          gh release download v0.2.16 --repo $env:GITHUB_REPOSITORY --pattern Maa-PCR-v0.2.16-win-x64.zip --dir "$env:QA_ROOT/previous"
+          python -X utf8 -B "$env:QA_ROOT/prepare_qa.py"
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ env.CANDIDATE_ARTIFACT }}
+          run-id: ${{ env.CANDIDATE_RUN }}
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .runtime/r105qa/release/ci
+          merge-multiple: true
+      - name: Verify both upgrades, rollbacks and legacy batch readbacks
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -X utf8 -B "$env:QA_ROOT/upgrade_check.py" delta
+          python -X utf8 -B "$env:QA_ROOT/upgrade_check.py" full
+      - name: Verify settings UI on both upgraded copies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -X utf8 -B "$env:QA_ROOT/gui_check.py"
+      - name: Record acceptance for the main candidate
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -X utf8 -B "$env:QA_ROOT/accept_candidate.py" .runtime/r105qa/worktree $env:RELEASE_PR
+          Copy-Item .runtime/r105qa/worktree/delivery/acceptance.json "$env:QA_ROOT/acceptance.json"
+      - name: Upload upgrade verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r105-upgrade-evidence
+          include-hidden-files: true
+          path: |
+            .runtime/r105qa/release/acceptance.json
+            .runtime/r105qa/release/run.json
+            .runtime/r105qa/release/artifact.json
+            .runtime/r105qa/release/delta/*.json
+            .runtime/r105qa/release/full/*.json
+            .runtime/r105qa/release/delta/gui-*.log
+            .runtime/r105qa/release/full/gui-*.log
