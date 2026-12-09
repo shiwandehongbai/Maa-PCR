@@ -200,37 +200,62 @@ class Optimizer:
         from .encounters import formation_risk
         ids=tuple(dict.fromkeys(ids))
         if not ids or any(x not in self.profiles for x in ids): return ()
-        if not set(required)<=set(ids): return ()
+        required=tuple(required)
+        required_ids=set(required)
+        if not required_ids<=set(ids): return ()
         team=[self.profiles[x] for x in ids]
         if battle:team=[p for p in team if p.position is not None]
-        if not team or not set(required)<={p.id for p in team}:return ()
+        if not team or not required_ids<={p.id for p in team}:return ()
         size=min(5,len(team));bound=self.cfg('exhaustiveRosterLimit')
         gate=self.cfg('relaxedMinimumReliableVanguard' if c.relaxed else 'minimumReliableVanguard')
         # A front-line gate can only choose between alternatives. A forced roster
         # (the three-role opening, or a pool where nobody reaches the gate) has
         # nothing to choose, and the no-anchor penalty already lowers its score;
         # filtering it here would turn a legal opening into a terminal dead end.
-        gated=battle and len(team)>size and any(p.vanguard(c)>=gate for p in team)
+        vanguards={p.id for p in team if p.vanguard(c)>=gate} if battle and len(team)>size else set()
+        gated=bool(vanguards)
         if len(team)>bound:
             ordered=sorted(team,key=lambda p:self.priority(p,c),reverse=True)
             forced=[]
             if gated:
-                front=min((p for p in team if p.vanguard(c)>=gate),key=lambda p:(p.position,p.id))
-                compatible=sorted((p for p in ordered if p!=front and (p.vanguard(c)>=gate or p.position>front.position)),
+                front=min((p for p in team if p.id in vanguards),key=lambda p:(p.position,p.id))
+                compatible=sorted((p for p in ordered if p!=front and (p.id in vanguards or p.position>front.position)),
                     key=lambda p:formation_risk((front,p),c))[:size-1]
                 if len(compatible)!=size-1:return ()
                 forced=[front]+compatible
             forced.extend(self.profiles[x] for x in required)
             team=list(dict.fromkeys(forced+ordered))[:bound]
         excluded={tuple(sorted(group)) for group in excluded}
+        members=tuple(p.id for p in team)
+        if len(required_ids)>size or not required_ids<=set(members):return ()
+        if gated:
+            # An unqualified role at the same foremost position blocks the team.
+            front_order={p.id:(p.position,p.id in vanguards) for p in team}
+        if cohesive:
+            kinds={p.id:p.data.get('damageType') for p in team if not p.universal()}
+            physical={uid for uid,kind in kinds.items() if kind=='PHYSICAL'}
+            magic={uid for uid,kind in kinds.items() if kind=='MAGIC'}
+
+        def candidates():
+            if not required_ids:
+                return combinations(members,size)
+            # Inserting the same fixed indices preserves the combination order
+            # used to break equal scores, including after shortlist truncation.
+            fixed=tuple(i for i,uid in enumerate(members) if uid in required_ids)
+            optional=tuple(i for i,uid in enumerate(members) if uid not in required_ids)
+            return (tuple(members[i] for i in sorted(fixed+other))
+                    for other in combinations(optional,size-len(fixed)))
+
+        isolated=getattr(c.encounter,'isolation_radius',None) is not None
         def rank(apply_gate):
             ranked=[]
-            for ordinal,combo in enumerate(combinations(team,size)):
-                keys=tuple(p.id for p in combo)
-                if tuple(sorted(keys)) in excluded or not set(required)<=set(keys) or apply_gate and not self.eligible(combo,c):continue
-                if cohesive and self.damage_type(combo)=='MIXED':continue
+            for ordinal,keys in enumerate(candidates()):
+                if excluded and tuple(sorted(keys)) in excluded:continue
+                if apply_gate and min(keys,key=front_order.__getitem__) not in vanguards:continue
+                if cohesive and not physical.isdisjoint(keys) and not magic.isdisjoint(keys):continue
                 evaluation=self.score(keys,c)
-                item=(-formation_risk(combo,c),evaluation.system_score if system_only else evaluation.score,-ordinal,evaluation)
+                risk=formation_risk(tuple(self.profiles[x] for x in keys),c) if isolated else 0
+                item=(-risk,evaluation.system_score if system_only else evaluation.score,-ordinal,evaluation)
                 if len(ranked)<limit: heapq.heappush(ranked,item)
                 elif item[:3]>ranked[0][:3]: heapq.heapreplace(ranked,item)
             ranked.sort(key=lambda v:v[:3],reverse=True)

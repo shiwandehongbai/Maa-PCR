@@ -157,3 +157,37 @@ def test_team_score_memo_is_sized_for_one_full_reward_decision():
     # smaller memo missed nearly every repeated enumeration and dominated the
     # reward's wall time.
     assert SCORE_CACHE_SIZE>=1<<18
+
+
+@pytest.mark.parametrize('cohesive', [False, True])
+def test_ranked_keeps_filtered_combination_order_and_scores(cohesive):
+    from itertools import combinations
+    from pcr_maa.labyrinth.encounters import FROST_WOLF
+
+    roles = [profile('tank', 100, tank=True), profile('same_position', 100)]
+    roles += [profile(f'damage{i}', 200 + i) for i in range(4)]
+    roles += [profile('magic', 300, 'MAGIC'), profile('healer', 400, 'MAGIC')]
+    roles[-1].data['roleClass'] = '治疗者'
+    roles[-1].data['functions']['healing'] = 40
+    optimizer = Optimizer({p.id: p for p in roles}, dict(load_optimizer().config))
+    context = Context(defense=4, targets=3, boss=True, encounter=FROST_WOLF)
+    required = ('damage2', 'damage0')
+    excluded = tuple(p.id for p in (roles[0], *roles[2:6]))
+    matches = []
+    for combo in combinations(roles, 5):
+        ids = tuple(p.id for p in combo)
+        if not set(required) <= set(ids) or ids == excluded:
+            continue
+        if not optimizer.eligible(combo, context):
+            continue
+        if cohesive and optimizer.damage_type(combo) == 'MIXED':
+            continue
+        matches.append(optimizer.score(ids, context))
+    assert matches and any('healer' in team.members for team in matches)
+    assert len({team.score for team in matches}) < len(matches)
+    expected = tuple(sorted(matches, key=lambda team: team.score, reverse=True))
+
+    optimizer.score.cache_clear()
+    actual = optimizer.ranked(tuple(p.id for p in roles), context, required=required,
+                              battle=True, limit=40, cohesive=cohesive, excluded=(excluded,))
+    assert actual == expected
