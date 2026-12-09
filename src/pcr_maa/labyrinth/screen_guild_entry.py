@@ -146,11 +146,25 @@ def _departure_rewards(words):
     close = _one(words, '关闭', (487, 584, 794, 678))
     if not close or not _one(words, r'获得了以下道具[。.]?', (480, 78, 805, 161)):
         return None
-    mark = [match[1] for text, box in words if _in(box, (420, 192, 907, 290))
-            and (match := re.fullmatch(r'[【\[](.+?)[】\]]的选择印记[×xX]1', text))]
-    if len(mark) != 1 or mark[0] not in _GUILD_IDS:
+    lines = sorted((box[1], box[0], text) for text, box in words if _in(box, (420, 192, 907, 290)))
+    if len(lines) == 1:
+        mark_text = lines[0][2]
+    elif len(lines) == 2:
+        (top, left, first), (bottom, next_left, second) = lines
+        if not 12 <= bottom - top <= 40 or abs(left - next_left) > 24:
+            return None
+        mark_text = first + second
+    else:
         return None
-    guild = _GUILD_IDS[mark[0]]
+    mark = re.fullmatch(r'[【\[](.+?)[】\]]的选择印记[×xX]1', mark_text)
+    if mark is None:
+        return None
+    name = mark[1]
+    if re.fullmatch(r'王宫骑士团[（(]NIGHTMARE[）)]', name):
+        name = '王宫骑士团'
+    guild = _GUILD_IDS.get(name)
+    if guild is None:
+        return None
     grants = {'mark':1}
     view = dict(scene='opening', opening_step='departure_reward', guild_id=guild,
                 actual_guild_id=guild, departure_rewards=grants,

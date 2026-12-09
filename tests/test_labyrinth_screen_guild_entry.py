@@ -31,6 +31,25 @@ DEPARTURE_WORDS = [
 ]
 
 
+def test_king_guild_departure_reads_one_wrapped_mark_in_its_reward_row():
+    # The OCR result can return the continuation before its first line.
+    words = [('信仰骑士×1', [454, 353, 122, 28]), ('记×1', [454, 238, 58, 24]),
+             ('【王宫骑士团（NIGHTMARE）】的选择印', [465, 215, 415, 19]), *DEPARTURE_WORDS[2:]]
+    view = guild.classify(words, None)
+    assert view['actual_guild_id'] == 4 and view['added_relic_ids'] == [40004]
+    assert guild._action_box(dict(type='opening_departure_reward_close', guild_id=4), view)
+    assert guild._action_box(dict(type='opening_departure_reward_close', guild_id=3), view) is None
+
+    ascii_brackets = words.copy()
+    ascii_brackets[2] = ('[王宫骑士团(NIGHTMARE)]的选择印', words[2][1])
+    assert guild.classify(ascii_brackets, None) == view
+
+    assert guild.classify(words + [DEPARTURE_WORDS[1]], None) is None
+    assert guild.classify([words[0], ('记×2', words[1][1]), *words[2:]], None) is None
+    assert guild.classify([words[0], ('记×1', [500, 238, 54, 22]), *words[2:]], None) is None
+    assert guild.classify([DEPARTURE_WORDS[0], *words[1:]], None) is None
+
+
 def test_departure_reward_names_the_actual_guild_and_closes_only_that_guild():
     view = guild.classify(DEPARTURE_WORDS, None)
     assert view['guild_id'] == view['actual_guild_id'] == 3 and view['departure_rewards'] == {'mark':1,'oath':1}
