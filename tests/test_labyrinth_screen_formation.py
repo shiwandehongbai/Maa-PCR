@@ -130,6 +130,28 @@ def test_boss_retry_excludes_failed_tables_from_upstream_and_local_plans(monkeyp
             f._tables(port, before, progress, None)
 
 
+@pytest.mark.parametrize('replacement', [['1002', '1003'], ['1001', '1002'], None])
+def test_ex_retry_avoids_failed_table_in_both_upstream_and_local_plans(monkeypatch, replacement):
+    port = agent([[100201, 100101]])
+    progress = challenge()
+    progress['move_target'] = dict(kind='ex', battle_retry_failed_teams=[['1001', '1002']])
+    roster = ['1001', '1002', '1003']
+    before = view(roster)
+
+    def local(seen, context, *, failed_teams, last_failed_team, retry_number):
+        assert seen == roster and context.prefer_single and not context.boss
+        assert failed_teams == (('1001', '1002'),) and last_failed_team == ('1001', '1002') and retry_number == 1
+        return SimpleNamespace(members=replacement) if replacement else None
+
+    monkeypatch.setattr(f, 'configured_optimizer', lambda _: SimpleNamespace(profiles=set(roster), retry_best=local))
+    if replacement == ['1002', '1003']:
+        tables, _, _, note = f._tables(port, before, progress, None)
+        assert tables == [replacement] and '已战败' in note
+    else:
+        with pytest.raises(BatchStopped, match='^battle_retry_team_exhausted$'):
+            f._tables(port, before, progress, None)
+
+
 def test_unrelated_previous_quest_does_not_reach_decision_service(monkeypatch):
     port = agent([])
     port.suggest = lambda *a: pytest.fail('stale quest was used')
