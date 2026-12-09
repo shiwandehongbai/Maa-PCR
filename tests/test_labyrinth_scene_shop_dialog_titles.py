@@ -8,6 +8,7 @@ keeps the same template and threshold but lets TemplateMatch slide inside it.
 """
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -16,6 +17,8 @@ import pytest
 from pcr_maa import native
 from pcr_maa.labyrinth import scene
 from pcr_maa.replay import SavedImages
+from test_labyrinth_recognition_perf_r50 import SceneContext
+from test_labyrinth_screen_port import port
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets/resource/image'
@@ -124,3 +127,83 @@ def test_committed_receipt_frame_needs_the_search_window():
         assert runtime.observe(probe_kinds=('shop_complete',)).kind != 'shop_complete'
     finally:
         native.stop_tasker(tasker)
+
+
+@pytest.mark.parametrize('kind,filename', sorted(SHOP_FRAMES.items()))
+def test_shop_modal_probe_matches_full_observation_on_committed_frames(kind, filename):
+    frame = cv2.imread(str(DATA / filename))
+    resource = native.load_resource()
+    controller = SavedImages([[frame], [frame]])
+    tasker = native.bind(resource, controller)
+    try:
+        runtime = scene.MaaSceneRuntime(tasker)
+        full = runtime.observe(probe_kinds=tuple(scene._RULES))
+        probe = runtime.observe(probe_kinds=tuple(scene._RULES), expect_shop_modal=(
+            kind if kind in scene._SHOP_MODALS else 'shop_complete'))
+        assert probe.kind == full.kind == kind
+        for key in ('score', 'frame_pixel_sha256', 'same_frame', 'probe_kinds'):
+            assert probe.payload[key] == full.payload[key]
+        if kind in scene._SHOP_MODALS:
+            assert probe.payload['recognition_scope'] == 'shop_modal'
+            assert not probe.payload['global_scene_complete']
+            assert len(probe.payload['scanned_anchor_keys']) < len(full.payload['scanned_anchor_keys'])
+        else:
+            assert probe.payload['global_scene_complete']
+            assert probe.payload['scanned_anchor_keys'] == full.payload['scanned_anchor_keys']
+        assert not controller.clicks
+    finally:
+        native.stop_tasker(tasker)
+
+
+@pytest.mark.parametrize('overlay', ['DATE', 'DISCONNECT', 'MOVE_TITLE', 'CLEAR',
+                                     'SHOP_PURCHASE_CONFIRMATION_TITLE', None])
+def test_shop_modal_probe_preserves_higher_priority_overlay(overlay):
+    image = _frame()
+
+    def recognize(expect_shop_modal):
+        keys = {'SHOP_TITLE', 'SHOP_PURCHASE_COMPLETE_TITLE'}
+        if overlay is not None:
+            keys.add(overlay)
+        context = SceneContext(keys)
+        return context.observer.analyze(context, SimpleNamespace(image=image,
+            custom_recognition_param=dict(probe_kinds=list(scene._RULES),
+                                         expect_shop_modal=expect_shop_modal))).detail
+
+    full = recognize(None)
+    probe = recognize('shop_complete')
+    assert (probe['kind'], probe['payload']['score']) == (full['kind'], full['payload']['score'])
+    assert probe['payload']['global_scene_complete'] is (overlay is not None)
+
+
+def test_shop_modal_probe_is_not_used_by_action_guard():
+    context = SceneContext({'SHOP_TITLE', 'SHOP_PURCHASE_COMPLETE_TITLE'})
+    result = context.observer.analyze(context, SimpleNamespace(image=_frame(),
+        custom_recognition_param=dict(probe_kinds=list(scene._RULES),
+                                     expect_shop_modal='shop_complete', kind='shop_complete')))
+    assert result.detail['kind'] == 'shop_complete'
+    assert result.detail['payload']['global_scene_complete']
+    assert 'LabySceneWord_REST' in context.calls
+
+
+@pytest.mark.parametrize(('pending', 'last', 'hint'), [
+    ('shop_buy_quote', None, 'shop_confirmation'),
+    ('shop_buy_confirm', 'shop_buy_quote', 'shop_complete'),
+    (None, 'shop_leave', 'shop_exit_confirmation'),
+    ('shop_buy_close', 'shop_buy_confirm', None),
+    ('shop_refresh_quote', None, None),
+])
+def test_screen_owner_hints_from_its_shop_action(port, pending, last, hint):
+    owner, writes, current, _ = port
+    calls = []
+
+    def observe(**options):
+        calls.append(options)
+        return current
+
+    owner.runtime.observe = observe
+    owner.set_progress(dict(pending_action={'type': pending} if pending else None,
+                            last_action={'type': last} if last else None))
+    owner.observe()
+    assert len(calls) == 1 and calls[0].get('expect_shop_modal') == hint
+    assert set(calls[0]['probe_kinds']) == set(scene._RULES)
+    assert writes == []

@@ -272,6 +272,7 @@ _MODAL_PRIORITY=(
     'clear_congratulations','clear_reward_animation','clear_chest_animation','boss_summary',
 )
 _THROUGH_JOINED=_MODAL_PRIORITY[:_MODAL_PRIORITY.index('joined')+1]
+_SHOP_MODALS=frozenset(('shop_confirmation','shop_complete','shop_exit_confirmation'))
 
 
 def classify_scene(anchors):
@@ -404,6 +405,7 @@ class SceneRecognition(CustomRecognition):
         guard=json.loads(argv.custom_recognition_param or '{}') if type(argv.custom_recognition_param) is str else (argv.custom_recognition_param or {})
         if type(guard) is not dict:guard={}
         scope=_probe_scope(guard.get('probe_kinds'))
+        full_probe=scope is not None and set(scope)==set(_RULES)
         anchors={};scanned=set();battle_words_absent=False
         def read(key):
             if key in scanned:return anchors.get(key)
@@ -431,7 +433,7 @@ class SceneRecognition(CustomRecognition):
             read('MOVE_TITLE')
             move_modal=_move_label(anchors,'MOVE_TITLE','移动目标确认')
         idle_home=None
-        if (guard.get('expect_idle_home') is True and scope is not None and set(scope)==set(_RULES)
+        if (guard.get('expect_idle_home') is True and full_probe
                 and not move_modal and (connection is None or connection['score']<.8)):
             read('DATE');read('DISCONNECT')
             if 'DATE' not in anchors and 'DISCONNECT' not in anchors:
@@ -449,6 +451,7 @@ class SceneRecognition(CustomRecognition):
                 and all(type(word) is dict and type(word.get('text')) is str
                     and _box(word.get('box')) and _score(word.get('score')) for word in raw['all']))
         joined_proven=False
+        shop_modal_proven=False
         if connection is not None and connection['score']>=.8:
             anchors['DATA_CONNECTION']=connection
             read('DATE');read('DISCONNECT')
@@ -461,12 +464,19 @@ class SceneRecognition(CustomRecognition):
                 if key not in ('REVIVE_NEXT','DAMAGE_REPORT'):read(key)
         else:
             read('DATE');read('DISCONNECT')
-            if guard.get('expect_joined') is True and set(scope)==set(_RULES):
+            if guard.get('expect_joined') is True and full_probe:
                 # A joined modal outranks every unscanned page once its higher
                 # priority competitors are excluded on this frame.
                 scan_pages(_THROUGH_JOINED)
                 joined_proven=classify_scene(anchors)[0]=='joined'
-            if not joined_proven and idle_home is None:
+            shop_modal=guard.get('expect_shop_modal')
+            if (full_probe and type(shop_modal) is str and shop_modal in _SHOP_MODALS
+                    and not guard.get('kind') and idle_home is None):
+                # These states route to a separate quote/receipt observer. A
+                # positive modal can skip every lower-priority background page.
+                scan_pages(_MODAL_PRIORITY[:_MODAL_PRIORITY.index(shop_modal)+1])
+                shop_modal_proven=classify_scene(anchors)[0]==shop_modal
+            if not joined_proven and not shop_modal_proven and idle_home is None:
                 scan_pages(scope)
                 if 'link_reward' in scope or 'relic_reward' in scope:read('LINK_CHOICE_CARD_SIGNATURE')
         if type(guard.get('control_anchor')) is str:read(guard['control_anchor'])
@@ -478,18 +488,21 @@ class SceneRecognition(CustomRecognition):
             if result.box is not None:
                 event=result.detail;kind='event';score=event['score']
         # An owned Boss result can lack WIN text; retain its original next-button evidence.
-        if scope is not None and set(scope)==set(_RULES) and kind=='unknown':
+        if full_probe and kind=='unknown':
             for key in ('NEXT','BATTLE_RESULT_BOSS_SUMMARY_NEXT_BUTTON','BATTLE_RESULT_NEXT_BUTTON'):read(key)
         # Read optional registered controls on the identified page before availability checks.
         for kinds,key in _ACTIONS.values():
             if kind in kinds and (key in self.specs or key in _OCR):read(key)
         if kind=='battle_defeat' and 'RETRY' in anchors:read('END')
+        recognition_scope='full_scene' if scope is None else 'owned_transition'
+        if joined_proven:recognition_scope='joined_modal'
+        elif shop_modal_proven:recognition_scope='shop_modal'
         payload=dict(anchors=anchors,controls=_controls(kind,anchors),score=score,
             frame_pixel_sha256=frame_pixel_sha256(argv.image),same_frame=True,
             source='maa',complete_map=False,clear_verified=False,
             probe_kinds=scope if scope is not None else sorted(_RULES),scanned_anchor_keys=sorted(scanned),
-            global_scene_complete=not joined_proven and idle_home is None and (scope is None or set(scope)==set(_RULES)),
-            recognition_scope='joined_modal' if joined_proven else ('full_scene' if scope is None else 'owned_transition'),
+            global_scene_complete=not (joined_proven or shop_modal_proven) and idle_home is None and (scope is None or full_probe),
+            recognition_scope=recognition_scope,
             score_method='Maa TemplateMatch method 5 NCC / OCR; not probability')
         if idle_home is not None:
             payload.update(recognition_scope='settlement_idle_home',settlement_home=idle_home)
@@ -555,7 +568,7 @@ def scene_readback(receipt):
     if kind not in _RULES and kind not in ('unknown','connecting','date_changed','disconnected'):raise BatchStopped('scene_unknown')
     return Scene(kind,receipt,payload)
 
-def observe_scene(tasker,*,stopped=None,timings=None,timeout=OBSERVATION_TIMEOUT_SECONDS,probe_kinds=None,expect_joined=False,expect_idle_home=False):
+def observe_scene(tasker,*,stopped=None,timings=None,timeout=OBSERVATION_TIMEOUT_SECONDS,probe_kinds=None,expect_joined=False,expect_idle_home=False,expect_shop_modal=None):
     _checkpoint(tasker,stopped)
     if type(timeout) not in (int,float) or not math.isfinite(timeout) or not 0<timeout<=90:raise ValueError('scene_timeout_invalid')
     timings=timings or Timings()
@@ -567,6 +580,7 @@ def observe_scene(tasker,*,stopped=None,timings=None,timeout=OBSERVATION_TIMEOUT
             params=dict(probe_kinds=scope)
             if expect_joined:params['expect_joined']=True
             if expect_idle_home:params['expect_idle_home']=True
+            if expect_shop_modal:params['expect_shop_modal']=expect_shop_modal
             scoped=dict(previous,recognition=dict(recognition,param=dict(recognition['param'],custom_recognition_param=params)))
             if not resource.override_pipeline({NODE:scoped}):raise BatchStopped('scene_probe_install_failed')
         with timings.measure('page_wait'):
@@ -696,10 +710,11 @@ class MaaSceneRuntime:
     def __init__(self,tasker,stamp=None,*,timings=None,stopped=None):
         self.tasker=tasker;self.stamp=stamp;self.timings=timings or Timings();self.stopped=stopped
         self.observer=install_scene(runtime_resource(tasker),stopped=stopped)
-    def observe(self,*,timeout=OBSERVATION_TIMEOUT_SECONDS,probe_kinds=None,expect_joined=False,expect_idle_home=False):
+    def observe(self,*,timeout=OBSERVATION_TIMEOUT_SECONDS,probe_kinds=None,expect_joined=False,expect_idle_home=False,expect_shop_modal=None):
         scope=probe_kinds if probe_kinds is not None else getattr(self,'_scene_probe_kinds',None)
         return observe_scene(self.tasker,stopped=self.stopped,timings=self.timings,timeout=timeout,
-                             probe_kinds=scope,expect_joined=expect_joined,expect_idle_home=expect_idle_home)
+                             probe_kinds=scope,expect_joined=expect_joined,expect_idle_home=expect_idle_home,
+                             expect_shop_modal=expect_shop_modal)
     def perform(self,scene,action,*,target=None):return perform_scene_action(self.tasker,scene,action,stopped=self.stopped,timings=self.timings,target=target)
     def wait_for(self,batch,allowed,*,source=None,accept=None,timeout=30,reason='scene_readback_unknown',
                  acquisition_fields=None,final_fields=None,confirm_team_entry=False):
