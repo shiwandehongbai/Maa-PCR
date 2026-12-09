@@ -53,6 +53,10 @@ def _actor_matches(patch, pose, name, *, front_matched=False):
         # A different map backdrop can lower the full-pose score despite a
         # clear leader above a matched platform face.
         return _paired_pose_matches(patch, pose, (3,54,20,61,.90), (24,85,13,57,.85))
+    if name == 'jun' and front_matched:
+        # The cleared-node effect shows through the area beside Jun. The
+        # helmet and upper armour still align above the same platform.
+        return _paired_pose_matches(patch, pose, (9,37,26,54,.93), (39,55,30,54,.93))
     if name not in ('saren', 'labyrista'):
         return False
     # Both pose crops include background beside the hair. When the camera pans
