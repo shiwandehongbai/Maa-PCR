@@ -2,12 +2,10 @@
 from hashlib import file_digest, sha256
 from pathlib import Path
 import json
-import sys
+import subprocess
 from zipfile import ZipFile
 
 root = Path(__file__).resolve().parent
-sys.path.insert(0, str(root))
-from legacy_attempts import exercise
 
 
 baseline = root / 'previous/Maa-PCR-v0.2.16-win-x64.zip'
@@ -27,7 +25,11 @@ for route in ('delta', 'full'):
     with ZipFile(baseline) as package:
         package.extractall(player)
     assert sha256((player / 'package-manifest.json').read_bytes()).hexdigest() == '2bcc9a6d857e1351084c561b2fefde76a2be9db6ded33a90534fc4a283a2ec38'
-    private = list(exercise(player, create=True))
+    # Use the old installation's Python and dependencies to create its saved state.
+    old_python = player / 'runtime/python/python.exe'
+    created = subprocess.check_output([str(old_python), '-X', 'utf8', '-B',
+        str(root / 'legacy_attempts.py'), str(player), '--create'], cwd=player, encoding='utf-8', timeout=60)
+    private = [player / relative for relative in json.loads(created)]
     for name, text in fixtures.items():
         path = player / name
         path.parent.mkdir(parents=True, exist_ok=True)

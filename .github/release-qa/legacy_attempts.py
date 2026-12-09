@@ -43,6 +43,11 @@ def exercise(player, *, create=False):
 
 
 if __name__ == '__main__':
-    [installed] = sys.argv[1:]
-    exercise(Path(installed).resolve())
-    print(json.dumps(dict(mode='attempts', target=3, completed=2, failed=1, ready_restored=True)))
+    installed, *options = sys.argv[1:]
+    assert options in ([], ['--create'])
+    player = Path(installed).resolve()
+    files = exercise(player, create=bool(options))
+    if options:
+        print(json.dumps([path.relative_to(player).as_posix() for path in files]))
+    else:
+        print(json.dumps(dict(mode='attempts', target=3, completed=2, failed=1, ready_restored=True)))
