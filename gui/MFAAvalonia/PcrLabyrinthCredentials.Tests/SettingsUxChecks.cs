@@ -319,7 +319,7 @@ internal static class SettingsUxChecks
         PcrCountInput CountInput(PcrLabyrinthGoal goal) => input.GetVisualDescendants().OfType<PcrCountInput>()
             .Single(control => ReferenceEquals(control.DataContext, goal));
         Button ConversionButton(PcrLabyrinthGoal goal) => input.GetVisualDescendants().OfType<Button>()
-            .Single(button => ReferenceEquals(button.DataContext, goal) && (string?)button.Content == "改按通关次数");
+            .Single(button => ReferenceEquals(button.DataContext, goal) && button.Content is "改按通关次数");
 
         view.UpdateLayout();
         var freshGoal = fresh.LabyrinthSettings.Goals.Single(goal => goal.GuildId == 1);
