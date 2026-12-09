@@ -99,6 +99,11 @@ def _normal(value,low,high):return np.clip((value-low)/(high-low),0,1)
 
 
 
+def _luminance(pixels):
+    rgb=pixels.astype(np.int64,copy=False)
+    return (rgb[...,0]*299+rgb[...,1]*587+rgb[...,2]*114+500)//1000
+
+
 def _inside(box,shape):
 
     x,y,w,h=box
@@ -123,10 +128,6 @@ class IconMatcher:
 
         self.confidence,self.margin=confidence,margin
 
-        rgb=self.images.astype(np.int64)
-
-        self.luminance=(rgb[:,:,:,0]*299+rgb[:,:,:,1]*587+rgb[:,:,:,2]*114+500)//1000
-
         self.expected={}
 
         for width,height in ((12,9),(20,12)):
@@ -135,15 +136,17 @@ class IconMatcher:
 
             ix=_round(xr.ravel()*127);iy=20+_round(yr.ravel()*79)
 
-            colors=rgb[:,iy,ix,:].astype(float)
+            rgb=self.images[:,iy,ix,:].astype(np.int64)
+            colors=rgb.astype(float)
 
-            luma=self.luminance[:,iy,ix].astype(float)
+            luma=_luminance(rgb).astype(float)
 
-            gradients=np.abs(self.luminance[:,iy,np.minimum(ix+1,127)]-self.luminance[:,iy,np.maximum(ix-1,0)])+np.abs(
+            horizontal=np.abs(_luminance(self.images[:,iy,np.minimum(ix+1,127),:])
+                -_luminance(self.images[:,iy,np.maximum(ix-1,0),:]))
+            vertical=np.abs(_luminance(self.images[:,np.minimum(iy+1,99),ix,:])
+                -_luminance(self.images[:,np.maximum(iy-1,20),ix,:]))
 
-                self.luminance[:,np.minimum(iy+1,99),ix]-self.luminance[:,np.maximum(iy-1,20),ix])
-
-            self.expected[width]=(xr.ravel(),yr.ravel(),colors,luma,gradients.astype(float))
+            self.expected[width]=(xr.ravel(),yr.ravel(),colors,luma,(horizontal+vertical).astype(float))
 
 
 
@@ -192,23 +195,22 @@ class IconMatcher:
 
         fx=x+_round(xr[kept]*(w-1));fy=top+_round(yr[kept]*(height-1))
 
-        if 'rgb' not in _prepared:_prepared['rgb']=frame[:,:,::-1].astype(np.int64)
-        rgb=_prepared['rgb']
-
-        observed=rgb[fy,fx,:].astype(float)
+        rgb=frame[fy,fx,::-1].astype(np.int64)
+        observed=rgb.astype(float)
 
         color=np.clip(self._correlation(observed,colors[:,kept,:]).mean(axis=1),0,None)
 
         scores=color
         if width==20:
-            if 'lum' not in _prepared:_prepared['lum']=(rgb[:,:,0]*299+rgb[:,:,1]*587+rgb[:,:,2]*114+500)//1000
-            lum=_prepared['lum']
             if _indices is not None:
                 luma,gradient=luma[_indices],gradient[_indices]
 
-            actual_lum=lum[fy,fx].astype(float)
-            actual_grad=np.abs(lum[fy,np.minimum(fx+1,x+w-1)]-lum[fy,np.maximum(fx-1,x)])+np.abs(
-                lum[np.minimum(fy+1,top+height-1),fx]-lum[np.maximum(fy-1,top),fx])
+            actual_lum=_luminance(rgb).astype(float)
+            horizontal=np.abs(_luminance(frame[fy,np.minimum(fx+1,x+w-1),::-1])
+                -_luminance(frame[fy,np.maximum(fx-1,x),::-1]))
+            vertical=np.abs(_luminance(frame[np.minimum(fy+1,top+height-1),fx,::-1])
+                -_luminance(frame[np.maximum(fy-1,top),fx,::-1]))
+            actual_grad=horizontal+vertical
 
             ls=np.clip(self._correlation(actual_lum[:,None],luma[:,kept,None])[:,0],0,None)
             gs=np.clip(self._correlation(actual_grad[:,None].astype(float),gradient[:,kept,None])[:,0],0,None)
