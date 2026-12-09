@@ -114,6 +114,13 @@
       "held_out_fixture": "tests/data/labyrinth-saren-dark-fork-20261128.png"
     },
     {
+      "file": "actor_jun.png",
+      "sha256": "f3edc62a5eece96fa3c8e036585091065d9ba3905412a1efab9395fa381b22d0",
+      "crop": [257, 274, 67, 85],
+      "source": "CN client, guild 4 difficulty 5, area 1 opening map, 2026-12-09. Jun stands on the occupied platform after the opening unit choices.",
+      "original_frame_sha256": "902dbe912e778942acd843b11e304dbb4b8138a3ba5e039afa2e14d98016326b"
+    },
+    {
       "file": "actor_labyrista.png",
       "sha256": "2e855d473d476a27785e49c54f5c830418981887a571ae6d1b97f866f89399a8",
       "crop": [

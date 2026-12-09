@@ -171,6 +171,7 @@ class ScreenMapAnchor:
             'pecorine': (_art('actor_pecorine.png'),),
             'hiyori': (_art('actor_hiyori.png'), _art('actor_hiyori_area4.png')),
             'saren': (_art('actor_saren.png'),),
+            'jun': (_art('actor_jun.png'),),
             'labyrista': (_art('actor_labyrista.png'),),
         }
         self.pecorine_sword_pose = _art('actor_pecorine_sword_extended.png')

@@ -29,6 +29,18 @@ def test_anchor_requires_actor_and_separate_platform_on_same_frame(anchor):
     assert _occupied(frame, anchor.actors, anchor.front) is None
 
 
+def test_jun_requires_one_occupied_platform(anchor):
+    frame = np.zeros((720, 1280, 3), np.uint8)
+    pose = anchor.actors['jun'][0]
+    frame[274:359, 257:324] = pose
+    assert _occupied(frame, anchor.actors, anchor.front) is None
+    frame[394:431, 222:357] = anchor.front
+    assert _occupied(frame, anchor.actors, anchor.front) == ('jun', [215, 262, 149, 166])
+    frame[274:359, 647:714] = pose
+    frame[394:431, 612:747] = anchor.front
+    assert _occupied(frame, anchor.actors, anchor.front) is None
+
+
 @pytest.mark.parametrize('foreground', ['aligned', 'face', 'sword', 'misaligned'])
 def test_pecorine_on_changed_backdrop_requires_aligned_foreground_and_platform(anchor, foreground):
     frame = np.zeros((720, 1280, 3), np.uint8)
