@@ -364,7 +364,15 @@ public partial class PcrLabyrinthSettings : ObservableObject {
         Allowance=d["route"]?["allowance"]?.ToString() ?? "1";
         PerfectStart=(bool?)d["route"]?["perfect_start"] ?? true;
         ApplyBossFilters(d["route"] as JObject);
-        foreach (var g in Goals) { var row=(d["draft_goals"] ?? d["goals"])?.FirstOrDefault(x=>(int?)x["guild_id"]==g.GuildId); g.Enabled=(bool?)row?["enabled"] ?? (row!=null || d["draft_goals"] is null && d["goals"] is null && g.GuildId==1); g.Clears=row?["clears"]?.ToString() ?? "1"; g.TargetMode=(string?)row?["mode"]=="attempts" ? g.TargetModes[1]:g.TargetModes[0]; }
+        foreach (var goal in Goals) {
+            var row=(d["draft_goals"] ?? d["goals"])?.FirstOrDefault(x=>(int?)x["guild_id"]==goal.GuildId);
+            goal.Enabled=(bool?)row?["enabled"] ?? (row!=null || d["draft_goals"] is null && d["goals"] is null && goal.GuildId==1);
+            goal.Clears=row?["clears"]?.ToString() ?? "1";
+            goal.UsesLegacyAttemptTarget=(string?)row?["mode"]=="attempts";
+        }
+    }
+    internal void SwitchToClearTarget(PcrLabyrinthGoal goal) {
+        if (ready && vm.CanEditPcrTarget && goal.Enabled) goal.UsesLegacyAttemptTarget=false;
     }
     private bool SaveBeforeAccountChange() {
         SaveCore(automatic:false);
@@ -660,8 +668,7 @@ public partial class PcrLabyrinthSettings : ObservableObject {
     public JObject Snapshot() {
         if (accountLibrary is null || selectedAccount is null) throw new InvalidOperationException("账号库尚未成功载入，原内容不会被覆盖。");
         if (!Servers.Any(item=>item.Id==Server)) throw new InvalidOperationException("未知服务器，请重新选择服务器并填写凭据。");
-        if (Goals.Any(g=>!g.TargetModes.Contains(g.TargetMode))) throw new InvalidOperationException("目标计数方式无效。");
-        var goals=new JArray(Goals.Where(g=>g.Enabled).Select(g=>new JObject { ["guild_id"]=g.GuildId,["clears"]=Number(g.Clears,1,999,g.Name+"目标次数"),["mode"]=g.TargetMode==g.TargetModes[0] ? "clears":"attempts" }));
+        var goals=new JArray(Goals.Where(g=>g.Enabled).Select(g=>new JObject { ["guild_id"]=g.GuildId,["clears"]=Number(g.Clears,1,999,g.Name+"目标次数"),["mode"]=g.Mode }));
         if (goals.Count==0) throw new InvalidOperationException("请至少选择一个目标公会。");
         if (!RouteModes.Contains(RouteMode) || !ThirdChoices.Contains(ThirdChoice)) throw new InvalidOperationException("路线设置无效。");
         if (bossCatalog is null) throw new InvalidOperationException("Boss 目录加载失败，无法保存或开始："+bossCatalogError);
@@ -705,7 +712,7 @@ public partial class PcrLabyrinthSettings : ObservableObject {
             data["keep_old_run"]=KeepOldRun;
             data["skip_join_animation_setup"]=SkipJoinAnimationSetup;
             if (selectedAccount?.Settings["use_webgpu"] is { } legacyGpu) data["use_webgpu"]=legacyGpu.DeepClone();
-            data["draft_goals"]=new JArray(Goals.Select(g=>new JObject { ["guild_id"]=g.GuildId,["enabled"]=g.Enabled,["clears"]=g.Clears,["mode"]=g.TargetMode==g.TargetModes[0] ? "clears":"attempts" }));
+            data["draft_goals"]=new JArray(Goals.Select(g=>new JObject { ["guild_id"]=g.GuildId,["enabled"]=g.Enabled,["clears"]=g.Clears,["mode"]=g.Mode }));
             var value=data.ToString(Formatting.None);
             if (value==saved && selectedAccount?.Name==AccountName.Trim() && selectedAccount?.Server==Server) { Status=credentialsDirty ? "任务设置已保存；账号尚未保存，请重试。" : "设置已保存，没有待保存的任务修改。"; return; }
             PersistAccount(data,selectedAccount?.Credentials ?? "");

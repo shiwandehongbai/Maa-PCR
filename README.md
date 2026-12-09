@@ -2,7 +2,7 @@
 
 Windows x64 的 PCR 国服自动化。提供“日常&扫荡”“黎明界bot”和“公会战”三个独立配置，使用 MaaFramework 识别页面和执行输入。
 
-## v0.2.16 / R104
+## v0.2.17 / R105
 
 [下载稳定版与本版说明](https://github.com/shiwandehongbai/Maa-PCR/releases/latest) · [完整更新记录](CHANGELOG.md) · [玩家使用说明](使用说明.md)
 

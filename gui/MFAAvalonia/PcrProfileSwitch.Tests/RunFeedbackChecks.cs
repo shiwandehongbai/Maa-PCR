@@ -85,8 +85,8 @@ internal static class RunFeedbackChecks
             "labyrinth_start_error_is_visible_in_fixed_run_status");
         var settings = (PcrLabyrinthSettings)RuntimeHelpers.GetUninitializedObject(typeof(PcrLabyrinthSettings));
         var goals = new ObservableCollection<PcrLabyrinthGoal> {
-            new(1, "美食殿堂", settings) { Enabled = true, Clears = "2", TargetMode = "通关次数" },
-            new(2, "破晓之星", settings) { Enabled = true, Clears = "3", TargetMode = "尝试次数" },
+            new(1, "美食殿堂", settings) { Enabled = true, Clears = "2" },
+            new(2, "破晓之星", settings) { Enabled = true, Clears = "3", UsesLegacyAttemptTarget = true },
             new(3, "咲恋救济院", settings) { Enabled = false, Clears = "9" } };
         typeof(PcrLabyrinthSettings).GetField("<Goals>k__BackingField", hidden)!.SetValue(settings, goals);
         type.GetField("_labyrinthSettings", hidden)!.SetValue(labyrinth, settings);

@@ -67,17 +67,20 @@
      </StackPanel></Expander>
     </StackPanel>
     <WrapPanel>
-     <TextBlock Name="BasicSettings" Text="目标公会与次数" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,24,0" />
+     <TextBlock Name="BasicSettings" Text="公会与目标通关次数" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,24,0" />
      <StackPanel Orientation="Horizontal" Spacing="8">
       <TextBlock Text="难度（1–5）" VerticalAlignment="Center" />
       <pcr:PcrCountInput Name="DifficultyInput" Width="110" DraftText="{Binding LabyrinthSettings.Difficulty, Mode=TwoWay}" Minimum="1" Maximum="5" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" AutomationProperties.Name="难度" />
      </StackPanel>
     </WrapPanel>
     <ItemsControl Name="GoalsInput" ItemsSource="{Binding LabyrinthSettings.Goals}" HorizontalAlignment="Left"><ItemsControl.ItemTemplate>
-     <DataTemplate x:DataType="pcr:PcrLabyrinthGoal"><Grid ColumnDefinitions="180,150,110" Margin="0,0,0,6" ColumnSpacing="12">
+     <DataTemplate x:DataType="pcr:PcrLabyrinthGoal"><Grid ColumnDefinitions="180,*" Margin="0,0,0,6" ColumnSpacing="12">
       <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" />
-      <ComboBox Grid.Column="1" ItemsSource="{Binding TargetModes}" SelectedItem="{Binding TargetMode}" HorizontalAlignment="Stretch" IsEnabled="{Binding Enabled}" />
-      <pcr:PcrCountInput Grid.Column="2" DraftText="{Binding Clears, Mode=TwoWay}" Minimum="1" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" IsEnabled="{Binding Enabled}" AutomationProperties.Name="{Binding Name, StringFormat='目标次数：{0}'}" ToolTip.Tip="1–999 次；尝试次数按已结束的真实局计数。" />
+      <pcr:PcrCountInput Grid.Column="1" Width="110" HorizontalAlignment="Left" IsVisible="{Binding !UsesLegacyAttemptTarget}" DraftText="{Binding Clears, Mode=TwoWay}" Minimum="1" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" IsEnabled="{Binding Enabled}" AutomationProperties.Name="{Binding Name, StringFormat='目标通关次数：{0}'}" ToolTip.Tip="目标通关次数，1–999 次。" />
+      <WrapPanel Grid.Column="1" IsVisible="{Binding UsesLegacyAttemptTarget}">
+       <TextBlock Text="{Binding Clears, StringFormat='旧目标：尝试 {0} 局'}" VerticalAlignment="Center" Margin="0,0,12,0" />
+       <Button Content="改按通关次数" Command="{Binding SwitchToClearTargetCommand}" IsEnabled="{Binding Enabled}" ToolTip.Tip="如果要按原目标续跑，请在旧批次结束后再切换。" />
+      </WrapPanel>
      </Grid></DataTemplate>
     </ItemsControl.ItemTemplate></ItemsControl>
     <CheckBox Name="KeepOldRunToggle" IsVisible="{Binding !LabyrinthSettings.UseScreenRoute}" Content="保留旧局" IsChecked="{Binding LabyrinthSettings.KeepOldRun, Mode=TwoWay}" />

@@ -1574,7 +1574,7 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     {
         get
         {
-            if (IsLabyrinthProfile) return "本次目标：" + string.Join("，", LabyrinthSettings.Goals.Where(g=>g.Enabled).Select(g=>$"{g.Name}：{(g.TargetMode == g.TargetModes[1] ? "尝试" : "通关")} {g.Clears} 次"));
+            if (IsLabyrinthProfile) return "本次目标：" + string.Join("，", LabyrinthSettings.Goals.Where(g=>g.Enabled).Select(g=>$"{g.Name}：{(g.UsesLegacyAttemptTarget ? "尝试" : "通关")} {g.Clears} 次"));
             if (IsAgentProfile) return PcrClanStartHint?.Invoke() ?? "正在读取会战执行模式";
             var options = TaskItemViewModels.FirstOrDefault(item => item.InterfaceItem?.Entry == "PCRAlphaEntry")?.InterfaceItem?.Option;
             var modules = options?.FirstOrDefault(item => item.Name == "AlphaModules")?.SelectedCases;

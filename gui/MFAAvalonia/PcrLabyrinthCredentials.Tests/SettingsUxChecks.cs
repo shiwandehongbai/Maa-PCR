@@ -29,6 +29,9 @@ internal static class SettingsUxChecks
         XElement Named(string name) => nodes.Single(node => (string?)node.Attribute("Name") == name);
         require(Array.IndexOf(nodes, Named("AccountSettings")) < Array.IndexOf(nodes, Named("GoalsInput")),
             "settings_account_entry_precedes_task_goals");
+        require(((string?)Named("BasicSettings").Attribute("Text"))?.Contains("目标通关次数", StringComparison.Ordinal) == true
+            && !Named("GoalsInput").Descendants().Any(node => node.Name.LocalName == "ComboBox"),
+            "settings_goal_editor_offers_only_clear_count");
         require(Named("MaxAttemptsInput").Ancestors().Contains(Named("RerollSettings"))
             && Named("MaxMinutesInput").Ancestors().Contains(Named("RerollSettings")), "settings_reroll_limits_are_in_advanced_section");
         require((string?)Named("MaxAttemptsInput").Attribute("Maximum") == "5000"
@@ -161,6 +164,7 @@ internal static class SettingsUxChecks
         {
             window.Show();
             Dispatcher.UIThread.RunJobs();
+            CheckGoalModeSettings(view, vm, owner, require);
             var reroll = view.GetLogicalDescendants().OfType<CheckBox>()
                 .Single(control => (control.Content as string)?.StartsWith("启用刷开局") == true);
             require(reroll.IsChecked == true, "settings_reroll_checkbox_initially_checked");
@@ -297,5 +301,98 @@ internal static class SettingsUxChecks
             frame.Save(Path.Combine(output, "labyrinth-basic.png"));
         }
         finally { window.Close(); Dispatcher.UIThread.RunJobs(); }
+    }
+
+    private static void CheckGoalModeSettings(PcrLabyrinthView view, TaskQueueViewModel fresh,
+        Func<InstanceConfiguration, TaskQueueViewModel> owner, Action<bool, string> require)
+    {
+        const string id = "pcr-settings-legacy-goal-mode";
+        const string attempts = "attempts";
+        const string clears = "clears";
+        var input = view.FindControl<ItemsControl>("GoalsInput")!;
+
+        JToken GoalRow(JObject settings, string collection, int guild) =>
+            settings[collection]!.Single(row => (int?)row["guild_id"] == guild);
+        string? Mode(JObject settings, string collection, int guild) =>
+            (string?)GoalRow(settings, collection, guild)["mode"];
+        JObject SavedSettings() => JObject.Parse(InstanceConfiguration.ReadValueFromFile(id, PcrLabyrinthSettings.Key));
+        PcrCountInput CountInput(PcrLabyrinthGoal goal) => input.GetVisualDescendants().OfType<PcrCountInput>()
+            .Single(control => ReferenceEquals(control.DataContext, goal));
+        Button ConversionButton(PcrLabyrinthGoal goal) => input.GetVisualDescendants().OfType<Button>()
+            .Single(button => ReferenceEquals(button.DataContext, goal) && (string?)button.Content == "改按通关次数");
+
+        view.UpdateLayout();
+        var freshGoal = fresh.LabyrinthSettings.Goals.Single(goal => goal.GuildId == 1);
+        require(!freshGoal.UsesLegacyAttemptTarget && Mode(fresh.LabyrinthSettings.Snapshot(), "goals", 1) == clears
+            && CountInput(freshGoal).IsEffectivelyVisible && !ConversionButton(freshGoal).IsEffectivelyVisible,
+            "settings_new_goal_saves_clears_and_shows_only_count_input");
+
+        var selected = new JArray(
+            new JObject { ["guild_id"] = 1, ["clears"] = 2, ["mode"] = attempts },
+            new JObject { ["guild_id"] = 2, ["clears"] = 4 });
+        var drafts = (JArray)selected.DeepClone();
+        drafts.Add(new JObject { ["guild_id"] = 3, ["clears"] = 3, ["mode"] = attempts, ["enabled"] = false });
+        var config = new InstanceConfiguration(id);
+        config.SetValueAndPersist(PcrLabyrinthSettings.Key,
+            new JObject { ["version"] = 1, ["goals"] = selected, ["draft_goals"] = drafts }
+                .ToString(Newtonsoft.Json.Formatting.None));
+        var legacyVm = owner(config);
+        var settings = legacyVm.LabyrinthSettings;
+        var legacyGoal = settings.Goals.Single(goal => goal.GuildId == 1);
+        var disabledGoal = settings.Goals.Single(goal => goal.GuildId == 3);
+        require(legacyGoal.UsesLegacyAttemptTarget && legacyGoal.Clears == "2"
+            && Mode(settings.Snapshot(), "goals", 1) == attempts && Mode(settings.Snapshot(), "goals", 2) == clears,
+            "settings_open_legacy_modes_preserves_attempts_and_defaults_missing_mode_to_clears");
+
+        settings.Difficulty = "3";
+        var beforeConversion = SavedSettings();
+        require((int?)beforeConversion["difficulty"] == 3 && Mode(beforeConversion, "goals", 1) == attempts
+            && Mode(beforeConversion, "draft_goals", 1) == attempts && Mode(beforeConversion, "draft_goals", 3) == attempts,
+            "settings_unrelated_autosave_preserves_legacy_modes");
+        var oldAccount = settings.SelectedAccount!;
+        settings.AddAccount();
+        require(settings.SelectedAccount!.Id != oldAccount.Id && !legacyGoal.UsesLegacyAttemptTarget,
+            "settings_new_account_does_not_inherit_legacy_attempts");
+        settings.SelectedAccount = oldAccount;
+        require(settings.SelectedAccount!.Id == oldAccount.Id && legacyGoal.UsesLegacyAttemptTarget && legacyGoal.Clears == "2",
+            "settings_switch_back_to_legacy_account_preserves_attempts");
+        disabledGoal.SwitchToClearTargetCommand.Execute(null);
+        require(disabledGoal.UsesLegacyAttemptTarget && Mode(SavedSettings(), "draft_goals", 3) == attempts,
+            "settings_disabled_legacy_goal_cannot_be_converted");
+
+        try
+        {
+            view.DataContext = legacyVm;
+            Dispatcher.UIThread.RunJobs();
+            view.UpdateLayout();
+            var button = ConversionButton(legacyGoal);
+            require(button.IsEffectivelyVisible && button.IsEffectivelyEnabled && !CountInput(legacyGoal).IsEffectivelyVisible
+                && input.GetVisualDescendants().OfType<TextBlock>().Any(label => ReferenceEquals(label.DataContext, legacyGoal)
+                    && label.IsEffectivelyVisible && label.Text == "旧目标：尝试 2 局"),
+                "settings_legacy_goal_displays_its_count_and_one_time_conversion");
+            require(button.Command?.CanExecute(button.CommandParameter) == true, "settings_legacy_conversion_binds_command");
+            button.Command!.Execute(button.CommandParameter);
+            Dispatcher.UIThread.RunJobs();
+            require(!legacyGoal.UsesLegacyAttemptTarget && legacyGoal.Clears == "2"
+                && !button.IsEffectivelyVisible && CountInput(legacyGoal).IsEffectivelyVisible,
+                "settings_explicit_conversion_keeps_count_and_reveals_clear_input");
+
+            var afterConversion = SavedSettings();
+            require(Mode(afterConversion, "goals", 1) == clears && Mode(afterConversion, "draft_goals", 1) == clears
+                && JToken.DeepEquals(GoalRow(beforeConversion, "goals", 2), GoalRow(afterConversion, "goals", 2))
+                && JToken.DeepEquals(GoalRow(beforeConversion, "draft_goals", 3), GoalRow(afterConversion, "draft_goals", 3)),
+                "settings_conversion_persists_only_changed_goal_mode");
+            var reopened = owner(new InstanceConfiguration(id)).LabyrinthSettings;
+            require(Mode(reopened.Snapshot(), "goals", 1) == clears
+                && reopened.Goals.Single(goal => goal.GuildId == 1).Clears == "2"
+                && reopened.Goals.Single(goal => goal.GuildId == 3).UsesLegacyAttemptTarget,
+                "settings_converted_mode_and_other_attempt_goal_reopen");
+        }
+        finally
+        {
+            view.DataContext = fresh;
+            Dispatcher.UIThread.RunJobs();
+            view.UpdateLayout();
+        }
     }
 }

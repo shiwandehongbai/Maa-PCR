@@ -31,8 +31,9 @@ public partial class PcrLabyrinthGoal : ObservableObject {
     }
     [ObservableProperty] private bool enabled;
     [ObservableProperty] private string clears = "1";
-    public string[] TargetModes { get; } = { "通关次数", "尝试次数" };
-    [ObservableProperty] private string targetMode = "通关次数";
+    [ObservableProperty] private bool usesLegacyAttemptTarget;
+    internal string Mode => UsesLegacyAttemptTarget ? "attempts" : "clears";
+    [RelayCommand] private void SwitchToClearTarget() => owner.SwitchToClearTarget(this);
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRosterWarning))]
     private string rosterWarning = "";
