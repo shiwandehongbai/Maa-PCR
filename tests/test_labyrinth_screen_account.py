@@ -233,6 +233,35 @@ def test_unproven_departure_rewards_preserve_the_popup(monkeypatch):
         account._leave_opening_or_map(object(), 'departure_reward')
 
 
+def test_verified_king_guild_reward_leaves_through_the_empty_opening_once(monkeypatch):
+    from pcr_maa.labyrinth import screen_guild_entry
+
+    reward = dict(scene='opening', opening_step='departure_reward', guild_id=4, actual_guild_id=4,
+                  departure_rewards={'mark': 1, 'relic': 1}, added_relic_ids=[40004])
+    monkeypatch.setattr(screen_guild_entry, 'probe', lambda _: reward)
+    steps = []
+    monkeypatch.setattr(screen_guild_entry, 'dispatch', lambda _, action, before: steps.append(action))
+    monkeypatch.setattr(account, '_click', lambda _, node: steps.append(('click', node)))
+    monkeypatch.setattr(account, '_wait', lambda _, node: steps.append(('observe', node)))
+    assert account._leave_opening_or_map(object(), 'departure_reward') == 'labyrinth_home'
+    assert steps == [dict(type='opening_departure_reward_close', guild_id=4), ('observe', account._OPENING),
+                     ('click', account._OPENING_MAP), ('observe', account._MAP),
+                     ('click', account._MAP_BACK), ('observe', 'LabyClientResumeHomeObserved')]
+
+
+@pytest.mark.parametrize('reward_change', [dict(added_relic_ids=[40005]), dict(added_relic_ids=[]),
+                                          dict(guild_id=3), dict(departure_rewards={'mark': 1})])
+def test_unproven_king_guild_reward_never_closes(monkeypatch, reward_change):
+    from pcr_maa.labyrinth import screen_guild_entry
+
+    reward = dict(scene='opening', opening_step='departure_reward', guild_id=4, actual_guild_id=4,
+                  departure_rewards={'mark': 1, 'relic': 1}, added_relic_ids=[40004])
+    monkeypatch.setattr(screen_guild_entry, 'probe', lambda _: dict(reward, **reward_change))
+    monkeypatch.setattr(screen_guild_entry, 'dispatch', lambda *_: pytest.fail('unverified close'))
+    with pytest.raises(BatchStopped, match='screen_account_requires_logged_menu'):
+        account._leave_opening_or_map(object(), 'departure_reward')
+
+
 @pytest.mark.parametrize('mismatch', [None, 'idle', 'other_ticket', 'other_guild', 'missing_entry'])
 def test_granted_opening_character_resumes_only_with_original_paid_ticket(monkeypatch, mismatch):
     from pcr_maa.labyrinth import screen_entry
