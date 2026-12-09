@@ -41,6 +41,32 @@ def _story_identity(recognition):
     return identity
 
 
+def _hard_locked_map_name(navigation):
+    lock_nodes = [node for node in navigation['nodes']
+                  if node['name'] == 'EventHardLocked' and node['completed']]
+    if len(lock_nodes) != 1:
+        return None
+    detail = lock_nodes[0].get('recognition')
+    for name in ('EventNormalMapGuard', 'EventNormalMapName'):
+        if not isinstance(detail, list):
+            return None
+        matches = [node for node in detail if isinstance(node, dict) and node.get('name') == name]
+        if len(matches) != 1:
+            return None
+        detail = matches[0].get('detail')
+    words = detail.get('filtered') if isinstance(detail, dict) else None
+    if (not isinstance(words, list) or not words or not isinstance(words[0], dict)
+            or any(word != words[0] for word in words[1:])):
+        return None
+    # Batch OCR may repeat the same result with identical text, confidence and box.
+    text, score = words[0].get('text'), words[0].get('score')
+    if isinstance(text, str) and type(score) in (float, int) and .9 <= score <= 1:
+        name = re.sub(r'\s+', '', text)
+        if len(name) >= 2:
+            return name
+    return None
+
+
 class StoryEventNavigation(CustomRecognition):
     def __init__(self):
         super().__init__()
@@ -355,6 +381,7 @@ class NativeEvent(NativePreset):
         self.map_name = None
         self.original_view = None
         self.closed_adventure_verified = False
+        self.hard_locked_map = None
         self.closed_home_notice = None
         self.event_identity = None
         self._event_identity_lost = False
@@ -471,6 +498,17 @@ class NativeEvent(NativePreset):
                 return dict(native_ok=True, event_verified=False, list_complete=False, rows=[],
                             availability='closed', closed_verified=True, navigation=navigation,
                             daily_complete=False)
+            if (completed(navigation, 'EventHardLocked')
+                    and (self.start == 'event' or completed(navigation, 'EventEnter'))
+                    and not completed(navigation, 'StoryEventOpenQuests')):
+                # From home, EventEnter already matched the requested tile on its action frame.
+                # A direct CLI start has no explicit target and identifies the current legacy map.
+                self.hard_locked_map = _hard_locked_map_name(navigation)
+                if self.hard_locked_map:
+                    return dict(native_ok=True, event_verified=False, list_complete=False, rows=[],
+                                availability='hard_locked', hard_locked_verified=True,
+                                hard_locked_map=self.hard_locked_map,
+                                navigation=navigation, daily_complete=False)
             if not completed(navigation, 'EventListReady'):
                 return dict(native_ok=False, event_verified=False, list_complete=False, rows=[],
                             incomplete_reason='entry_unknown_or_not_supported', navigation=navigation,
@@ -580,6 +618,7 @@ class NativeEvent(NativePreset):
                         self.entered = self._navigation_attempted = False
                         self.map_name = self.original_view = None
                         self.closed_adventure_verified = False
+                        self.hard_locked_map = None
                 return result
         finally:
             self.event_identity = None  # next read must independently bind the current event
@@ -591,12 +630,31 @@ class NativeEvent(NativePreset):
             from .activity_navigation import return_home
             self.home_receipt = return_home(self.tasker)
             return completed(self.home_receipt, 'ObserveHome')
+        if self.hard_locked_map:
+            return self._locked_map_home()
         if self.original_view == 'all':
             if not completed(native.run(self.tasker, 'EventRestoreView',
                                         reset_hits=('EventRestoreToggle',)), 'EventAllReady'):
                 return False
         return completed(native.run(self.tasker, 'EventReturnHome',
                                     reset_hits=('EventListCancel', 'EventMapHome')), 'ObserveHome')
+
+    def _locked_map_home(self):
+        resource = self.tasker.resource
+        name = 'EventNormalMapName'
+        saved = resource.get_node_data(name)
+        if not isinstance(saved, dict):
+            raise RuntimeError('Cannot snapshot locked event map recognition')
+        expected = r'^\s*' + r'\s*'.join(re.escape(char) for char in self.hard_locked_map) + r'\s*$'
+        try:
+            if not resource.override_pipeline({name: {'expected': expected}}):
+                raise RuntimeError('Cannot bind locked event map recognition')
+            self.home_receipt = native.run(self.tasker, 'EventHardLockedReturn',
+                                           reset_hits=('EventHardLockedHome',))
+            return completed(self.home_receipt, 'ObserveHome')
+        finally:
+            if not resource.override_pipeline({name: saved}):
+                raise RuntimeError('Cannot restore locked event map recognition; root must stop')
 
     def _closed_adventure(self, entry):
         resource = self.tasker.resource

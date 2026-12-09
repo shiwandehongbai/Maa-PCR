@@ -332,6 +332,7 @@
       "StoryEventOpenQuests",
       "EventOpenQuests",
       "EventMapRead",
+      "EventHardLocked",
       "EventSwitchHard"
     ],
     "timeout": 30000,
@@ -348,6 +349,7 @@
       "StoryEventOpenQuests",
       "EventOpenQuests",
       "EventMapRead",
+      "EventHardLocked",
       "EventSwitchHard"
     ],
     "timeout": 30000,
@@ -380,6 +382,7 @@
     "next": [
       "EventLoginRewardClose",
       "EventMapRead",
+      "EventHardLocked",
       "EventSwitchHard"
     ],
     "timeout": 30000,
@@ -1061,6 +1064,25 @@
       "UnknownStop"
     ]
   },
+  "EventHardLockedReturn": {
+    "next": ["EventHardLockedHome"],
+    "timeout": 30000,
+    "rate_limit": 250,
+    "on_error": ["UnknownStop"],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "EventHardLockedHome": {
+    "recognition": "And",
+    "all_of": ["ReturnHomeControl", "EventHardLocked"],
+    "action": "Click",
+    "target": true,
+    "max_hit": 1,
+    "post_delay": 600,
+    "timeout": 30000,
+    "on_error": ["UnknownStop"],
+    "next": ["ReturnHomeGate"]
+  },
   "EventFilterAll": {
     "recognition": "OCR",
     "roi": [
@@ -1466,6 +1488,38 @@
     ],
     "next": []
   },
+  "EventHardLockLeft": {
+    "recognition": "ColorMatch",
+    "roi": [1107, 110, 10, 13],
+    "method": 4,
+    "lower": [170, 145, 65],
+    "upper": [255, 250, 165],
+    "count": 88
+  },
+  "EventHardLockRight": {
+    "recognition": "ColorMatch",
+    "roi": [1132, 110, 10, 13],
+    "method": 4,
+    "lower": [170, 145, 65],
+    "upper": [255, 250, 165],
+    "count": 88
+  },
+  "EventHardLockKeyhole": {
+    "recognition": "ColorMatch",
+    "roi": [1117, 108, 13, 21],
+    "method": 4,
+    "lower": [0, 0, 0],
+    "upper": [96, 68, 55],
+    "count": 85
+  },
+  "EventHardLocked": {
+    "recognition": "And",
+    "all_of": ["EventHardLockLeft", "EventHardLockRight", "EventHardLockKeyhole", "EventNormalMapGuard"],
+    "action": "DoNothing",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
   "EventSwitchHard": {
     "recognition": "And",
     "all_of": [
@@ -1487,7 +1541,8 @@
   "EventHardGate": {
     "next": [
       "EventLoginRewardClose",
-      "EventMapRead"
+      "EventMapRead",
+      "EventHardLocked"
     ],
     "timeout": 30000,
     "rate_limit": 250,
@@ -1624,6 +1679,7 @@
       "StoryEventRetryOpenQuests",
       "EventOpenQuests",
       "EventMapRead",
+      "EventHardLocked",
       "EventSwitchHard"
     ],
     "timeout": 30000,
