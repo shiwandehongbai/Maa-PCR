@@ -6,6 +6,8 @@
         <GenerateDocumentationFile>True</GenerateDocumentationFile>
         <RootNamespace>SukiUI</RootNamespace>
         <Version>5.0.4</Version>
+        <!-- Keep an unchanged SukiUI assembly out of file-level update packages. -->
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <FileVersion>2.0.0</FileVersion>
         <AssemblyVersion>2.0.0</AssemblyVersion>
         <UserSecretsId>712f85e4-12d3-41b0-a417-5714a113666f</UserSecretsId>

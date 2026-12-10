@@ -1,3 +1,4 @@
+from hashlib import sha256
 from types import SimpleNamespace
 
 import numpy as np
@@ -6,6 +7,15 @@ from maa.custom_recognition import CustomRecognition
 
 from pcr_maa import frame_recognition, native
 from pcr_maa.replay import SavedImages
+
+
+def test_frame_pixel_digest_matches_previous_c_order_bytes():
+    image = np.arange(60, dtype=np.uint8).reshape(4, 5, 3)
+    transformed = (image, image[:, ::2], image[::-1], image.transpose(1, 0, 2),
+                   np.asfortranarray(image), image.astype(np.int16))
+    for view in transformed:
+        assert frame_recognition.frame_pixel_sha256(view) == sha256(view.tobytes()).hexdigest()
+    assert frame_recognition.frame_pixel_sha256(image) != frame_recognition.frame_pixel_sha256(image + 1)
 
 
 @pytest.mark.parametrize(('loaded', 'bindings', 'supported'), [

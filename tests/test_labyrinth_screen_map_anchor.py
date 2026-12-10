@@ -29,6 +29,37 @@ def test_anchor_requires_actor_and_separate_platform_on_same_frame(anchor):
     assert _occupied(frame, anchor.actors, anchor.front) is None
 
 
+def test_jun_requires_one_occupied_platform(anchor):
+    frame = np.zeros((720, 1280, 3), np.uint8)
+    pose = anchor.actors['jun'][0]
+    frame[274:359, 257:324] = pose
+    assert _occupied(frame, anchor.actors, anchor.front) is None
+    frame[394:431, 222:357] = anchor.front
+    assert _occupied(frame, anchor.actors, anchor.front) == ('jun', [215, 262, 149, 166])
+    frame[274:359, 647:714] = pose
+    frame[394:431, 612:747] = anchor.front
+    assert _occupied(frame, anchor.actors, anchor.front) is None
+
+
+@pytest.mark.parametrize('foreground', ['aligned', 'helmet', 'armour', 'misaligned'])
+def test_jun_on_cleared_platform_requires_aligned_foreground(anchor, foreground):
+    frame = np.zeros((720, 1280, 3), np.uint8)
+    patch = frame[166:275, 249:332]
+    patch[:] = np.random.default_rng(41).integers(0, 256, size=patch.shape, dtype=np.uint8)
+    pose = anchor.actors['jun'][0]
+    if foreground in ('aligned', 'helmet', 'misaligned'):
+        patch[14:42, 34:62] = pose[9:37, 26:54]
+    if foreground in ('aligned', 'armour'):
+        patch[44:60, 38:62] = pose[39:55, 30:54]
+    if foreground == 'misaligned':
+        patch[46:62, 39:63] = pose[39:55, 30:54]
+    assert not _actor_matches(patch, pose, 'jun')
+    assert _occupied(frame, anchor.actors, anchor.front) is None
+    frame[294:331, 222:357] = anchor.front
+    expected = ('jun', [215, 162, 149, 166]) if foreground == 'aligned' else None
+    assert _occupied(frame, anchor.actors, anchor.front) == expected
+
+
 @pytest.mark.parametrize('foreground', ['aligned', 'face', 'sword', 'misaligned'])
 def test_pecorine_on_changed_backdrop_requires_aligned_foreground_and_platform(anchor, foreground):
     frame = np.zeros((720, 1280, 3), np.uint8)

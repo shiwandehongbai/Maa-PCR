@@ -31,6 +31,25 @@ DEPARTURE_WORDS = [
 ]
 
 
+def test_king_guild_departure_reads_one_wrapped_mark_in_its_reward_row():
+    # The OCR result can return the continuation before its first line.
+    words = [('信仰骑士×1', [454, 353, 122, 28]), ('记×1', [454, 238, 58, 24]),
+             ('【王宫骑士团（NIGHTMARE）】的选择印', [465, 215, 415, 19]), *DEPARTURE_WORDS[2:]]
+    view = guild.classify(words, None)
+    assert view['actual_guild_id'] == 4 and view['added_relic_ids'] == [40004]
+    assert guild._action_box(dict(type='opening_departure_reward_close', guild_id=4), view)
+    assert guild._action_box(dict(type='opening_departure_reward_close', guild_id=3), view) is None
+
+    ascii_brackets = words.copy()
+    ascii_brackets[2] = ('[王宫骑士团(NIGHTMARE)]的选择印', words[2][1])
+    assert guild.classify(ascii_brackets, None) == view
+
+    assert guild.classify(words + [DEPARTURE_WORDS[1]], None) is None
+    assert guild.classify([words[0], ('记×2', words[1][1]), *words[2:]], None) is None
+    assert guild.classify([words[0], ('记×1', [500, 238, 54, 22]), *words[2:]], None) is None
+    assert guild.classify([DEPARTURE_WORDS[0], *words[1:]], None) is None
+
+
 def test_departure_reward_names_the_actual_guild_and_closes_only_that_guild():
     view = guild.classify(DEPARTURE_WORDS, None)
     assert view['guild_id'] == view['actual_guild_id'] == 3 and view['departure_rewards'] == {'mark':1,'oath':1}
@@ -41,6 +60,22 @@ def test_departure_reward_names_the_actual_guild_and_closes_only_that_guild():
     assert guild._action_box(close, view) == [606,620,62,35]
     assert guild._action_box(dict(close, guild_id=1), view) is None
     assert not guild.reconcile(close, view, view)
+
+
+def test_complete_departure_mark_ignores_unrelated_text_but_rejects_two_complete_marks():
+    extra_box = [454, 248, 126, 24]
+    view = guild.classify(DEPARTURE_WORDS, None)
+    assert guild.classify([*DEPARTURE_WORDS, ('获得奖励', extra_box)], None) == view
+    assert guild.classify([*DEPARTURE_WORDS, (DEPARTURE_WORDS[1][0], extra_box)], None) is None
+    assert guild.classify([*DEPARTURE_WORDS, ('【未知公会】的选择印记×1', extra_box)], None) is None
+
+
+def test_complete_departure_mark_cannot_override_independent_wrapped_guild_evidence():
+    words = [('【美食殿堂】的选择印记×1', DEPARTURE_WORDS[1][1]), *DEPARTURE_WORDS[2:]]
+    assert guild.classify(words, None)['actual_guild_id'] == 1
+    words.extend([('【王宫骑士团（NIGHTMARE）】的选择印', [465, 215, 415, 19]),
+                  ('记×1', [454, 238, 58, 24])])
+    assert guild.classify(words, None) is None
 
 
 @pytest.mark.parametrize('index,replacement', [(0, '美食殿堂誓约×1'), (0,'联恋救济院誓约×2'),

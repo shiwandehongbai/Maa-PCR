@@ -32,6 +32,7 @@ SKIP_REASONS = {
     'skipped_insufficient_stamina': '体力不足，安全跳过（日目标未满）',
     'skipped_insufficient_tickets': '券不足，安全跳过（日目标未满）',
     'skipped_event_unavailable': '限时活动未开放，已安全跳过',
+    'skipped_event_hard_locked': '活动困难关卡未解锁，已跳过',
     'skipped_no_selection': '未勾选活动关卡，已跳过',
     'skipped_not_cleared': '所选关卡未解锁或未达到扫荡条件，已跳过',
     'skipped_no_attempts': '今日可用次数已用完，日目标未满',
@@ -370,9 +371,7 @@ def _validate_report(directory, report, *, legacy_projection=False):
             if step['status'] not in ('not_run', 'running'):
                 require(_timestamp(step['finished_at']))
                 require(step['finished_at'] >= step['started_at'])
-            if step['status'] in ('executed', 'complete', 'partial', 'skipped_goal_met', 'skipped_disabled',
-                                  'skipped_insufficient_stamina', 'skipped_insufficient_tickets',
-                                  'skipped_event_unavailable', 'skipped_no_selection', 'skipped_not_cleared', 'skipped_no_attempts'):
+            if step['status'] in ('executed', 'complete', 'partial') or step['status'] in SKIP_REASONS:
                 result = step['result']
                 if compact:
                     if step['status'] == 'executed' or result.get('consumption_sent') is True:
@@ -804,6 +803,12 @@ def _status(name, result, *, exit_page='home'):
     if name == 'event' and outcome == 'skipped_no_selection':
         from .event import assess_event
         if (result.get('consumption_sent') is False and result.get('settlement_verified') is False
+                and assess_event(result.get('reading', {}), result.get('count_context')) == outcome):
+            return outcome
+    if name == 'event' and outcome == 'skipped_event_hard_locked':
+        from .event import assess_event
+        if (result.get('consumption_sent') is False and result.get('settlement_verified') is False
+                and result.get('goal_complete') is False and result.get('daily_complete') is False
                 and assess_event(result.get('reading', {}), result.get('count_context')) == outcome):
             return outcome
     if (name in ('event', 'abyss') and outcome == 'skipped_event_unavailable'

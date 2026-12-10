@@ -54,6 +54,36 @@ def test_djeeta_six_star_and_kanna_keep_separate_identities():
             assert result.trusted and result.character_id==icon_id[:4]
             assert result.variant==icon_id[4:]
 
+
+def test_matcher_prefilters_coarse_rows_without_changing_scores(monkeypatch):
+    matcher = IconMatcher()
+    index = next(i for i, entry in enumerate(matcher.entries) if entry['unit_icon_id'] == '105761')
+    attribute = matcher.entries[index]['attribute']
+    frame = np.zeros((720, 1280, 3), np.uint8)
+    frame[206:322, 206:322] = cv2.resize(matcher.images[index][..., ::-1], (116, 116))
+    scores = matcher._scores
+    calls = []
+
+    def observe(frame, box, mask, width, *, _prepared=None, _indices=None):
+        result = scores(frame, box, mask, width, _prepared=_prepared, _indices=_indices)
+        if width == 12:
+            full = scores(frame, box, mask, width, _prepared=_prepared)
+            assert _indices is not None
+            assert result.shape == full.shape
+            assert result[_indices].tobytes() == full[_indices].tobytes()
+            calls.append(_indices.tolist())
+        return result
+
+    monkeypatch.setattr(matcher, '_scores', observe)
+    box = (206, 206, 116, 116)
+    matcher.match(frame, box, attribute=attribute, roster=['1057', '1701'])
+    matcher.match(frame, box, attribute=attribute, roster=['9999'])
+    matching_attribute = [i for i, entry in enumerate(matcher.entries)
+                          if entry['attribute'] in (None, attribute)]
+    assert calls == [[i for i in matching_attribute if matcher.entries[i]['character_id'] in ('1057', '1701')],
+                     matching_attribute]
+
+
 def test_incomplete_facts_are_zero_none_not_whole_pool_veto():
     base=load_optimizer();tank=copy.deepcopy(base.profiles['1075'].data)
     tank.update(position=100,roleClass='掩护者',functions=dict(reliableVanguard=100,selfSustain=100))

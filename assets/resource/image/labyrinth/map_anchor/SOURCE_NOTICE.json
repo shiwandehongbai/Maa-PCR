@@ -114,6 +114,13 @@
       "held_out_fixture": "tests/data/labyrinth-saren-dark-fork-20261128.png"
     },
     {
+      "file": "actor_jun.png",
+      "sha256": "f3edc62a5eece96fa3c8e036585091065d9ba3905412a1efab9395fa381b22d0",
+      "crop": [257, 274, 67, 85],
+      "source": "CN client, guild 4 difficulty 5, area 1 opening map, 2026-12-09. Jun stands on the occupied platform after the opening unit choices.",
+      "original_frame_sha256": "902dbe912e778942acd843b11e304dbb4b8138a3ba5e039afa2e14d98016326b"
+    },
+    {
       "file": "actor_labyrista.png",
       "sha256": "2e855d473d476a27785e49c54f5c830418981887a571ae6d1b97f866f89399a8",
       "crop": [
@@ -135,6 +142,21 @@
       "source": "CN client area 5 map, dragon sprite over the left side of the active boss platform, 2026-11-04.",
       "original_frame_sha256": "56c48ab59d2536182b8b89e380a0782303491b86e50504fcaca7f5e3803901a3",
       "held_out_fixture": "tests/data/labyrinth-boss-dragon-20261104-2.png"
+    },
+    {
+      "file": "boss_green_dragon_jaw.png",
+      "sha256": "7fdee2f72d0d73e4730b007a27bff9c26fe4f1bb2ae2ec9c4b2a3fc424d64a0c",
+      "crop": [461, 354, 40, 33],
+      "source": "CN client, guild 4 difficulty 5 final area, 2026-12-09. A green dragon jaw overlaps the active platform's horizontal bridge.",
+      "original_frame_sha256": "870c3d736258af9216b13425d861a8fb9c09f5f3fda58e2b5853c4038ae66e1d"
+    },
+    {
+      "file": "boss_green_dragon_jaw_open.png",
+      "sha256": "1ff03d0b4bbde606fbb2ec87cb7f38877a4a58a6cd1ceaee1d89e1e535aaa8c6",
+      "crop": [461, 354, 40, 33],
+      "source": "CN client, same guild 4 final-area map, 2026-12-09. The open jaw is a second animation frame of the overlapping green dragon.",
+      "capture_sha256": "8452789611d3e4b8c2e66ad575f64ed149d642db967afe4f0b528e15210efdaf",
+      "original_frame_sha256": "0146388f074b12fd83b7d183725be2288273efa523eb32e98282684fad7c47f2"
     }
   ],
   "privacy": "The crops contain only character, monster, platform, pillar or coin artwork. No player name, identifier, account data, inventory or coin amount is shown.",

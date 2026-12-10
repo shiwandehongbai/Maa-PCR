@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "status": "passed",
-  "revision": 105,
-  "expected_version": "v0.2.17",
-  "verified_at_utc": "2026-12-09T07:21:56.271419+00:00",
-  "base_release_manifest_sha256": "2bcc9a6d857e1351084c561b2fefde76a2be9db6ded33a90534fc4a283a2ec38",
-  "accepted_owned_payload_sha256": "4e9405fbfbaa0485fc7a9a2613b923d4756735cf095b925df7362fa1ec5c21c1",
-  "accepted_staging_manifest_sha256": "64324b93a0edb031e890c7a61c1882801465868a2bedfcbc118942fc07d1c42a",
+  "revision": 106,
+  "expected_version": "v0.2.18",
+  "verified_at_utc": "2026-12-10T05:52:13.382262+00:00",
+  "base_release_manifest_sha256": "e19dc6f09f9fb5d3ef923f1dae61e9a518887e57b901dca8486d34ab8619013c",
+  "accepted_owned_payload_sha256": "2d987c49254bde6a136c0ffcae226a4f5770e959d3247d0b09006d72205aa344",
+  "accepted_staging_manifest_sha256": "ffd1ebdf679ae4cbd18d4623d12b022e795cf8077e807def878a1ddf880d4b1e",
   "accepted_ci_artifact": {
     "repository": "shiwandehongbai/Maa-PCR",
-    "run_id": 48244143712,
+    "run_id": 48476109835,
     "run_attempt": 1,
-    "artifact_id": 16257707870,
-    "source_commit": "db81efb6210996c6aa44a74d87af5d69057f6fc6",
+    "artifact_id": 16369733628,
+    "source_commit": "a9cfa515fe104d303427adce4115861e2ef820ec",
     "runtime_archive": {
-      "name": "Maa-PCR-v0.2.17-win-x64.zip",
-      "size": 381452736,
-      "sha256": "a162ab0ef471ca1af7f41a75abf505fd4845e80f9abd2bc65206185ad298bfc5"
+      "name": "Maa-PCR-v0.2.18-win-x64.zip",
+      "size": 381479917,
+      "sha256": "a7320dc6fb676d1f2b9d5c34d340a4cf4ed922ad5a669df4885d8b7af3d27445"
     }
   },
   "offline_tests_passed": true,
@@ -25,7 +25,7 @@
   "gui_verified": true,
   "clean_build_verified": true,
   "public_tests": {
-    "passed": 10333,
+    "passed": 10421,
     "skipped": 461,
     "failed": 0,
     "errors": 0
@@ -38,9 +38,10 @@
   },
   "release_scope": {
     "pull_requests": [
-      100
+      101,
+      102
     ],
-    "base_upgrade": "v0.2.16",
+    "base_upgrade": "v0.2.17",
     "upgrade_routes": [
       "delta",
       "full"
@@ -48,30 +49,35 @@
     "fixture_files_preserved_per_route": 6,
     "legacy_ready_restored": true
   },
+  "suki_ui_transition": {
+    "r105_sha256": "6b03fee632860631a32a48da5b5d7e9fd68aa6a01fb7ce9df7f48b94a315363d",
+    "r106_sha256": "fa966421c500b077c81eeb41414a4c8efd36ebc6f0e7026c4632acec15d9addd",
+    "included_in_first_patch": true
+  },
   "limits": [
     "Both upgrade routes and rollbacks used synthetic state on isolated Windows copies.",
     "GUI validation used the settings-only diagnostic. The legacy READY batch was read without starting it."
   ],
   "receipts_sha256": {
-    "run.json": "f28c04f0bd4c9d5d3926ddac37566d8798a69fc62bc991e3d569547601d9b8d1",
-    "artifact.json": "cfc3dd97bba236b6a0456bb2099924a4fd73e8b2f0c7879958156baa185f8a2b",
-    "ci/build/BUILD_RECEIPT.json": "24103a394ed6c3cd028d3758cc073e2fd71dfd486ec60a0088df9b9ac562dcd7",
-    "ci/public-tests.xml": "2b26afd1fc20ae07a482f1b73b6164a53549e64715d00aa657bd845baf7b86c9",
-    "ci/bundled-runtime.xml": "928c57200cb1f775951fa07a26a2b5e6535a59f3f76a4501059991eed0692ddf",
-    "delta/private-before.json": "000a3fd49b857cf8167f18130c9bbe05d9fa06badcbd5d3b8b4617f4dced01c6",
-    "delta/rollback.json": "552d01f662530b3343a48b48a766c3f846f366e4670a5a42271cc8bec436263f",
-    "delta/upgrade.json": "be952a0934ed56cdc26a2dda649fb3bc194a0d63f64aeebed6e0cdbcd42ceed0",
-    "delta/gui.json": "f25f9d168ccf576bf6763f20b11b2c6cacac57ad62be8a45eb6fdf675ba49912",
+    "run.json": "505118c26c9f8abc846a95836d14ba47b1d6949210700423c7d9ed1eea1fe895",
+    "artifact.json": "35d9956316409711f5a917b355465e2b33d1542be358c3d2cc9133cc38392b37",
+    "ci/build/BUILD_RECEIPT.json": "9eaa0a2947c3611693c0a01cb559275bcfdc83f14db84fd9da80937be61a7f17",
+    "ci/public-tests.xml": "36527a76af83773662d433c4f5a36495c51642614c49ac91dc65e2c138eafb3c",
+    "ci/bundled-runtime.xml": "0826d6e9ac5904d516b4a7b20e40bc121b98a03db78958f2d3989270fbaae9cf",
+    "delta/private-before.json": "8c656dbdf720f77946b060c1530ee33eae2dee47362bb2f8734db64277f74feb",
+    "delta/rollback.json": "cac8366eb001137e9169fcb2f67c808f5c4aac9f95d64f2b01e2b145be23ff2d",
+    "delta/upgrade.json": "4603d8834f462cc36131b0dad7aab5647a92fc22622e9dec3246b41f35776f9a",
+    "delta/gui.json": "06027923561087e9658da4c754f0653d1ca881813561e8ac3880507a66b384fa",
     "delta/legacy-restore.json": "fbbbaa8b359df43dfe060d864bd9c24c16e5d3f18fce6d70723f118f5c8e2e9f",
-    "full/private-before.json": "8cf3f944b596ef57166a150545053b44d07063ba6a620a0eca55aed84ae807a3",
-    "full/rollback.json": "552d01f662530b3343a48b48a766c3f846f366e4670a5a42271cc8bec436263f",
-    "full/upgrade.json": "6c32ea5addf561826432665e1c59f8817860c1be0a978029fb4cd114a04d9c8b",
-    "full/gui.json": "abfa9f2bff3fe965fb3e104fdfaf0ddbd8903269aa0a20f517faa36e25d13007",
+    "full/private-before.json": "fbc6dff7092e0abba091d472cefe5f59f3fc16a5ce66d5b0a887d52c7a999bb1",
+    "full/rollback.json": "cac8366eb001137e9169fcb2f67c808f5c4aac9f95d64f2b01e2b145be23ff2d",
+    "full/upgrade.json": "c26168311f7fef2949efed2c2076f76882beffee2c62c36914e644aad2905203",
+    "full/gui.json": "dc36cb2cde43f5a032328f818e8bc1b83aa4ddef9377df0abd2c973d78f714f1",
     "full/legacy-restore.json": "fbbbaa8b359df43dfe060d864bd9c24c16e5d3f18fce6d70723f118f5c8e2e9f"
   },
   "upgrade_qa": {
-    "run_id": 48250811392,
-    "artifact_id": 16258317887,
-    "evidence_sha256": "4c1c18385dcbce7722143351ecedcdcabcbc8d92218153ce97d28015a6199c58"
+    "run_id": 48482254977,
+    "artifact_id": 16371230999,
+    "evidence_sha256": "4b5eeaa3a08d26c2f7b8c9ee8a42687654ef40e7edfd59290bef0949228d01bd"
   }
 }

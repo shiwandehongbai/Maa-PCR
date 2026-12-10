@@ -8,6 +8,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="PCR 国服：查看扫荡预设（完整日常未交付）")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("doctor", help="离线真实 Maa 库/资源/Tasker 检查")
+    timeline = sub.add_parser('analyze-native-timeline', help='从本地 Maa 日志分析单进程时间占用')
+    timeline.add_argument('logs', nargs='+', help='原生日志路径，按轮转顺序从旧到新排列')
+    timeline.add_argument('--pid', type=int, required=True)
+    timeline.add_argument('--start', required=True, help='窗口起点（使用日志本地时间）')
+    timeline.add_argument('--end', required=True, help='窗口终点（使用日志本地时间）')
+    timeline.add_argument('--include-intervals', action='store_true', help='输出不重叠的毫秒区间')
     onekey_parser = sub.add_parser('schedule-onekey', help='独立日程一键候选；默认保存帧只读预检')
     onekey_parser.add_argument('--image', help='本地保存帧；零连接、零输入，不证明当前现场')
     onekey_parser.add_argument('--game-day', help='北京时间05:00划分的游戏日 YYYY-MM-DD；不证明服务端刷新')
@@ -94,6 +100,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.command:
         parser.print_help()
+        return 0
+    if args.command == 'analyze-native-timeline':
+        from .native_timeline import analyze_native_timeline
+        try:
+            result = analyze_native_timeline(args.logs, pid=args.pid, start=args.start, end=args.end,
+                                             include_intervals=args.include_intervals)
+        except (OSError, ValueError, EOFError) as exc:
+            timeline.error(str(exc))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     if args.command == 'supported-control':
         from .supported_daily import CONTROL_ERRORS, inspect_run, request_stop
@@ -253,7 +268,8 @@ def main(argv=None):
             print(json.dumps(result | {'receipt': str(receipt)}, ensure_ascii=False, indent=2))
             ok = result['outcome'] == 'ready_not_executed' or (result['outcome'] in (
                 'preview_complete', 'executed', 'skipped_goal_met', 'skipped_insufficient_stamina',
-                'skipped_insufficient_tickets', 'skipped_no_selection') and result.get('home_verified') is True)
+                'skipped_insufficient_tickets', 'skipped_no_selection',
+                'skipped_event_hard_locked') and result.get('home_verified') is True)
             return 0 if ok else 2
         elif args.command == 'claim-rewards':
             from .device import navigate

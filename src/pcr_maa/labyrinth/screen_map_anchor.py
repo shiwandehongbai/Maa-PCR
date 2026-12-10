@@ -1,10 +1,10 @@
 """Observe the occupied platform and its visibly illuminated outgoing bridges."""
-from hashlib import sha256
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+from ..frame_recognition import frame_pixel_sha256
 from .area import area_pipeline, CURRENT_ROI, TOTAL_ROI, LABEL_ROI, _rows, _word
 from .node_pixels import NodePixels
 from .partial_map import PartialMapFailure, _area
@@ -53,6 +53,10 @@ def _actor_matches(patch, pose, name, *, front_matched=False):
         # A different map backdrop can lower the full-pose score despite a
         # clear leader above a matched platform face.
         return _paired_pose_matches(patch, pose, (3,54,20,61,.90), (24,85,13,57,.85))
+    if name == 'jun' and front_matched:
+        # The cleared-node effect shows through the area beside Jun. The
+        # helmet and upper armour still align above the same platform.
+        return _paired_pose_matches(patch, pose, (9,37,26,54,.93), (39,55,30,54,.93))
     if name not in ('saren', 'labyrista'):
         return False
     # Both pose crops include background beside the hair. When the camera pans
@@ -171,6 +175,7 @@ class ScreenMapAnchor:
             'pecorine': (_art('actor_pecorine.png'),),
             'hiyori': (_art('actor_hiyori.png'), _art('actor_hiyori_area4.png')),
             'saren': (_art('actor_saren.png'),),
+            'jun': (_art('actor_jun.png'),),
             'labyrista': (_art('actor_labyrista.png'),),
         }
         self.pecorine_sword_pose = _art('actor_pecorine_sword_extended.png')
@@ -294,4 +299,4 @@ class ScreenMapAnchor:
                           occlusion=boss_foot_occlusion(image, node, source)):
                 edges.append([actor_id, node['id']])
         return dict(region=region,current=actor_id,nodes=nodes,edges=edges,actor_template=actor_template,
-                    frame_sha256=sha256(image.tobytes()).hexdigest())
+                    frame_sha256=frame_pixel_sha256(image))

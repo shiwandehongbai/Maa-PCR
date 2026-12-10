@@ -165,6 +165,20 @@ def _owned_boss():
                 last_after=dict(scene='battle', handler='battle'))
 
 
+def _owned_encounter(kind):
+    progress = _owned_boss()
+    if kind != 'boss':
+        challenge = f'{kind}_challenge'
+        progress['challenge_kind'] = challenge
+        move = progress['move_target']
+        move.update(kind=kind, encounter=dict(kind=kind, scene=challenge, frame='b'*64))
+        move['map']['nodes'][1]['kind'] = kind
+        roster = ['1001', '1002', '1003']
+        progress['last_action'].update(page='battle', tables=[['1001']], roster=roster)
+        progress['last_before'].update(page='battle', team_mode='battle', roster=roster, selected=['1001'])
+    return progress
+
+
 def _retry_page(progress, *, verified=True, reroll=False):
     port, before, calls = observe('battle_defeat', controls=['RETRY', 'END'], progress=progress,
                                   ordinary_retry_verified=verified, same_frame=True)
@@ -234,10 +248,43 @@ def test_owned_boss_retry_rejects_uncertain_or_different_results(case):
     assert not calls
 
 
+@pytest.mark.parametrize('kind', ['normal', 'ex'])
+def test_single_battle_retry_requires_original_team_and_keeps_two_retries(kind):
+    from pcr_maa.labyrinth.screen_run import _advance
+
+    progress = _owned_encounter(kind)
+    port, before, calls = _retry_page(progress)
+    port.settings.strategy.boss_mode = 'single'
+    challenge = f'{kind}_challenge'
+    action = battle.choose(port, before, progress, None)
+    assert action == dict(type='retry_battle', challenge_kind=challenge, retry=1, failed_teams=[['1001']])
+    battle.dispatch(port, action, before)
+    assert calls == [('battle_defeat', 'retry_owned_boss')]
+    team = dict(scene='team', handler='battle', team_mode='battle')
+    assert battle.reconcile(action, before, team)
+    assert battle.reconcile(action, before, dict(scene=challenge, handler='battle', can_challenge=True))
+    assert not battle.reconcile(action, before, dict(scene='boss_challenge', handler='battle', can_challenge=True))
+    assert not battle.reconcile(action, before, dict(team, team_mode='boss'))
+    updated = _advance(progress, action, before, team)
+    assert updated['battle_started'] is False and updated['move_target']['battle_retry_count'] == 1
+    assert updated['move_target']['battle_retry_failed_teams'] == [['1001']]
+
+    team2 = dict(progress['last_before'], selected=['1002'])
+    start = dict(progress['last_action'], tables=[['1002']])
+    restarted = _advance(updated, start, team2, progress['last_after'])
+    assert battle.retry_action(before, restarted, port.settings.strategy) == dict(
+        action, retry=2, failed_teams=[['1001'], ['1002']])
+    for mismatch in (dict(restarted, last_before=dict(team2, selected=['1003'])),
+                     dict(restarted, move_target=dict(restarted['move_target'], battle_retry_count=2)),
+                     dict(restarted, last_action=progress['last_action'], last_before=progress['last_before'])):
+        assert battle.retry_action(before, mismatch, port.settings.strategy) is None
+
+
+@pytest.mark.parametrize('kind', ['boss', 'normal', 'ex'])
 @pytest.mark.parametrize('successor', [
     'formation', 'ambiguous', 'guard_miss', 'foreign_account', 'cold_ongoing', 'cold_pending', 'unverified_start',
 ])
-def test_boss_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, successor):
+def test_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, successor, kind):
     from pcr_maa.native import NativeInputNotSent
     from pcr_maa.labyrinth import screen_account
     from pcr_maa.labyrinth.config import Settings
@@ -248,13 +295,16 @@ def test_boss_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, 
     binding = dict(server='cn', device='test-device', account_id=123)
     settings = Settings.parse(dict(version=1, difficulty=5, goals=[dict(guild_id=1, clears=1)]))
     store = ScreenRunStore(tmp_path, binding, settings.payload())
-    progress = _owned_boss()
+    progress = _owned_encounter(kind)
+    start_action = progress['last_action']
+    page = start_action['page']
+    retry_scope = 'boss' if kind == 'boss' else 'battle'
     initial = progress if successor == 'cold_ongoing' else dict(
-        progress, battle_started=False, last_action=dict(type='enter_challenge', challenge_kind='boss_challenge'))
+        progress, battle_started=False, last_action=dict(type='enter_challenge', challenge_kind=f'{kind}_challenge'))
     store.update(dict(initial, run_id=store.run_id))
     if successor == 'cold_pending':
-        store.begin(progress['last_action'], dict(progress['last_before'], page='boss', tab=3,
-                                                   selected=['1003'], frame='d' * 64))
+        store.begin(progress['last_action'], dict(progress['last_before'], page=page, tab=3,
+                        selected=progress['last_action']['tables'][-1], frame='d' * 64))
     original = store.state
     starts, attempts = [], []
     elapsed = [0]
@@ -280,7 +330,7 @@ def test_boss_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, 
             if successor not in ('cold_ongoing', 'cold_pending') and not starts:
                 return dict(progress['last_before'], frame='d' * 64)
             if attempts and successor == 'formation':
-                return dict(scene='team', handler='battle', team_mode='boss', frame='f' * 64)
+                return dict(scene='team', handler='battle', team_mode=page, frame='f' * 64)
             self.last_scene = SimpleNamespace(kind='battle_defeat', payload=dict(
                 same_frame=True, ordinary_retry_verified=True, controls={'END': {}, 'RETRY': {}}))
             return dict(battle.observe(self, self.last_scene), handler='battle', frame='e' * 64)
@@ -288,12 +338,12 @@ def test_boss_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, 
         def choose_action(self, before, progress, decision):
             assert not attempts
             if before['scene'] == 'team':
-                return dict(type='start_battle', page='boss', tables=[['1001'], ['1002'], ['1003']])
+                return start_action
             return battle.choose(self, before, progress, decision)
 
         def dispatch(self, action, before):
             assert store.pending['action'] == action and store.pending['before'] == before
-            assert 'boss_retry_count' not in store.state['move_target']
+            assert f'{retry_scope}_retry_count' not in store.state['move_target']
             if action['type'] == 'start_battle':
                 starts.append(action)
                 entry = self.characters.namespace + 'StartOnce'
@@ -319,8 +369,11 @@ def test_boss_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, 
     port = Port()
     if successor in ('cold_ongoing', 'cold_pending'):
         continuation = screen_account.read_formation_continuation(port, tmp_path, tmp_path, 'cn', 'test-device')
-        assert continuation['binding'] == binding and continuation['run_id'] == store.run_id
-        assert continuation['observed']['scene'] == 'battle' and not attempts
+        if successor == 'cold_pending' and kind != 'boss':
+            assert continuation is None and not attempts
+        else:
+            assert continuation['binding'] == binding and continuation['run_id'] == store.run_id
+            assert continuation['observed']['scene'] == 'battle' and not attempts
     active = dict(binding, account_id=456) if successor == 'foreign_account' else binding
     with pytest.raises(BatchStopped) as stopped:
         run_screen_batch(port, None, store, settings, account_id=active['account_id'],
@@ -340,8 +393,8 @@ def test_boss_retry_requires_a_start_sent_and_observed_by_this_worker(tmp_path, 
     if successor == 'formation':
         assert str(stopped.value) == 'inspected_retry_settlement'
         assert store.pending is None and store.state['battle_started'] is False
-        assert store.state['move_target']['boss_retry_count'] == 1
-        assert store.state['move_target']['boss_retry_failed_teams'] == starts[0]['tables']
+        assert store.state['move_target'][f'{retry_scope}_retry_count'] == 1
+        assert store.state['move_target'][f'{retry_scope}_retry_failed_teams'] == starts[0]['tables']
     elif successor == 'ambiguous':
         assert str(stopped.value) == 'screen_pending_readback_unknown'
         assert store.pending['action']['type'] == 'retry_battle'

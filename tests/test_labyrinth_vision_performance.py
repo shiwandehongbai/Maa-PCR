@@ -1,4 +1,4 @@
-"""R53 same-frame reuse is numerically equivalent and skips only absent map counters."""
+"""Verify exact portrait sampling and skip only absent map counters."""
 from dataclasses import replace
 from types import SimpleNamespace as NS
 import json
@@ -45,6 +45,20 @@ def art_frame(matcher,index=0,box=(106,206,116,116)):
     return frame
 
 
+def test_reference_samples_equal_full_image_calculations(matcher):
+    rows = [0, len(matcher.images)-1]
+    rgb = matcher.images[rows].astype(np.int64)
+    lum = (rgb[..., 0]*299 + rgb[..., 1]*587 + rgb[..., 2]*114 + 500)//1000
+    for xr, yr, colors, luma, gradient in matcher.expected.values():
+        x, y = c._round(xr*127), 20+c._round(yr*79)
+        horizontal = np.abs(lum[:, y, np.minimum(x+1, 127)] - lum[:, y, np.maximum(x-1, 0)])
+        vertical = np.abs(lum[:, np.minimum(y+1, 99), x] - lum[:, np.maximum(y-1, 20), x])
+        np.testing.assert_array_equal(colors[rows], rgb[:, y, x, :])
+        np.testing.assert_array_equal(luma[rows], lum[:, y, x])
+        np.testing.assert_array_equal(gradient[rows], horizontal+vertical)
+    assert 'luminance' not in vars(matcher)
+
+
 @pytest.mark.parametrize('mask,attribute,roster',[
     (c.IconMask(),None,None),
     (c.IconMask(right=True,top_left=True,top_right=True,bottom_left=True,bottom_band=True),None,None),
@@ -65,15 +79,14 @@ def test_all_scores_order_rivals_variants_and_refine_equal_original(matcher,monk
         patch.setattr(matcher,'_scores',lambda *a,**kw:original_scores(matcher,*a,**kw))
         assert matcher.match(frame,box,**kwargs)==actual
         assert matcher.refine(frame,box,initial,fallback=(104,204,120,120),**kwargs)==refined
-    assert prepared['rgb'].dtype==prepared['lum'].dtype==np.int64
+    assert set(prepared)=={'frame'} and prepared['frame'] is frame
 
 
-def test_preprocessing_rejects_other_array_even_identical_pixels_and_never_crosses_calls(matcher):
+def test_sampling_rejects_other_array_even_identical_pixels_and_never_caches_frames(matcher):
     frame=art_frame(matcher);other=frame.copy();box=(106,206,116,116)
     prepared=dict(frame=frame);first=matcher.match(frame,box,_prepared=prepared)
-    rgb,lum=prepared['rgb'],prepared['lum']
     matcher.refine(frame,box,replace(first,trusted=False),_prepared=prepared)
-    assert prepared['rgb'] is rgb and prepared['lum'] is lum
+    assert set(prepared)=={'frame'} and prepared['frame'] is frame
     assert matcher.match(other,box)==first
     for call in (lambda:matcher.match(other,box,_prepared=prepared),
                  lambda:matcher.refine(other,box,first,_prepared=prepared),
@@ -102,15 +115,16 @@ def test_character_list_and_members_share_only_callback_frame(matcher,monkeypatc
     real=matcher.match;calls=[]
     def tracked(image,box,**kwargs):
         prepared=kwargs['_prepared'];result=real(image,box,**kwargs)
-        calls.append((prepared,prepared['rgb'],prepared['lum']));return result
+        assert set(prepared)=={'frame'} and prepared['frame'] is image
+        calls.append(prepared);return result
     monkeypatch.setattr(matcher,'match',tracked)
     recognizer=c.CharacterRecognizer(matcher=matcher)
     recognizer.recognize(frame,'battle',current_filter='ALL')
-    assert len(calls)>=3 and all(p is calls[0][0] and rgb is calls[0][1] and lum is calls[0][2] for p,rgb,lum in calls)
-    previous=calls[0][0];calls.clear()
+    assert len(calls)>=3 and all(p is calls[0] for p in calls)
+    previous=calls[0];calls.clear()
     recognizer.recognize(frame.copy(),'battle',current_filter='ALL')
-    assert calls and calls[0][0] is not previous
-    assert all(p is calls[0][0] for p,_,_ in calls)
+    assert calls and calls[0] is not previous
+    assert all(p is calls[0] for p in calls)
     assert all(value is not previous for value in vars(recognizer).values())
 
 

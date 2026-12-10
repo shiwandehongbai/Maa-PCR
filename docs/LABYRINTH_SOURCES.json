@@ -72,7 +72,7 @@
           "sha256": "b2a35d7ddc4795d7c4976d611933daef99a1a7f84e24dc81fc8830262be400dd"
         }
       ],
-      "local_sha256": "511f76003a38f2e10947abfc693b2ca608e7c1b72af0bf0af9bdf25c843b5c44",
+      "local_sha256": "3f6a8f9d6409aedaaa453773c19fad5c25959741afee24b169af74441a90d1eb",
       "production_runtime": true,
       "upstream_updates": [
         {
@@ -237,7 +237,7 @@
           "sha256": "03f9a2f1d572fd8164e33ddf7b93f4b10b0d12dae91bfd1ee2b86470dac1cf57"
         }
       ],
-      "local_sha256": "0eb279c2bb28c1681c88c16efe74589429bf4d4552e3c240e319d85f07c67ffd",
+      "local_sha256": "bdddb94bb48d4e75c95d39b87057842082d0f30eb462c4ed7f52ce37a0580948",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true,
       "upstream_updates": [
@@ -492,7 +492,7 @@
           "sha256": "689293e2a9d7ca87d8fc19ba26b4f7939d4a628b4f19828ac6f50c2ceea41b9c"
         }
       ],
-      "local_sha256": "6bb9de507ac1e116a5b32330f0702cbc9dff618b9e9439e7228c68ce1e91019f",
+      "local_sha256": "d6d55bd30a307f5ae4206add14effde85ec44d8e3f11c0346b90eb569c42404a",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true
     },
@@ -573,7 +573,7 @@
           "sha256": "e7da2292dc287a47f8884ed646060e2d01ad7ae61a17ceadb338d73c4ac8db10"
         }
       ],
-      "local_sha256": "ea798e45bc0fd5b6f39b9d608d58c2d75aa4b143cdb6d4eafc02bc1d5cd529aa",
+      "local_sha256": "595f10b2991314cc738bd4b3b61483402f092b289d0278c56d1c6a304c0e5de2",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true
     },
@@ -882,7 +882,7 @@
       "license": "CC-BY-NC-SA-4.0",
       "author": "wbero and project contributors; MAA PCR adaptation contributors",
       "upstream": [],
-      "local_sha256": "2c91abc5fe146757fc268947bd362810157e390bec95f5ba992490ada0750b5f",
+      "local_sha256": "903dc3bef6774248ab0636031af79bf326506de6cf3e41e3bf22b2a884c3bc90",
       "production_runtime": true,
       "upstream_updates": [
         {
@@ -8657,7 +8657,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/character_recognition.py",
-      "local_sha256": "6bb9de507ac1e116a5b32330f0702cbc9dff618b9e9439e7228c68ce1e91019f",
+      "local_sha256": "d6d55bd30a307f5ae4206add14effde85ec44d8e3f11c0346b90eb569c42404a",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
@@ -8759,7 +8759,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/owned_runtime.py",
-      "local_sha256": "2c91abc5fe146757fc268947bd362810157e390bec95f5ba992490ada0750b5f",
+      "local_sha256": "903dc3bef6774248ab0636031af79bf326506de6cf3e41e3bf22b2a884c3bc90",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
@@ -8813,13 +8813,13 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/rewards.py",
-      "local_sha256": "ea798e45bc0fd5b6f39b9d608d58c2d75aa4b143cdb6d4eafc02bc1d5cd529aa",
+      "local_sha256": "595f10b2991314cc738bd4b3b61483402f092b289d0278c56d1c6a304c0e5de2",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
     {
       "local": "src/pcr_maa/labyrinth/roles.py",
-      "local_sha256": "511f76003a38f2e10947abfc693b2ca608e7c1b72af0bf0af9bdf25c843b5c44",
+      "local_sha256": "3f6a8f9d6409aedaaa453773c19fad5c25959741afee24b169af74441a90d1eb",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
@@ -8873,7 +8873,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/scene.py",
-      "local_sha256": "0eb279c2bb28c1681c88c16efe74589429bf4d4552e3c240e319d85f07c67ffd",
+      "local_sha256": "bdddb94bb48d4e75c95d39b87057842082d0f30eb462c4ed7f52ce37a0580948",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },

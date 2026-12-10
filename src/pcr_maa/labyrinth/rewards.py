@@ -7,7 +7,7 @@ recorded separately.
 from contextlib import contextmanager
 from dataclasses import dataclass
 import re,unicodedata
-from .. import native
+from .. import native, player_log
 from .batch import BatchStopped
 from .roles import Context,load_optimizer,configured_optimizer,strategy_value
 from .timing import Timings
@@ -140,6 +140,34 @@ def _picker_selection_removed(before, after, invited):
                 and all(_adjacent_picker_cards(a, b) for a, b in zip(span, span[1:]))
                 and _adjacent_picker_cards(after[following[left]], after[following[right]])):
             verified.update(card['character_id'] for card in removed)
+    # An unreadable card elsewhere in the viewport must not hide a proven
+    # deletion. Vertical scrolling alone cannot move two cards left a column.
+    if len(invited) == 1 and not verified:
+        from .character_recognition import CONFIDENCE
+
+        role = next(iter(visible))
+        index = previous[role]
+        span = before[max(0, index - 1):index + 3]
+        if (len(span) == 4 and span[0]['trusted'] and span[1]['selected']
+                and len({c['box'][1] for c in span}) == 1):
+            left, right = (following.get(c['character_id']) if c['trusted'] else None for c in span[2:])
+            if left is not None and left > 0 and right == left + 1:
+                shifted = after[left - 1:right + 1]
+                neighbour = shifted[0]
+                candidates = neighbour.get('candidates', ())
+                anchor = span[0]['character_id']
+                if neighbour['trusted']:
+                    same_neighbour = neighbour['character_id'] == anchor
+                else:
+                    same_neighbour = (candidates and candidates[0]['character_id'] == anchor
+                        and candidates[0]['confidence'] >= CONFIDENCE
+                        and all(c['character_id'] != role for c in candidates))
+                if (same_neighbour and len({c['box'][1] for c in shifted}) == 1
+                        and all(_adjacent_picker_cards(a, b) for a, b in zip(span, span[1:]))
+                        and all(_adjacent_picker_cards(a, b) for a, b in zip(shifted, shifted[1:]))
+                        and all(abs(old['box'][0] - new['box'][0]) <= old['box'][2] // 20
+                                for old, new in zip(span[:3], shifted))):
+                    verified.add(role)
     return verified == visible
 
 
@@ -157,19 +185,17 @@ def free_role_successor(current,actual,invited):
     from .character_recognition import CharacterNavigation
 
     invited=set(invited)
-    if actual is None:return False,'后继选人页读取失败'
-    if actual.get('stable') is not True:return False,'后继选人页尚未稳定'
-    if actual.get('count')!=0 or actual.get('selected'):
-        return False,f"后继选人页仍有 {actual.get('count')} 个选中"
-    if type(actual.get('required_count')) is not int or not 1<=actual['required_count']<=3:
-        return False,'后继选人页需求人数未知'
-    if actual.get('filter')!=current.get('filter'):
-        return False,f"后继选人页筛选 {actual.get('filter')} 与邀请前 {current.get('filter')} 不同"
+    if actual is None:return False,'后续选人页读回失败'
+    if actual.get('stable') is not True:return False,'后续选人页尚未稳定'
+    if (actual.get('count')!=0 or actual.get('selected')
+            or type(actual.get('required_count')) is not int or not 1<=actual['required_count']<=3):
+        return False,'选择计数未确认归零'
     before=tuple(c.get('character_id') if c.get('trusted') else None for c in current['cards'])
     visible=invited.intersection(before)
-    if not visible:return False,'邀请前画面看不到被邀请角色'
+    if not visible or actual.get('filter')!=current.get('filter'):
+        return False,'看不到邀请前的已选角色，或前后筛选不同'
     offered={c.get('character_id') for c in actual['cards'] if c.get('trusted')}
-    if not invited.isdisjoint(offered):return False,'后继选人页仍显示被邀请角色'
+    if not invited.isdisjoint(offered):return False,'上一轮邀请的角色仍在候选名单'
     previous_scroll=current.get('scrollbar',{});following_scroll=actual.get('scrollbar',{})
     stationary=(previous_scroll==following_scroll or CharacterNavigation.unchanged(
         {'scrollbar':previous_scroll},{'scrollbar':following_scroll}))
@@ -186,8 +212,8 @@ def free_role_successor(current,actual,invited):
     if type(party_before) is int and type(party_after) is int:
         if party_after==party_before+len(invited):
             return True,f"角色数 {party_before}→{party_after}"
-        return False,f"角色数未增加（{party_before}→{party_after}），无法证明邀请已生效"
-    return False,'选人页结构变化无法证明被邀请角色已消失'
+        return False,f"角色数未增加（{party_before}→{party_after}），找不到足够的候选补位证据"
+    return False,'选择已归零，但找不到足够的候选补位证据'
 
 
 class MaaRoleReward:
@@ -249,7 +275,6 @@ class MaaRoleReward:
         clicked=batch.transaction('event_free_role_invite',fields,invite)
         if defer_joined:
             from .scene import MaaSceneRuntime
-            from .. import player_log
             invited=set(selected)
             rejected=[None]
             def advanced(value):
@@ -266,7 +291,7 @@ class MaaRoleReward:
                 after=MaaSceneRuntime(self.tasker,self.stamp,timings=self.timings).wait_for(batch,{'free_role_reward','joined','event_animation'},source='free_role_reward',accept=advanced,timeout=12,reason='role_reward_readback_unknown',acquisition_fields=dict(source='maa',enter_id=enter_id,reward_id=reward_id))
             except BatchStopped as error:
                 if error.args==('role_reward_readback_unknown',) and rejected[0]:
-                    player_log.text(f'黎明界选人后继校验未通过：{rejected[0]}')
+                    player_log.text(f'黎明界邀请操作已确认，后续未通过核对。{rejected[0]}。')
                 raise
             return batch.observation(self.stamp(operation_id=clicked['operation_id'],**fields,roles_pending=selected,inventory_added=False,selection_pending=True,following_scene=after,native=after.native,input_native=clicked['input_native']),**fields)
         batch.checkpoint();joined,receipt=chars.read(batch,'joined',stable=False)

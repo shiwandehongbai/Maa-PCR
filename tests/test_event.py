@@ -326,3 +326,46 @@ def test_gui_current_state_event_uses_observed_remaining(tmp_path, remaining, co
     assert report['outcome'] == expected
     assert report['count_context_source'] == 'current-game-observation'
     assert ('submit' in port.calls) == (expected == 'executed')
+
+
+@pytest.mark.parametrize('frame_verified,home_verified,expected,calls', [
+    (True, True, 'skipped_event_hard_locked', ['read', 'home']),
+    (True, False, 'hard_locked_home_unverified', ['read', 'home']),
+    (False, True, 'reading_unknown', ['read']),
+])
+def test_locked_difficulty_has_its_own_skip_and_never_consumes(
+        tmp_path, frame_verified, home_verified, expected, calls):
+    from pcr_maa.supported_daily import _status
+
+    port = Port()
+    port.target = 'revival'
+    port.before = dict(native_ok=True, event_verified=False, list_complete=False, rows=[],
+                       availability='hard_locked', hard_locked_verified=frame_verified,
+                       hard_locked_map='示例地图')
+
+    def home():
+        port.calls.append('home')
+        return home_verified
+
+    port.home = home
+    result = invoke(tmp_path, port, execute=True)
+    assert result['outcome'] == expected
+    assert _status('event_revival', result) == (expected if expected.startswith('skipped_') else 'stopped')
+    assert not result['consumption_sent'] and not port.journal.events()
+    assert port.calls == calls
+
+
+def test_locked_difficulty_conflicts_with_previously_settled_same_day_event(tmp_path):
+    original = Port()
+    original.target = 'revival'
+    assert invoke(tmp_path, original, execute=True)['outcome'] == 'executed'
+    before = original.journal.events()
+
+    locked = Port()
+    locked.target = original.target
+    locked.before = dict(native_ok=True, event_verified=False, list_complete=False, rows=[],
+                         availability='hard_locked', hard_locked_verified=True, hard_locked_map='示例地图')
+    result = invoke(tmp_path, locked, execute=True)
+    assert result['outcome'] == 'counter_reset_or_identity_change'
+    assert not result['consumption_sent'] and locked.calls == ['read']
+    assert locked.journal.events() == before

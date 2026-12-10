@@ -8,8 +8,8 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE_REVISION = 105
-RELEASE_VERSION = 'v0.2.17'
+RELEASE_REVISION = 106
+RELEASE_VERSION = 'v0.2.18'
 
 PATCH_BASES = {
     39: (38, '59fa329ba5ac76de8e51ee10765573a7be737b81228137aa2aaf0cac55726668'),
@@ -70,6 +70,7 @@ PATCH_BASES = {
     103: (102, 'ef0458a37c5bb0ab6c9f0ed94a9e68293e0646d5872dac39e9d6312d11707c7c'),
     104: (103, '522c980f6b1996f25ef26cec218d676a8480c09b4a8ec77f5cc284498b5401a0'),
     105: (104, '2bcc9a6d857e1351084c561b2fefde76a2be9db6ded33a90534fc4a283a2ec38'),
+    106: (105, 'e19dc6f09f9fb5d3ef923f1dae61e9a518887e57b901dca8486d34ab8619013c'),
 }
 BASELINE_HASHES = {base: checksum for base, checksum in PATCH_BASES.values()}
 

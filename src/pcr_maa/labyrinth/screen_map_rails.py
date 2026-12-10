@@ -1,9 +1,8 @@
 """Inspect the exposed span between visible platforms on the same 720p map frame."""
-from hashlib import sha256
-
 import cv2
 import numpy as np
 
+from ..frame_recognition import frame_pixel_sha256
 from .map_layout import (BOSS_PLATFORM_SIZE, BOSS_PLATFORM_SIZE_INACTIVE,
                          PLATFORM_OFFSET, boss_platform_offset)
 from .visible_edges import _masks
@@ -89,6 +88,20 @@ def boss_foot_occlusion(image, node, source=None):
     if (w, h) != BOSS_PLATFORM_SIZE:
         return 0
     from .screen_map_survey import _art, _match
+    if source is not None:
+        box = source['box'] if isinstance(source, dict) else source
+        gap = x - (box[0] + box[2])
+        if abs(box[1] + PLATFORM_OFFSET - platform_center(node)[1]) <= 8:
+            # The green dragon's moving jaw covers the light ribbon before
+            # its claw. Match the jaw above the ribbon, then verify the full
+            # exposed span with the same bridge checks used on other bosses.
+            for pose in ('boss_green_dragon_jaw.png', 'boss_green_dragon_jaw_open.png'):
+                jaw = _art('map_anchor/' + pose)
+                found = _match(image, jaw, x-78, y-12, 4, minimum=.92, max_error=10)
+                if found is not None:
+                    covered = x - found[0]
+                    if covered * 2 < gap and gap - covered >= 90:
+                        return covered
     # On both dragon captures the left claw covers the final 27 pixels of
     # the otherwise visible ribbon. That exception requires the same sprite
     # detail at the measured position relative to this specific nameplate.
@@ -187,7 +200,7 @@ def observe_rails(image, graph):
     if (not isinstance(image, np.ndarray) or image.shape != (720, 1280, 3)
             or image.dtype != np.uint8 or not isinstance(graph, dict)):
         return {'pairs': []}
-    digest = sha256(image.tobytes()).hexdigest()
+    digest = frame_pixel_sha256(image)
     if digest != graph.get('frame_sha256'):
         return {'pairs': []}
     nodes = graph.get('nodes')

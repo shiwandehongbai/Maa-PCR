@@ -3,6 +3,7 @@ from time import monotonic, sleep
 
 from .. import native
 from .batch import BatchStopped
+from .config import valid_guild_id
 from .game_session import _box, _clean_wait_miss, _root, logged_navigation_pipeline
 from .profile import PROFILE_NODE, observe_profile, profile_player_id
 
@@ -179,8 +180,15 @@ def _leave_opening_or_map(port, page):
 
         reward = screen_guild_entry.probe(port) or {}
         guild = reward.get('actual_guild_id')
-        if (reward.get('opening_step') != 'departure_reward' or type(guild) is not int
-                or reward.get('guild_id') != guild or reward.get('departure_rewards') != {'mark': 1, 'oath': 1}):
+        if (reward.get('opening_step') != 'departure_reward' or not valid_guild_id(guild)
+                or reward.get('guild_id') != guild):
+            raise BatchStopped('screen_account_requires_logged_menu')
+        grants = reward.get('departure_rewards')
+        if guild == 3:
+            verified = grants == {'mark': 1, 'oath': 1}
+        else:
+            verified = grants == {'mark': 1, 'relic': 1} and reward.get('added_relic_ids') == [40000 + guild]
+        if not verified:
             raise BatchStopped('screen_account_requires_logged_menu')
         screen_guild_entry.dispatch(port, {'type': 'opening_departure_reward_close', 'guild_id': guild}, reward)
         _wait(port, _OPENING)

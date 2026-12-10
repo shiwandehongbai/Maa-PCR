@@ -3,7 +3,9 @@ import ctypes
 import json
 from dataclasses import dataclass
 from functools import lru_cache
+from hashlib import sha256
 
+import numpy as np
 from maa.buffer import ImageBuffer, RectBuffer, StringBuffer
 from maa.context import Context
 from maa.define import MaaBool, MaaRecoId, Rect
@@ -12,6 +14,13 @@ from .recognition_metadata import supports_metadata_binding
 
 
 _supported_binding = lru_cache(maxsize=1)(supports_metadata_binding)
+
+
+def frame_pixel_sha256(image):
+    """Hash the frame's C-order pixels, directly for contiguous Maa images."""
+    if type(image) is np.ndarray and image.dtype == np.uint8 and image.flags.c_contiguous:
+        return sha256(image).hexdigest()
+    return sha256(image.tobytes()).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)

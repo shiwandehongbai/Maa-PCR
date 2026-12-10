@@ -1,9 +1,9 @@
 """Player-screen observation and one-shot inputs for an ordinary labyrinth run."""
 
 from copy import deepcopy
-from hashlib import sha256
 from importlib import import_module
 
+from ..frame_recognition import frame_pixel_sha256
 from .batch import BatchStopped
 from .config import valid_guild_id
 from .scene import MaaSceneRuntime, _RULES
@@ -15,6 +15,11 @@ _COMMON = ('enter_id', 'region', 'block_id', 'difficulty', 'gold',
            'owned_unit_ids', 'owned_relic_ids')
 _NATIVE_HISTORY_OBSERVATIONS = 32
 _NATIVE_HISTORY_TEAM_OBSERVATIONS = 16
+_SHOP_MODAL_AFTER = {
+    'shop_buy_quote': 'shop_confirmation',
+    'shop_buy_confirm': 'shop_complete',
+    'shop_leave': 'shop_exit_confirmation',
+}
 
 
 def _handler(name):
@@ -124,7 +129,7 @@ class ScreenGamePort:
         image = self.tasker.controller.cached_image
         if image is None or image.shape != (720, 1280, 3):
             raise BatchStopped('screen_frame_unknown')
-        return sha256(image.tobytes()).hexdigest()
+        return frame_pixel_sha256(image)
 
     def _observers(self, kind):
         # The generic scene classifier does not classify the refresh quote. A
@@ -144,12 +149,14 @@ class ScreenGamePort:
             if name != first and kind in _handler(name).SCENES:
                 yield name
 
-    def _classify(self, *, expect_joined=False, expect_idle_home=False):
+    def _classify(self, *, expect_joined=False, expect_idle_home=False, expect_shop_modal=None):
         self._checkpoint()
         options = {'expect_joined': True} if expect_joined else {}
         if expect_idle_home:
             self._prepare('entry')
             options['expect_idle_home'] = True
+        if expect_shop_modal:
+            options['expect_shop_modal'] = expect_shop_modal
         scene = self.runtime.observe(probe_kinds=tuple(_RULES), **options)
         self._checkpoint()
         self.last_scene = scene
@@ -164,7 +171,9 @@ class ScreenGamePort:
         last_page = self.progress.get('last_after') or {}
         expect_joined = (pending.get('type') == 'select_unit' or not pending
                          and last.get('type') == 'select_unit' and last_page.get('scene') == 'joined')
-        scene = self._classify(expect_joined=expect_joined, expect_idle_home=_expect_settlement_home(self.progress))
+        scene = self._classify(expect_joined=expect_joined,
+                               expect_idle_home=_expect_settlement_home(self.progress),
+                               expect_shop_modal=_SHOP_MODAL_AFTER.get((pending or last).get('type')))
         # A coarse page classification alone cannot prove its specific facts
         # (map position, shop balance, or action). Re-observe before acting.
         observation = dict(scene='unknown', raw_scene=scene.kind)

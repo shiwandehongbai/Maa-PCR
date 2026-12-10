@@ -6,6 +6,11 @@ from .game_day import current_game_day
 from .preset_scan import key
 
 SCOPE = 'event-hard'
+UNAVAILABLE_HOME_OUTCOMES = {
+    'skipped_event_unavailable': 'closed_home_unverified',
+    'skipped_no_selection': 'empty_selection_home_unverified',
+    'skipped_event_hard_locked': 'hard_locked_home_unverified',
+}
 
 
 def is_story_h_title(title):
@@ -59,6 +64,12 @@ def assess_event(reading, context):
             and reading.get('availability') == 'closed' and reading.get('closed_verified') is True
             and reading.get('native_ok') is True and reading.get('rows') == []):
         return 'skipped_event_unavailable'
+    if (context in ('same-day-unreset', 'user-reported-unreset', 'gui-current-state')
+            and reading.get('availability') == 'hard_locked' and reading.get('hard_locked_verified') is True
+            and reading.get('native_ok') is True and reading.get('rows') == []
+            and reading.get('event_verified') is False and reading.get('list_complete') is False
+            and isinstance(reading.get('hard_locked_map'), str) and len(reading['hard_locked_map']) >= 2):
+        return 'skipped_event_hard_locked'
     rows = reading.get('rows', [])
     if (context not in ('same-day-unreset', 'user-reported-unreset', 'gui-current-state')
             or reading.get('native_ok') is not True or reading.get('event_verified') is not True
@@ -180,11 +191,10 @@ def execute_event(port, journal, *, context=None, game_day, execute=False, previ
                              or previous.get('event_identity') != r.get('event_identity')):
                 status = 'counter_reset_or_identity_change'
             report['outcome'] = status
-            if status in ('skipped_event_unavailable', 'skipped_no_selection'):
+            if status in UNAVAILABLE_HOME_OUTCOMES:
                 report['home_verified'] = port.home()
                 if not report['home_verified']:
-                    report['outcome'] = ('closed_home_unverified' if status == 'skipped_event_unavailable'
-                                         else 'empty_selection_home_unverified')
+                    report['outcome'] = UNAVAILABLE_HOME_OUTCOMES[status]
                 return report
             if status == 'skipped_goal_met':
                 report['goal_complete'] = True

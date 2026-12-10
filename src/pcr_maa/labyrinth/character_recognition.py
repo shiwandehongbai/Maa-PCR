@@ -99,6 +99,11 @@ def _normal(value,low,high):return np.clip((value-low)/(high-low),0,1)
 
 
 
+def _luminance(pixels):
+    rgb=pixels.astype(np.int64,copy=False)
+    return (rgb[...,0]*299+rgb[...,1]*587+rgb[...,2]*114+500)//1000
+
+
 def _inside(box,shape):
 
     x,y,w,h=box
@@ -112,7 +117,7 @@ class IconMatcher:
     """Upstream coarse/fine correlation with per-character rivals.
 
     A caller-supplied roster is the run's joined characters and therefore the
-    whole card pool of the team pages: the fine stage stays inside it.
+    whole card pool of the team pages: both matching stages stay inside it.
     """
 
     def __init__(self,*,confidence=CONFIDENCE,margin=RIVAL_MARGIN):
@@ -123,10 +128,6 @@ class IconMatcher:
 
         self.confidence,self.margin=confidence,margin
 
-        rgb=self.images.astype(np.int64)
-
-        self.luminance=(rgb[:,:,:,0]*299+rgb[:,:,:,1]*587+rgb[:,:,:,2]*114+500)//1000
-
         self.expected={}
 
         for width,height in ((12,9),(20,12)):
@@ -135,15 +136,17 @@ class IconMatcher:
 
             ix=_round(xr.ravel()*127);iy=20+_round(yr.ravel()*79)
 
-            colors=rgb[:,iy,ix,:].astype(float)
+            rgb=self.images[:,iy,ix,:].astype(np.int64)
+            colors=rgb.astype(float)
 
-            luma=self.luminance[:,iy,ix].astype(float)
+            luma=_luminance(rgb).astype(float)
 
-            gradients=np.abs(self.luminance[:,iy,np.minimum(ix+1,127)]-self.luminance[:,iy,np.maximum(ix-1,0)])+np.abs(
+            horizontal=np.abs(_luminance(self.images[:,iy,np.minimum(ix+1,127),:])
+                -_luminance(self.images[:,iy,np.maximum(ix-1,0),:]))
+            vertical=np.abs(_luminance(self.images[:,np.minimum(iy+1,99),ix,:])
+                -_luminance(self.images[:,np.maximum(iy-1,20),ix,:]))
 
-                self.luminance[:,np.minimum(iy+1,99),ix]-self.luminance[:,np.maximum(iy-1,20),ix])
-
-            self.expected[width]=(xr.ravel(),yr.ravel(),colors,luma,gradients.astype(float))
+            self.expected[width]=(xr.ravel(),yr.ravel(),colors,luma,(horizontal+vertical).astype(float))
 
 
 
@@ -174,7 +177,7 @@ class IconMatcher:
 
         xr,yr,colors,luma,gradient=self.expected[width]
         if _indices is not None:
-            colors,luma,gradient=colors[_indices],luma[_indices],gradient[_indices]
+            colors=colors[_indices]
 
         kept=(yr>=mask.min_y)&(yr<=mask.max_y)
 
@@ -192,31 +195,28 @@ class IconMatcher:
 
         fx=x+_round(xr[kept]*(w-1));fy=top+_round(yr[kept]*(height-1))
 
-        if 'rgb' not in _prepared:_prepared['rgb']=frame[:,:,::-1].astype(np.int64)
-        rgb=_prepared['rgb']
-
-        observed=rgb[fy,fx,:].astype(float)
+        rgb=frame[fy,fx,::-1].astype(np.int64)
+        observed=rgb.astype(float)
 
         color=np.clip(self._correlation(observed,colors[:,kept,:]).mean(axis=1),0,None)
 
-        if width==12:return color
+        scores=color
+        if width==20:
+            if _indices is not None:
+                luma,gradient=luma[_indices],gradient[_indices]
 
-        if 'lum' not in _prepared:_prepared['lum']=(rgb[:,:,0]*299+rgb[:,:,1]*587+rgb[:,:,2]*114+500)//1000
-        lum=_prepared['lum']
+            actual_lum=_luminance(rgb).astype(float)
+            horizontal=np.abs(_luminance(frame[fy,np.minimum(fx+1,x+w-1),::-1])
+                -_luminance(frame[fy,np.maximum(fx-1,x),::-1]))
+            vertical=np.abs(_luminance(frame[np.minimum(fy+1,top+height-1),fx,::-1])
+                -_luminance(frame[np.maximum(fy-1,top),fx,::-1]))
+            actual_grad=horizontal+vertical
 
-        actual_lum=lum[fy,fx].astype(float)
-
-        actual_grad=np.abs(lum[fy,np.minimum(fx+1,x+w-1)]-lum[fy,np.maximum(fx-1,x)])+np.abs(
-
-            lum[np.minimum(fy+1,top+height-1),fx]-lum[np.maximum(fy-1,top),fx])
-
-        ls=np.clip(self._correlation(actual_lum[:,None],luma[:,kept,None])[:,0],0,None)
-
-        gs=np.clip(self._correlation(actual_grad[:,None].astype(float),gradient[:,kept,None])[:,0],0,None)
-
-        scores=np.clip(color*.55+ls*.25+gs*.20,0,1)
+            ls=np.clip(self._correlation(actual_lum[:,None],luma[:,kept,None])[:,0],0,None)
+            gs=np.clip(self._correlation(actual_grad[:,None].astype(float),gradient[:,kept,None])[:,0],0,None)
+            scores=np.clip(color*.55+ls*.25+gs*.20,0,1)
         if _indices is None:return scores
-        # Keep original row indices; match consumes only its already selected rows.
+        # Keep original row indices so callers can use the same score layout.
         complete=np.zeros(len(self.entries));complete[_indices]=scores
         return complete
 
@@ -231,27 +231,29 @@ class IconMatcher:
         if _prepared is None:_prepared=dict(frame=frame)
         if type(_prepared) is not dict or _prepared.get('frame') is not frame:
             raise BatchStopped('character_frame_unknown')
-        coarse=self._scores(frame,box,mask,12,_prepared=_prepared)
-
-        allowed=np.array([attribute is None or e['attribute'] is None or e['attribute']==attribute for e in self.entries])
-
-        order=np.argsort(-coarse,kind='stable');order=order[allowed[order]]
+        eligible=np.array([i for i,e in enumerate(self.entries)
+            if attribute is None or e['attribute'] is None or e['attribute']==attribute],dtype=int)
 
         roster_set={canonical_id(x) for x in roster} if roster else set()
 
         if roster_set:
 
-            # The team pages only show the run's joined characters, so the fine
-            # stage must stay inside that set. A catalog near-neighbour outside
+            # The team pages only show the run's joined characters, so both
+            # stages stay inside that set. A catalog near-neighbour outside
             # the run previously took the top slot whenever its coarse lead was
             # >=.08 and pushed the true card's rival margin under RIVAL_MARGIN
             # (2026-11-01 21:46:22, borrowed 1215 vs off-roster 1387 at .0445).
             # An empty intersection keeps the catalog order: an unknown or
             # foreign roster degrades to the old behaviour instead of inventing
             # an identity.
-            inside=np.array([i for i in order if self.entries[i]['character_id'] in roster_set],dtype=int)
+            inside=np.array([i for i in eligible if self.entries[i]['character_id'] in roster_set],dtype=int)
 
-            if len(inside):order=inside
+            if len(inside):eligible=inside
+
+        indices=eligible if len(eligible)<len(self.entries) else None
+        coarse=self._scores(frame,box,mask,12,_prepared=_prepared,_indices=indices)
+        # Filtering preserves catalog order, so stable ties keep the original ranking.
+        order=eligible[np.argsort(-coarse[eligible],kind='stable')]
 
         if len(order):
 

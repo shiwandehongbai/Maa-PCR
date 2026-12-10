@@ -146,8 +146,9 @@ def _tables(port, before, progress, decision):
     roster = before['roster']
     boss = before['page'] == 'boss'
     last = progress.get('last_action') or {}
+    retry_scope = 'boss' if boss else 'battle'
     failed_teams = tuple(tuple(team) for team in (progress.get('move_target') or {}).get(
-        'boss_retry_failed_teams', ())) if boss else ()
+        f'{retry_scope}_retry_failed_teams', ()))
     if (last.get('type') in _EDIT and last.get('page') == before['page']
             and last.get('roster') == roster and last.get('tables')):
         if any(tuple(team) in failed_teams for team in last['tables']):
@@ -202,7 +203,13 @@ def _tables(port, before, progress, decision):
             raise BatchStopped('team_strategy_unknown')
         tables = [sorted(team.members) for team in plan.teams]
         return tables + [[] for _ in range(3 - len(tables))], 0, None, note
-    plan = optimizer.best(roster, context, battle=True)
+    if failed_teams:
+        plan = optimizer.retry_best(roster, context, failed_teams=failed_teams,
+                                    last_failed_team=failed_teams[-1], retry_number=len(failed_teams))
+        if not plan or not plan.members or tuple(sorted(plan.members)) in failed_teams:
+            raise BatchStopped('battle_retry_team_exhausted')
+    else:
+        plan = optimizer.best(roster, context, battle=True)
     if not plan or not plan.members:
         raise BatchStopped('team_strategy_unknown')
     return [sorted(plan.members)], 0, None, note

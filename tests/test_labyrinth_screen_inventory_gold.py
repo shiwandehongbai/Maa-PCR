@@ -152,3 +152,26 @@ def test_badge_rim_bridge_requires_a_complete_corroborated_digit(candidate, mask
     context = SimpleNamespace(run_recognition=recognize)
     first_box = [*roi[:2], roi[2] - 1, roi[3]] if partial_roi else roi
     assert hud._read_badge(context, image, 'unit_count', result(candidate, first_box)) == expected
+
+
+@pytest.mark.parametrize('colour_word,expected', [('12', 12), ('13', None)])
+def test_weak_multiple_badge_digits_use_tight_corroborating_crops(monkeypatch, colour_word, expected):
+    roi = hud._FIELDS['relic_count'][2]
+    x, y = roi[:2]
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    crop = image[y - 1:y + 23, x - 16:x + 26]
+    crop[6:19, 20:24] = 240
+    crop[6:19, 27:36] = 240
+    nominal = SimpleNamespace(hit=False, raw_detail={'all': [dict(text='12', box=roi, score=.75)], 'filtered': []})
+    monkeypatch.setattr(hud, '_matches_badge_templates', lambda *args: False)
+    readings = iter(('12', colour_word))
+
+    def recognize(node, source, override):
+        assert node == hud._PREFIX + 'Relics'
+        box = [0, 0, 60, 57]
+        assert source.shape == (57, 60, 3) and override[node]['roi'] == box
+        word = dict(text=next(readings), box=box, score=.93)
+        return SimpleNamespace(hit=True, raw_detail={'all': [word], 'filtered': [word]}, reco_id=1)
+
+    context = SimpleNamespace(run_recognition=recognize)
+    assert hud._read_badge(context, image, 'relic_count', nominal) == expected

@@ -142,15 +142,36 @@ def classify(words, image, badge=None):
             'controls':dict(guilds, open_difficulty=button)}
 
 
+def _departure_mark_guild(name):
+    if re.fullmatch(r'王宫骑士团[（(]NIGHTMARE[）)]', name):
+        name = '王宫骑士团'
+    return _GUILD_IDS.get(name)
+
+
 def _departure_rewards(words):
     close = _one(words, '关闭', (487, 584, 794, 678))
     if not close or not _one(words, r'获得了以下道具[。.]?', (480, 78, 805, 161)):
         return None
-    mark = [match[1] for text, box in words if _in(box, (420, 192, 907, 290))
-            and (match := re.fullmatch(r'[【\[](.+?)[】\]]的选择印记[×xX]1', text))]
-    if len(mark) != 1 or mark[0] not in _GUILD_IDS:
+    pattern = re.compile(r'[【\[](.+?)[】\]]的选择印记[×xX]1')
+    complete, fragments = [], []
+    for text, box in words:
+        if not _in(box, (420, 192, 907, 290)):
+            continue
+        if mark := pattern.fullmatch(text):
+            complete.append(_departure_mark_guild(mark[1]))
+        else:
+            fragments.append((box[1], box[0], text))
+    if len(complete) > 1:
         return None
-    guild = _GUILD_IDS[mark[0]]
+    wrapped = None
+    if len(fragments) == 2:
+        (top, left, first), (bottom, next_left, second) = sorted(fragments)
+        if 12 <= bottom - top <= 40 and abs(left - next_left) <= 24:
+            if mark := pattern.fullmatch(first + second):
+                wrapped = _departure_mark_guild(mark[1])
+    guild = complete[0] if complete else wrapped
+    if guild is None or (wrapped is not None and wrapped != guild):
+        return None
     grants = {'mark':1}
     view = dict(scene='opening', opening_step='departure_reward', guild_id=guild,
                 actual_guild_id=guild, departure_rewards=grants,

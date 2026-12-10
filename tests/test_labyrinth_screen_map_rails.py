@@ -120,6 +120,35 @@ def test_unidentified_dark_end_of_a_boss_bridge_is_not_treated_as_a_claw():
     assert boss['active'] and [graph['current'], boss['id']] not in graph['edges']
 
 
+@pytest.mark.parametrize('pose', ['boss_green_dragon_jaw.png', 'boss_green_dragon_jaw_open.png'])
+@pytest.mark.parametrize('fault', [None, 'gap', 'wrong_row', 'shifted_pose'])
+def test_green_dragon_jaw_keeps_only_the_measured_exposed_bridge(pose, fault):
+    from pcr_maa.labyrinth.screen_map_anchor import _connected
+    from pcr_maa.labyrinth.screen_map_rails import boss_foot_occlusion
+    from pcr_maa.labyrinth.screen_map_survey import _art
+    from pcr_maa.labyrinth.visible_edges import _masks
+
+    image = np.zeros((720, 1280, 3), dtype=np.uint8)
+    source = dict(id=0, kind=None, active=False, box=[215, 262, 149, 166])
+    target = dict(id=1, kind='boss', active=True, box=[539, 366, 203, 141])
+    image[384:407, 365:461] = (208, 60, 139)
+    image[390:401, 365:461] = (250, 227, 211)
+    jaw_x = 473 if fault == 'shifted_pose' else 461
+    image[354:387, jaw_x:jaw_x+40] = _art('map_anchor/' + pose)
+    if fault == 'gap':
+        image[376:413, 406:433] = 0
+    elif fault == 'wrong_row':
+        source['box'][1] += 20
+    covered = boss_foot_occlusion(image, target, source)
+    lit = _masks(image)[1]
+    assert not _connected(lit, source['box'], target['box'], boss_y=395)
+    assert covered == (78 if fault in (None, 'gap') else 0)
+    assert _connected(lit, source['box'], target['box'], boss_y=395, occlusion=covered) is (fault is None)
+    pair, = observe_rails(image, _graph(image, [source, target]))['pairs']
+    assert (pair['evidence'], pair['state']) == (('bright_ribbon', 'connected') if fault is None
+                                                else ('ambiguous_corridor', 'unknown'))
+
+
 # Five strips from CN boss 306604, captured November 29 at area 3. Each strip
 # is (360, 376, 188, 48) in its original frame: bridge and monster artwork only.
 _FOREGROUND_SOURCE_SHA256 = (
