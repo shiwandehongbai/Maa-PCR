@@ -12,14 +12,23 @@ class Characters:
         self.selected = []
         self.required = 2
         self.thumb = .12
+        self.party = 20
+        self.untrusted = set()
         self.inputs = []
 
     def run(self, suffix, params, *, input=False):
         if input:
             self.inputs.append((suffix, params))
+            if suffix == 'InviteOnce':
+                self.party += len(params.get('expected_selected') or ())
             return None, {'native_ok': True}
+        cards = []
+        for index, key in enumerate(self.cards):
+            trusted = index not in self.untrusted
+            cards.append(dict(character_id=key if trusted else None, trusted=trusted,
+                              selected=key in self.selected))
         return dict(stable=True, count=len(self.selected), required_count=self.required, filter='ALL',
-                    cards=[dict(character_id=key, trusted=True, selected=key in self.selected) for key in self.cards],
+                    cards=cards, party_count=self.party,
                     scrollbar=dict(visible=True, can_scroll=True, position=self.thumb)), {}
 
 
@@ -91,6 +100,38 @@ def test_new_picker_must_show_previous_choices_removed(monkeypatch):
     assert not free.reconcile(invite, before, read(port))
     port.characters.cards = ['1002', '1003']
     assert free.reconcile(invite, before, read(port))
+
+
+def test_party_counter_confirms_the_next_picker_when_a_portrait_is_unreadable(monkeypatch):
+    port = setup_port(monkeypatch)
+    port.characters.required = 1
+    port.characters.selected = ['1001']
+    before = read(port)
+    invite = free.choose(port, before, port.progress, None)
+    assert invite['type'] == 'free_role_invite' and invite['unit_ids'] == [100101]
+    # The invitation is applied (party +1) and the next picker still has an
+    # unreadable portrait, so the physical-removal rule cannot confirm it.
+    port.characters.party += 1
+    port.characters.selected = []
+    port.characters.cards = ['1002', '1003']
+    port.characters.untrusted = {1}
+    after = read(port)
+    assert after['all_cards_identified'] is False
+    assert free.reconcile(invite, before, after) is True
+
+
+def test_unchanged_party_counter_still_rejects_the_next_picker(monkeypatch):
+    port = setup_port(monkeypatch)
+    port.characters.required = 1
+    port.characters.selected = ['1001']
+    before = read(port)
+    invite = free.choose(port, before, port.progress, None)
+    port.characters.selected = []
+    port.characters.cards = ['1002', '1003']
+    port.characters.untrusted = {1}
+    after = read(port)
+    assert after['all_cards_identified'] is False
+    assert free.reconcile(invite, before, after) is False
 
 
 def test_six_digit_character_key_survives_native_recheck(monkeypatch):

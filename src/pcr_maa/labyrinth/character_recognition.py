@@ -1321,6 +1321,15 @@ def character_pipeline(namespace):
 
         action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
 
+    # Bottom-left owned-party counter on the invitation picker. It only advances
+    # when an invitation is actually applied, so callers can prove a joined role
+    # even when the reflowed list no longer identifies every portrait. Recognition
+    # only: the counter is a single small line, and detection on a tight crop is
+    # unreliable for one-digit values (measured 3-9 early runs).
+    nodes[namespace+'PartyCount']=dict(recognition='OCR',roi=[190,628,40,26],expected='^[0-9]{1,3}$',threshold=.8,only_rec=True,
+
+        action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
+
     for name,text,box in zip(FILTERS,('全部','火','水','风','光','暗','有效效果'),FILTER_RECTS):
 
         for page in ('opening','battle','boss'):
@@ -1381,6 +1390,23 @@ def _native_word(result):
     if type(value.get('text')) is not str or type(value.get('box')) is not list:raise BatchStopped('character_page_unknown')
 
     return value
+
+
+def _party_count(result):
+
+    """Owned-party counter reading; None unless one clean 0-999 number matched."""
+
+    detail=result.raw_detail if result is not None and result.hit else None
+
+    values=detail.get('filtered') if type(detail) is dict else None
+
+    if type(values) is not list or len(values)!=1 or type(values[0]) is not dict:return None
+
+    text=values[0].get('text')
+
+    if type(text) is not str or not text.isdigit() or not 1<=len(text)<=3:return None
+
+    return int(text)
 
 
 
@@ -1575,6 +1601,10 @@ class CharacterRecognition(CustomRecognition):
                 observation['count']=count;observation['count_native']=count_word
 
                 observation['required_count']=int(count_word['text'][-1]) if count_word is not None else None
+
+                if mode=='read':
+                    party=_party_count(context.run_recognition(self.namespace+'PartyCount',argv.image))
+                    if party is not None:observation['party_count']=party
 
             else:observation['count']=len(observation['selected'])
             if not members_only and page in ('battle','boss') and current_filter=='EFFECTIVE_EFFECT' and not observation['cards']:

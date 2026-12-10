@@ -143,6 +143,53 @@ def _picker_selection_removed(before, after, invited):
     return verified == visible
 
 
+def free_role_successor(current,actual,invited):
+    """Decide whether a reset picker is a valid successor of an invitation.
+
+    ``current`` is the picker observation taken before the invitation and
+    ``actual`` the fresh read after it. Structural proofs run first; when the
+    reflowed portraits cannot prove the removal, the picker's owned-party
+    counter is used: an applied invitation always advances it by the invited
+    count, while a picker that merely reset after a rejected invitation keeps
+    it. Returns ``(accepted, detail)`` where detail is the acceptance evidence
+    or the rejection reason.
+    """
+    from .character_recognition import CharacterNavigation
+
+    invited=set(invited)
+    if actual is None:return False,'后继选人页读取失败'
+    if actual.get('stable') is not True:return False,'后继选人页尚未稳定'
+    if actual.get('count')!=0 or actual.get('selected'):
+        return False,f"后继选人页仍有 {actual.get('count')} 个选中"
+    if type(actual.get('required_count')) is not int or not 1<=actual['required_count']<=3:
+        return False,'后继选人页需求人数未知'
+    if actual.get('filter')!=current.get('filter'):
+        return False,f"后继选人页筛选 {actual.get('filter')} 与邀请前 {current.get('filter')} 不同"
+    before=tuple(c.get('character_id') if c.get('trusted') else None for c in current['cards'])
+    visible=invited.intersection(before)
+    if not visible:return False,'邀请前画面看不到被邀请角色'
+    offered={c.get('character_id') for c in actual['cards'] if c.get('trusted')}
+    if not invited.isdisjoint(offered):return False,'后继选人页仍显示被邀请角色'
+    previous_scroll=current.get('scrollbar',{});following_scroll=actual.get('scrollbar',{})
+    stationary=(previous_scroll==following_scroll or CharacterNavigation.unchanged(
+        {'scrollbar':previous_scroll},{'scrollbar':following_scroll}))
+    if (stationary and set(before)-invited-{None}<=offered
+            and (len(actual['cards'])<len(before)
+                or any(role in visible and card.get('trusted') is True and card.get('character_id')!=role
+                    for role,card in zip(before,actual['cards'])))):
+        return True,''
+    # A changed viewport can hide unrelated cards. Require the old neighbours to
+    # touch where the invited cards used to be.
+    if actual.get('filter') is not None and _picker_selection_removed(
+            current['cards'],actual['cards'],invited):return True,''
+    party_before=current.get('party_count');party_after=actual.get('party_count')
+    if type(party_before) is int and type(party_after) is int:
+        if party_after==party_before+len(invited):
+            return True,f"角色数 {party_before}→{party_after}"
+        return False,f"角色数未增加（{party_before}→{party_after}），无法证明邀请已生效"
+    return False,'选人页结构变化无法证明被邀请角色已消失'
+
+
 class MaaRoleReward:
     def __init__(self,tasker,stamp,*,optimizer=None,timings=None,characters=None):
         self.tasker,self.stamp=tasker,stamp
@@ -202,32 +249,25 @@ class MaaRoleReward:
         clicked=batch.transaction('event_free_role_invite',fields,invite)
         if defer_joined:
             from .scene import MaaSceneRuntime
+            from .. import player_log
             invited=set(selected)
-            before=tuple(c.get('character_id') if c.get('trusted') else None for c in current['cards'])
-            visible_selected=invited.intersection(before)
+            rejected=[None]
             def advanced(value):
                 if value.kind!='free_role_reward':return True
                 actual=chars.probe(batch,'opening')
                 # Another choice imprint resets the picker before the batch JOINED page.
-                if (actual is None or actual.get('stable') is not True
-                    or actual.get('count')!=0 or actual.get('selected')
-                    or type(actual.get('required_count')) is not int or not 1<=actual['required_count']<=3
-                    or actual.get('filter')!=current.get('filter') or not visible_selected):return False
-                offered={c.get('character_id') for c in actual['cards'] if c.get('trusted')}
-                if not invited.isdisjoint(offered):return False
-                previous_scroll=current.get('scrollbar',{});following_scroll=actual.get('scrollbar',{})
-                stationary=(previous_scroll==following_scroll or CharacterNavigation.unchanged(
-                    {'scrollbar':previous_scroll},{'scrollbar':following_scroll}))
-                if (stationary and set(before)-invited-{None}<=offered
-                        and (len(actual['cards'])<len(before)
-                            or any(role in visible_selected and card.get('trusted') is True and card.get('character_id')!=role
-                                for role,card in zip(before,actual['cards'])))):
+                accepted,detail=free_role_successor(current,actual,invited)
+                if accepted:
+                    if detail:player_log.text(f'黎明界连续选人已确认（{detail}），继续下一轮')
                     return True
-                # A changed viewport can hide unrelated cards. Require the old
-                # neighbours to touch where the invited cards used to be.
-                return actual.get('filter') is not None and _picker_selection_removed(
-                    current['cards'],actual['cards'],invited)
-            after=MaaSceneRuntime(self.tasker,self.stamp,timings=self.timings).wait_for(batch,{'free_role_reward','joined','event_animation'},source='free_role_reward',accept=advanced,timeout=12,reason='role_reward_readback_unknown',acquisition_fields=dict(source='maa',enter_id=enter_id,reward_id=reward_id))
+                rejected[0]=detail
+                return False
+            try:
+                after=MaaSceneRuntime(self.tasker,self.stamp,timings=self.timings).wait_for(batch,{'free_role_reward','joined','event_animation'},source='free_role_reward',accept=advanced,timeout=12,reason='role_reward_readback_unknown',acquisition_fields=dict(source='maa',enter_id=enter_id,reward_id=reward_id))
+            except BatchStopped as error:
+                if error.args==('role_reward_readback_unknown',) and rejected[0]:
+                    player_log.text(f'黎明界选人后继校验未通过：{rejected[0]}')
+                raise
             return batch.observation(self.stamp(operation_id=clicked['operation_id'],**fields,roles_pending=selected,inventory_added=False,selection_pending=True,following_scene=after,native=after.native,input_native=clicked['input_native']),**fields)
         batch.checkpoint();joined,receipt=chars.read(batch,'joined',stable=False)
         if sorted(joined.get('roles_joined',()))!=selected:raise BatchStopped('role_reward_readback_unknown')

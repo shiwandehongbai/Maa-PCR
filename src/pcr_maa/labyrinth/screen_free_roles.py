@@ -47,7 +47,8 @@ def observe(port, scene):
         return None
     view = dict(scene=scene.kind, count=count, required_count=required, filter=reading.get('filter'),
                 visible_unit_ids=list(map(int, roles)), visible_role_keys=roles, visible_selected_ids=marked,
-                thumb=_thumb(reading.get('scrollbar')), all_cards_identified=len(roles) == len(reading['cards']))
+                thumb=_thumb(reading.get('scrollbar')), party_count=reading.get('party_count'),
+                all_cards_identified=len(roles) == len(reading['cards']))
     if len(marked) == count:
         view['free_selected_unit_ids'] = marked
         view['free_selected_roles'] = [roles[str(uid)] for uid in marked]
@@ -126,7 +127,16 @@ def reconcile(action, before, after):
             joined = after.get('added_unit_ids')
             return isinstance(joined, list) and set(selected) <= set(joined)
         # Successive imprint tickets can show another empty picker before a combined
-        # JOINED dialog. Require actual removal at the same viewport, not just a counter reset.
+        # JOINED dialog. The owned-party counter is independent of portrait
+        # recognition: an applied invitation always advances it by the invited count.
+        party_before = before.get('party_count')
+        party_after = after.get('party_count')
+        if (after.get('scene') in SCENES and after.get('count') == 0
+                and type(party_before) is int and type(party_after) is int
+                and party_after == party_before + len(selected)
+                and set(selected).isdisjoint(after.get('visible_unit_ids', ()))):
+            return True
+        # Otherwise require actual removal at the same viewport, not just a reset.
         exposed = set(before['visible_selected_ids'])
         return (after.get('scene') in SCENES and after.get('count') == 0 and bool(exposed)
                 and before['all_cards_identified'] and after.get('all_cards_identified')

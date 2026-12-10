@@ -1,0 +1,572 @@
+{
+ "source": "2026-12-10 live cooking multi-round self-select",
+ "invited": [
+  "1066"
+ ],
+ "before": {
+  "page": "opening",
+  "count": 1,
+  "required_count": 1,
+  "selected": [
+   "1066"
+  ],
+  "filter": "ALL",
+  "stable": true,
+  "party_count": 33,
+  "scrollbar": {
+   "can_scroll": true,
+   "position": 0.3014705882352941,
+   "visible": true
+  },
+  "cards": [
+   {
+    "character_id": "1040",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     82,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": null,
+    "trusted": false,
+    "selected": false,
+    "box": [
+     223,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1130",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     364,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": null,
+    "trusted": false,
+    "selected": false,
+    "box": [
+     505,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1136",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     646,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1054",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     787,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1174",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     928,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": null,
+    "trusted": false,
+    "selected": false,
+    "box": [
+     1069,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1288",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     82,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1235",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     223,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1179",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     364,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1023",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     505,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1048",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     646,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1050",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     787,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1233",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     928,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1371",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     1069,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1066",
+    "trusted": true,
+    "selected": true,
+    "box": [
+     82,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1283",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     223,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1175",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     364,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1004",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     505,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1122",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     646,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1008",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     787,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1018",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     928,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1190",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     1069,
+     472,
+     130,
+     130
+    ]
+   }
+  ]
+ },
+ "actual": {
+  "page": "opening",
+  "count": 0,
+  "required_count": 1,
+  "selected": [],
+  "filter": "ALL",
+  "stable": true,
+  "party_count": 34,
+  "scrollbar": {
+   "can_scroll": true,
+   "position": 0.3014705882352941,
+   "visible": true
+  },
+  "cards": [
+   {
+    "character_id": "1040",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     82,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": null,
+    "trusted": false,
+    "selected": false,
+    "box": [
+     223,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1130",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     364,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": null,
+    "trusted": false,
+    "selected": false,
+    "box": [
+     505,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1136",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     646,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1054",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     787,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1174",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     928,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": null,
+    "trusted": false,
+    "selected": false,
+    "box": [
+     1069,
+     190,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1288",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     82,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1235",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     223,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1179",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     364,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1023",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     505,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1048",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     646,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1050",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     787,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1233",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     928,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1371",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     1069,
+     331,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1283",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     82,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1175",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     223,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1004",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     364,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1122",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     505,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1008",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     646,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1018",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     787,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1190",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     928,
+     472,
+     130,
+     130
+    ]
+   },
+   {
+    "character_id": "1033",
+    "trusted": true,
+    "selected": false,
+    "box": [
+     1069,
+     472,
+     130,
+     130
+    ]
+   }
+  ]
+ },
+ "joined_roles": [
+  "1066",
+  "1040"
+ ]
+}
