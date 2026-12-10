@@ -16,7 +16,7 @@ import zipfile
 
 SOURCE_MODULES = (
     "__init__", "abyss", "abyss_native", "cli", "daily", "daily_goal", "device", "event",
-    "event_native", "home_guard", "local_config", "native", "observation", "onekey_history", "onekey_reconcile",
+    "event_native", "home_guard", "local_config", "native", "native_timeline", "observation", "onekey_history", "onekey_reconcile",
     "operator_entry", "preset_confirmation", "preset_execution",
     "preset_execution_native", "preset_reconcile", "preset_scan", "replay",
     "rewards", "schedule", "schedule_house", "schedule_onekey", "schedule_quick", "schedule_recovery", "supported_daily", "player_maintenance",
