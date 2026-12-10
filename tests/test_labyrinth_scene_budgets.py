@@ -196,7 +196,7 @@ def test_reward_readback_records_the_failure_boundary_without_input(slow, monkey
             # The stalled frame is stopped and read again once; the retry stalls
             # too, so the next failure is the one that stops the wait.
             first, final = messages
-            assert '阶段=单帧取图超时' in first and '已停掉该帧并将重读一帧' in first
+            assert '阶段=单帧取图超时' in first and '原生任务已空闲，尝试重新取图，取图恢复待确认' in first
             assert '原生任务=LabySceneObserved（task=42，停止后空闲=是）' in first
             assert f'阶段={stage}' in final
             assert '原生任务=LabySceneObserved（task=43，停止后空闲=是）' in final
@@ -252,7 +252,7 @@ def test_page_wait_stops_and_reads_one_stalled_frame_again(slow, monkeypatch):
     assert owner.stops == 1 and not native.tasker_blocked(owner)
     assert native.RUN_DEADLINE.get() == float('inf')
     message, = messages
-    assert '阶段=单帧取图超时' in message and '已停掉该帧并将重读一帧' in message
+    assert '阶段=单帧取图超时' in message and '原生任务已空闲，尝试重新取图，取图恢复待确认' in message
     assert '原生任务=LabySceneObserved（task=41，停止后空闲=是）' in message
 
 

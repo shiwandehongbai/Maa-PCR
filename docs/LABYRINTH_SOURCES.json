@@ -237,7 +237,7 @@
           "sha256": "03f9a2f1d572fd8164e33ddf7b93f4b10b0d12dae91bfd1ee2b86470dac1cf57"
         }
       ],
-      "local_sha256": "7510036ea2f1f8495e55bb6f8e77525bdbfbfa86c08aaf44d9e6e4944a34fde1",
+      "local_sha256": "f01ac3675b922916b52455d34f82c229318763ff724426698f741938a038d18e",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true,
       "upstream_updates": [
@@ -8873,7 +8873,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/scene.py",
-      "local_sha256": "7510036ea2f1f8495e55bb6f8e77525bdbfbfa86c08aaf44d9e6e4944a34fde1",
+      "local_sha256": "f01ac3675b922916b52455d34f82c229318763ff724426698f741938a038d18e",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },

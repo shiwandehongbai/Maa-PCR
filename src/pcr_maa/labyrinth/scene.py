@@ -780,7 +780,7 @@ class MaaSceneRuntime:
                             f'起始页={"/".join(sorted(sources)) or "无"}，等待页={"/".join(sorted(allowed))}，'
                             f'等待={elapsed:.1f}/{read_deadline - started:.1f} 秒，'
                             f'已完成观察={observations}，上次观察={last}{native_detail}'
-                            + ('，已停掉该帧并将重读一帧' if retrying else ''))
+                            + ('，原生任务已空闲，尝试重新取图，取图恢复待确认' if retrying else ''))
 
         try:
             while True:
