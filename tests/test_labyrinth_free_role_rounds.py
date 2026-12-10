@@ -15,7 +15,10 @@ REFLOW_PICKERS = {
     'reflow_scrolled_past': ['1088', '1090', '1091', '1092', '1093'],
     'reflow_reordered': ['1089', '1088', '1091', '1090', '1092'],
     'reflow_missing_slot': ['1089', '1088', '1090', '1091', '1092'],
-    'reflow_untrusted_slot': ['1089', '1093', '1088', '1090', '1091'],
+    'reflow_untrusted_slot': ['1072', '1089', '1088', '1090', '1091'],
+    'reflow_possible_invitee': ['1072', '1089', '1088', '1090', '1091'],
+    'reflow_weak_neighbour': ['1072', '1089', '1088', '1090', '1091'],
+    'reflow_untrusted_neighbour': ['1089', '1093', '1088', '1090', '1091'],
     'reflow_wrap': ['1061', '1062', '1063', '1064', '1065',
                     '1089', '1088', '1090', '1091', '1092', '1093'],
 }
@@ -76,8 +79,13 @@ class ChoiceImprints:
         if self.invited and self.following == 'reflow_missing_slot':
             for card in result['cards'][1:]:
                 card['box'][0] += 141
-        if self.invited and self.following == 'reflow_untrusted_slot':
-            result['cards'][1].update(character_id=None, trusted=False)
+        if self.invited and self.following in ('reflow_untrusted_slot', 'reflow_possible_invitee', 'reflow_weak_neighbour'):
+            candidates = [dict(character_id='1089', confidence=.3 if self.following == 'reflow_weak_neighbour' else .5)]
+            if self.following == 'reflow_possible_invitee':
+                candidates.append(dict(character_id='1071', confidence=.4))
+            result['cards'][1].update(character_id=None, trusted=False, candidates=candidates)
+        if self.invited and self.following == 'reflow_untrusted_neighbour':
+            result['cards'][2].update(character_id=None, trusted=False)
         return result, receipt()
 
     def probe(self, batch, page):
@@ -132,7 +140,7 @@ def setup_rounds(monkeypatch, following='next', joined=('1071', '1088')):
     return actions, characters
 
 
-@pytest.mark.parametrize('following', ['next', 'rebounded', 'tail', 'reflow', 'reflow_wrap'])
+@pytest.mark.parametrize('following', ['next', 'rebounded', 'tail', 'reflow', 'reflow_wrap', 'reflow_untrusted_slot'])
 @pytest.mark.parametrize('joined', [('1071', '1088'), ('1088',), ('wrong',)])
 def test_two_one_person_imprints_do_not_finish_at_the_first_invitation(monkeypatch, joined, following):
     actions, characters = setup_rounds(monkeypatch, following, joined)
@@ -163,13 +171,18 @@ def test_two_one_person_imprints_do_not_finish_at_the_first_invitation(monkeypat
                                       'untrusted_change', 'unstable', 'invalid_count',
                                       'reordered', 'scrolled', 'changed_filter',
                                       'reflow_scrolled_past', 'reflow_reordered',
-                                      'reflow_missing_slot', 'reflow_untrusted_slot'])
+                                      'reflow_missing_slot', 'reflow_untrusted_neighbour', 'reflow_possible_invitee', 'reflow_weak_neighbour'])
 def test_unadvanced_or_unreadable_invitation_never_selects_again(monkeypatch, following):
     actions, characters = setup_rounds(monkeypatch, following)
+    diagnostics = []
+    monkeypatch.setattr(rewards.player_log, 'text', diagnostics.append)
     with pytest.raises(BatchStopped, match='^role_reward_readback_unknown$'):
         actions.choose_reward('free_role_reward', NS(enter_id=2765), NS(), 'free:1')
     assert [suffix for suffix, _ in characters.calls] == ['ToggleOnce', 'InviteOnce']
     assert not actions.owned and not actions.role_pending
+    detail, = [text for text in diagnostics if '邀请操作已确认' in text]
+    if following in ('reflow_untrusted_neighbour', 'reflow_possible_invitee', 'reflow_weak_neighbour'):
+        assert '找不到足够的候选补位证据' in detail
 
 
 def test_reflowed_invitation_finishes_joined_and_continues_route(tmp_path, monkeypatch):
