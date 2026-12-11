@@ -59,13 +59,14 @@ def test_short_tail_requires_the_entire_blank_surface(fault):
     assert not tail_hit(image, fault)
 
 
-@pytest.mark.parametrize('map_name,tail_blank,expected', [
-    ('缪斯镇', True, True),
-    ('其他地图', True, False),
-    (None, True, False),
-    ('缪斯镇', False, False),
+@pytest.mark.parametrize('map_name,tail_blank,exhausted,expected', [
+    ('缪斯镇', True, False, True),
+    ('缪斯镇', True, True, True),
+    ('其他地图', True, False, False),
+    (None, True, False, False),
+    ('缪斯镇', False, False, False),
 ])
-def test_short_map_list_requires_matching_titles_and_blank_tail(map_name, tail_blank, expected):
+def test_short_map_list_requires_matching_titles_and_blank_tail(map_name, tail_blank, exhausted, expected):
     pipeline = json.loads((native.RESOURCE / 'pipeline/event.json').read_text(encoding='utf-8'))
     titles = ['缪斯镇1-5', '缪斯镇1-3', '缪斯镇1-1']
     title_positions = [200, 286, 372]
@@ -79,12 +80,21 @@ def test_short_map_list_requires_matching_titles_and_blank_tail(map_name, tail_b
         part = dict(box=[x + 10, y + 10, 56, 40], count=1000)
         return SimpleNamespace(hit=True, raw_detail=dict(best=part, filtered=[part]))
 
+    def exhausted_badge(_, override):
+        first_row = title_positions[0]
+        text_top = override['EventExhaustedHardText']['roi'][1]
+        badge_top = override['EventExhaustedHardDimBadge']['roi'][1]
+        return found(hit=text_top > first_row + 41 and badge_top > first_row + 43)
+
+    counter = '0/3' if exhausted else '3/3'
     context = MapList(dict(
         EventListGuard=found(), EventCheckedLabel=found(), EventRowCategory=found('活动'),
-        EventRowDifficulty=found('困难'), EventRowRemaining=found('3/3'), ScanCheckGlyph=checked,
+        EventRowDifficulty=found('困难', hit=not exhausted), EventRowRemaining=found(counter),
+        EventRowExhausted=found('已无剩余挑战次数'), EventExhaustedHard=exhausted_badge,
+        ScanCheckGlyph=checked,
         EventRowsOCR=found(words=[dict(text=title, box=[80, y, 115, 24], score=.98)
                                  for title, y in zip(titles, title_positions)]),
-        EventCountersOCR=found(words=[dict(text='3/3', box=[605, y + 35, 29, 21], score=.98)
+        EventCountersOCR=found(words=[dict(text=counter, box=[605, y + 35, 29, 21], score=.98)
                                      for y in title_positions]),
         EventShortBlankTail=found(hit=tail_blank)))
     page = EventPage(map_name=map_name).read(context, SimpleNamespace(
@@ -94,7 +104,8 @@ def test_short_map_list_requires_matching_titles_and_blank_tail(map_name, tail_b
     else:
         assert page is not None and not page.detail['gaps']
         assert [row['title'] for row in page.detail['rows']] == titles
-        assert all(row['checked'] and row['remaining'] == row['limit'] == 3 for row in page.detail['rows'])
+        assert all(row['checked'] and row['difficulty'] == '困难' and row['limit'] == 3
+                   and row['remaining'] == (0 if exhausted else 3) for row in page.detail['rows'])
 
 
 @pytest.mark.private_replay

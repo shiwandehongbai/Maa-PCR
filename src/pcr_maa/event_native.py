@@ -183,14 +183,15 @@ class EventPage(CustomRecognition):
             difficulty = value('EventRowDifficulty', '困难')
             remaining = value('EventRowRemaining', r'\d+[/／]\d+')
             a, b = map(int, re.split('[/／]', remaining)) if remaining else (None, None)
-            if difficulty is None and (a, b) == (0, 3):
-                badge = reco('EventExhaustedHard', {
-                    'EventExhaustedHardText': {'roi': [281, y+41, 40, 16]},
-                    'EventExhaustedHardGray': {'roi': [550, y+45, 20, 10]},
-                    'EventExhaustedHardDimBadge': {'roi': [239, y+43, 32, 10]}})
-                notice = value('EventRowExhausted', '已无剩余挑战次数。?')
-                if badge and notice:
-                    difficulty = '困难'
+            if difficulty is None and (a, b) == (0, 3) and value('EventRowExhausted', '已无剩余挑战次数。?'):
+                # An exhausted row's title box can sit a couple of pixels higher than its badge.
+                for offset in (0, 1, 2):
+                    if reco('EventExhaustedHard', {
+                        'EventExhaustedHardText': {'roi': [281, y+41+offset, 40, 16]},
+                        'EventExhaustedHardGray': {'roi': [550, y+45, 20, 10]},
+                        'EventExhaustedHardDimBadge': {'roi': [239, y+43+offset, 32, 10]}}):
+                        difficulty = '困难'
+                        break
             check_evidence = {}
             checked = checked_glyph(context, argv.image, [1098, max(188, y-8), 80, 76],
                                     evidence=check_evidence)
