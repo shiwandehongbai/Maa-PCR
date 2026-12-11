@@ -532,7 +532,8 @@ class NativeEvent(NativePreset):
                    if valid_event_identity(self.event_identity) else
                    all(re.fullmatch(re.escape(self.map_name)+r'\d+-\d+', r['title']) for r in result['rows']))
         if not (result['rows'] or result.get('empty_selection_verified')) or not matches:
-            result.update(event_verified=False, list_complete=False, incomplete_reason='event_map_title_mismatch')
+            result.update(event_verified=False, list_complete=False,
+                          incomplete_reason=result['incomplete_reason'] or 'event_map_title_mismatch')
         result['reading_receipt'] = str(native.save_receipt(result, 'event-reading'))
         return result
 
