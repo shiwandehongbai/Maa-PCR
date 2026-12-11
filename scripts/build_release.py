@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import shutil
 import stat
@@ -53,6 +54,12 @@ CRT_FILES = ('concrt140.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll'
 def digest(path, algorithm='sha256'):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, algorithm).hexdigest()
+
+
+def player_guide_at_root(content):
+    # The canonical guide lives in docs/, but the generated copy sits one level up.
+    return re.sub(rb'(?<=\]\()(?!(?:[a-zA-Z][a-zA-Z0-9+.-]*:|[#/]))[^)\s]+(?=\))',
+                  lambda match: posixpath.normpath(b'docs/' + match[0]), content)
 
 
 def save(path, value):
@@ -488,7 +495,7 @@ def build(args):
     # The player guide ships at the package root under its player-facing name.
     # Single source of truth stays in docs/ so the two copies cannot drift.
     guide = 'docs/PLAYER_GUIDE.md'
-    shutil.copyfile(ROOT / guide, player / '使用说明.md')
+    (player / '使用说明.md').write_bytes(player_guide_at_root((ROOT / guide).read_bytes()))
     source_snapshot[guide] = digest(ROOT / guide)
     (player / 'pcr-repository.txt').write_text('.', encoding='utf-8')
     (player / '启动 Maa PCR.bat').write_bytes(candidate.startup_launcher().encode('utf-8'))

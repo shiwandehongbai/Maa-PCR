@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 import zipfile
@@ -18,6 +19,16 @@ from build_pcr_player_candidate import startup_launcher
 from assemble_release import require_acceptance, seal, owned_payload_sha256
 import release_ci
 from test_player_patch_builder import case, save_manifest
+
+
+def test_packaged_player_guide_links_resolve_from_the_package_root():
+    guide = (ROOT / 'docs/PLAYER_GUIDE.md').read_bytes()
+    packaged = builder.player_guide_at_root(guide)
+    links = re.findall(rb'\]\(([^)]+)\)', packaged)
+    assert b'docs/CLAN_ACCEPTANCE.md' in links
+    assert b'licenses/local-services/SOURCES.json' in links
+    assert b'https://github.com/shiwandehongbai/Maa-PCR/releases' in links
+    assert all((ROOT / link.decode()).is_file() for link in links if not link.startswith(b'https://'))
 
 
 def test_startup_launcher_preserves_r38_entry_with_local_runtime():
