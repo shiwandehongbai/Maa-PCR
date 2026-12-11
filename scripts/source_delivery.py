@@ -39,7 +39,7 @@ ROOT_FILES = frozenset((
     'SECURITY.md', 'CHANGELOG.md', 'pyproject.toml', 'requirements.txt',
     'requirements-labyrinth.txt', 'requirements-dev.txt', 'requirements-runtime.lock', 'interface.json',
     'global.json', 'NuGet.Config', 'nuget.config', '.gitignore', '.gitattributes',
-    '.editorconfig', '使用说明.md', '说明.txt', '导入补丁包.bat', 'inspect-daily.bat',
+    '.editorconfig', '说明.txt', '导入补丁包.bat', 'inspect-daily.bat',
     '离线更新 Maa PCR.bat', '导出诊断 Maa PCR.bat', '启动 Maa PCR.bat',
 ))
 GENERATED_LAUNCHERS = frozenset(('离线更新 Maa PCR.bat', '导入补丁包.bat',

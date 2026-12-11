@@ -482,9 +482,14 @@ def build(args):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
         source_snapshot['scripts/' + name] = digest(source)
-    for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'CONTRIBUTING.md', '使用说明.md', 'interface.json'):
+    for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'CONTRIBUTING.md', 'interface.json'):
         shutil.copyfile(ROOT / name, player / name)
         source_snapshot[name] = digest(ROOT / name)
+    # The player guide ships at the package root under its player-facing name.
+    # Single source of truth stays in docs/ so the two copies cannot drift.
+    guide = 'docs/PLAYER_GUIDE.md'
+    shutil.copyfile(ROOT / guide, player / '使用说明.md')
+    source_snapshot[guide] = digest(ROOT / guide)
     (player / 'pcr-repository.txt').write_text('.', encoding='utf-8')
     (player / '启动 Maa PCR.bat').write_bytes(candidate.startup_launcher().encode('utf-8'))
     for name, content in candidate.maintenance_launchers().items():

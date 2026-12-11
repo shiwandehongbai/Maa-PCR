@@ -6,7 +6,7 @@ Windows x64 的 PCR 国服自动化。提供“日常&扫荡”“黎明界bot�
 
 本版改进黎明界免协议模式的出发和地图识别，加快商店弹窗识别与首领编队，并补充双印记邀请后的换轮判断。原报错的料理分支待实机复核。日常在确认活动困难关卡未解锁后会直接跳过。
 
-[下载稳定版与本版说明](https://github.com/shiwandehongbai/Maa-PCR/releases/latest) · [完整更新记录](CHANGELOG.md) · [玩家使用说明](使用说明.md)
+[下载稳定版与本版说明](https://github.com/shiwandehongbai/Maa-PCR/releases/latest) · [完整更新记录](CHANGELOG.md) · [玩家使用说明](docs/PLAYER_GUIDE.md)
 
 ## 功能与验证范围
 

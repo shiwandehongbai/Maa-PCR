@@ -30,8 +30,8 @@ package. The upstream programs and their data retain their own terms.
 | MaaFramework | Actual native/Python 5.13.0, fixed source commit `2bcfa85c66a2eac6ca3e5937f175495275ee0643`; LGPL original license and main/MaaUtils sources provided. |
 | C# Maa bindings | 5.10.0, source commit `27c69a5b8ff41b6002ead71f403a16f442a7168e`; original LGPL license and source provided. Declared historical NuGet runtime versions are distinct from the actual native 5.13.0 overlay. |
 | MaaAgentBinary | GUI 1.2.0 and Python 1.0.1 payloads map to `bd83c0fdd8c33040a7845f2bf6801e532842ee39`; original AGPL project text and pinned repository provided. Each nested component retains its own terms. |
-| MaaTouch, minitouch, minicap | Fixed source/archive identities and original Apache-related notices in `licenses/verified-r24/`; source archives and necessary vendor source supplied. Exact deep historical build association for 18 minicap files is not asserted. |
-| NETCore.Encrypt and SharpDX | NETCore.Encrypt 2.1.1, SharpDX/DXGI/Direct3D12 4.2.0: original pinned MIT copyright/license texts in `licenses/verified-r24/licenses/`. |
+| MaaTouch, minitouch, minicap | Fixed source/archive identities and original Apache-related notices in `third_party/materials/delivery-notices/`; source archives and necessary vendor source supplied. Exact deep historical build association for 18 minicap files is not asserted. |
+| NETCore.Encrypt and SharpDX | NETCore.Encrypt 2.1.1, SharpDX/DXGI/Direct3D12 4.2.0: original pinned MIT copyright/license texts in `third_party/materials/delivery-notices/licenses/`. |
 | Native dependencies | Original notices extracted from the fixed official MaaDeps v2.12.6 developer attachment, with five exact shipped DLL matches. Do not apply the project license to vendor code or to MaaDeps build tooling. See `MATERIALS.json`. |
 | CPython and Python packages | R38 inherited Python 3.11.16; R39 clean-build runtime is fixed in the build dependency lock and actual `package-manifest.json`. Runtime license and distribution metadata must accompany the chosen payload; the versions are not interchangeable. |
 | Microsoft .NET runtime | 10.0.1; original `runtime/dotnet/LICENSE.txt` and `ThirdPartyNotices.txt` retained. Microsoft library terms apply separately; the aggregate is not wholly MIT/GPL. |
@@ -41,7 +41,7 @@ package. The upstream programs and their data retain their own terms.
 | SukiUI and fonts | Original SukiUI MIT, Roboto Apache and Noto Sans SC OFL texts remain under `licenses/project/gui/`. Font bytes are unchanged. |
 | OCR models | Pinned MaaCommonAssets model identity, MIT repository text and PaddleOCR Apache material retained under `licenses/project/`; actual model bytes unchanged. Historical conversion reproducibility limitations remain documented. |
 
-`licenses/verified-r24/MATERIALS.json` lists 106 added original notice files,
+`third_party/materials/MATERIALS.json` lists 106 added original notice files,
 fixed sources and exact binary-origin checks. The source delivery guide explains
 external emulator SDK retrieval; proprietary SDK headers and original SDK DLLs
 are not included or relicensed.
