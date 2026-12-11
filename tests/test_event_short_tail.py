@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -9,6 +10,7 @@ import pytest
 from pcr_maa import native
 from pcr_maa.event_native import EventPage
 from test_pixel_free_resources import native_probe
+from test_r39_recognition import Context, found
 
 
 TAIL = [60, 448, 1140, 49]
@@ -55,6 +57,44 @@ def test_short_tail_requires_the_entire_blank_surface(fault):
     else:
         image[490, 1000] = 0 if fault == 'one_dark_pixel' else 255
     assert not tail_hit(image, fault)
+
+
+@pytest.mark.parametrize('map_name,tail_blank,expected', [
+    ('缪斯镇', True, True),
+    ('其他地图', True, False),
+    (None, True, False),
+    ('缪斯镇', False, False),
+])
+def test_short_map_list_requires_matching_titles_and_blank_tail(map_name, tail_blank, expected):
+    pipeline = json.loads((native.RESOURCE / 'pipeline/event.json').read_text(encoding='utf-8'))
+    titles = ['缪斯镇1-5', '缪斯镇1-3', '缪斯镇1-1']
+    title_positions = [200, 286, 372]
+
+    class MapList(Context):
+        def get_node_data(self, name):
+            return pipeline[name]
+
+    def checked(name, override):
+        x, y, _, _ = override[name]['roi']
+        part = dict(box=[x + 10, y + 10, 56, 40], count=1000)
+        return SimpleNamespace(hit=True, raw_detail=dict(best=part, filtered=[part]))
+
+    context = MapList(dict(
+        EventListGuard=found(), EventCheckedLabel=found(), EventRowCategory=found('活动'),
+        EventRowDifficulty=found('困难'), EventRowRemaining=found('3/3'), ScanCheckGlyph=checked,
+        EventRowsOCR=found(words=[dict(text=title, box=[80, y, 115, 24], score=.98)
+                                 for title, y in zip(titles, title_positions)]),
+        EventCountersOCR=found(words=[dict(text='3/3', box=[605, y + 35, 29, 21], score=.98)
+                                     for y in title_positions]),
+        EventShortBlankTail=found(hit=tail_blank)))
+    page = EventPage(map_name=map_name).read(context, SimpleNamespace(
+        custom_recognition_param=json.dumps('short'), image=None))
+    if not expected:
+        assert page is None
+    else:
+        assert page is not None and not page.detail['gaps']
+        assert [row['title'] for row in page.detail['rows']] == titles
+        assert all(row['checked'] and row['remaining'] == row['limit'] == 3 for row in page.detail['rows'])
 
 
 @pytest.mark.private_replay

@@ -137,7 +137,7 @@ class EventPage(CustomRecognition):
         if not hit('EventListGuard') or not hit('EventCheckedLabel'):
             return None
         story = valid_event_identity(self.event_identity)
-        if kind == 'short' and not story:
+        if kind == 'short' and not (story or self.map_name):
             return None
         top = hit('EventBlueTop') and hit('EventGrayBottom')
         bottom = hit('EventGrayTop') and hit('EventBlueBottom')
@@ -161,6 +161,8 @@ class EventPage(CustomRecognition):
             accepted = is_story_h_title(title) if story else re.fullmatch(r'[^\d]+\d+-\d+', title)
             if not accepted or x > 530:
                 continue
+            if kind == 'short' and not story and not re.fullmatch(re.escape(self.map_name) + r'\d+-\d+', title):
+                return None
             if y <= 188 or y+64 > 501:
                 partial.append(w)
                 continue
