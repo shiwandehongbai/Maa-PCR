@@ -40,6 +40,8 @@ R67 整合半截卡片、开局衔接修复和全部 11 组上游功能。新包
 
 本次发行验证使用离线夹具和隔离安装，不覆盖现用 R63 测试版或操作游戏。真实校准清单仍为空，单次模拟在执行前停止，正式出刀和补偿生产入口继续关闭。当前操作流程与待验范围见[公会战作业](PCR_AGENT_CLAN.md)。
 
+## 当前整合范围
+
 2026-11-28 公开回归支持按测试文件分片并行（`scripts/verify.py public --jobs N`）：`--jobs` 只对 `public` 生效，按 `tests/` 下的 `test_*.py`／`*_test.py` 贪心分片，每个分片有独立的 `--basetemp`、TEMP／LOCALAPPDATA 和 JUnit，仍使用同一 `public_test_policy` 与 `not private_replay` 过滤；全部分片退出码为 0 才记 `passed`，分片日志与 JUnit 合并回 `public-tests.log`／`public-tests.xml`，`result.json` 增加 `public_jobs` 和各分片步骤；默认串行入口不变。分片权重优先取 `.runtime/verification/` 下最新 JUnit 的模块耗时，记录未覆盖的新模块或被 `private_replay` 全过滤的模块按该记录的“秒/字节”速率估算，完全没有记录时退回文件大小；4 分片时最大的单个测试文件仍是墙钟下限。并行第一次运行暴露 `tests/test_source_delivery.py` 依赖其他测试先把 `scripts/` 放进 `sys.path`（单跑即 `ModuleNotFoundError: release_baselines`），已改为自己加入。检查：`tests/test_verify.py` 覆盖分片覆盖全部测试文件、耗时权重、部分记录、并发执行与合并记录、`--jobs` 仅用于 public；`python -X utf8 -B scripts/verify.py public --jobs 4` 通过（记录 `20261128T143246.472996Z`：8411 passed、404 skipped、233 deselected，4 分片墙钟约 10 分 25 秒）。
 
 2026-12-01 黎明界商店与页面等待的卡住恢复（真机）：新增共享原语 `native.bounded`／`run_bounded`／`wait_timeout`／`stall_transcript`／`retry_after_stall`，商店 `_wait_state` 与 `scene.wait_for` 的每次观察改用产品统一单帧预算（20 秒，调用方更短预算和父截止仍优先）；原生派发超时后只有 stop 完成并证明 `idle`、tasker 未被隔离时才重读一帧（只读、不重发输入，最多 1 次，30 秒总预算与业务原因码不变），并输出“阶段=单帧取图超时／原生任务=…／停止后空闲=…”诊断。真实模拟器（MuMu 12、127.0.0.1:16384）实测：识别回调阻塞 3 秒时 1 秒单帧预算超时 3.18 秒、stop idle 后同一 Tasker 读商店页 1.32 秒成功；阻塞 22 秒时 `scene.wait_for` 与商店 `_wait_state` 分别在 22.92 秒／24.09 秒内停止并重读成功，不再以 `purchase_result_unknown` 停止整批。检查：`tests/test_labyrinth_shop_read_stall.py` 5 项、`tests/test_labyrinth_scene_budgets.py` 等商店/场景相关套件通过。
@@ -200,10 +202,11 @@ Python 和 GUI 的 OCR 取证锁由操作系统持有，进程退出后自动释
 
 ## 命令行入口
 
-源码环境统一用 `python -X utf8 -B scripts/pcr.py <子命令>`（安装后等价于 `pcr-maa`）。子命令按用途分三类：
+源码环境统一用 `python -X utf8 -B scripts/pcr.py <子命令>`（安装后等价于 `pcr-maa`）。子命令按用途分四类：
 
-- **只读检查**：`doctor`（Maa 库/资源/Tasker 离线自检）、`inspect-daily`、`inspect-image`、`inspect-preset`、`inspect-schedule`、`navigate-presets`。这些命令不消费、不点击，只读取页面或保存帧。
-- **执行类**：`execute-preset`、`execute-supported`、`supported-control`、`event-hard`、`claim-rewards`、`schedule-onekey`、`schedule-house`、`schedule-settings-audit`。默认只做预检，必须显式 `--execute`，部分还需逐项 `--authorize`；没有显式授权时会拒绝并提示改用只读命令。
+- **只读检查**：`doctor`（Maa 库/资源/Tasker 离线自检）和 `inspect-image` 只在本地读取，不连接设备；`inspect-daily`、`inspect-preset`、`inspect-schedule`、`navigate-presets` 连接设备做页面读取、菜单导航或有限滚动，均不消费、不领取（`inspect-daily` 的 version 2 配置默认只校验本地，须加 `--observe` 才连接）。
+- **只读巡检与本地控制**：`schedule-settings-audit --audit` 显式许可后在设备上打开日程和设置做只读巡检，不会触发一键；`supported-control <summary|stop> --run-id <ID>` 只读本地运行摘要或写协作式停止请求，零设备操作。两者都不消费，也都没有 `--execute`。
+- **执行类**：`execute-preset`、`execute-supported`、`event-hard`、`claim-rewards`、`schedule-onekey`、`schedule-house`。默认只做预检：`schedule-onekey` 必须显式 `--execute` 并逐项 `--authorize`，`execute-supported` 没有 `--execute` 时直接安全拒绝，`execute-preset` 与 `event-hard` 还可用 `--preview-confirm` 只走确认页；没有显式授权时会拒绝并提示改用只读命令。
 - **日志分析**：`analyze-native-timeline --pid <PID> --start <本地时间> --end <本地时间> <日志...>`，从本地 MaaFramework 日志统计指定进程在时间窗内的阶段耗时，用于定位“哪一步慢”。只读本地文件，不连接设备、不执行游戏操作；`--include-intervals` 额外输出不重叠的毫秒区间。
 
 新增或修改子命令时，同时更新本节、`src/pcr_maa/cli.py` 的 `--help` 和对应测试；只写进 CHANGELOG 会让使用者找不到入口。

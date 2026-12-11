@@ -1,10 +1,10 @@
-# Third-Party Notices for R39 (v0.1.0 candidate)
+# Third-Party Notices for Maa-PCR
 
 The original project source license does not replace licenses of the modified
 GUI, dependencies, fonts, models, or bundled runtimes. Retain all original
 license and copyright files when conveying this package. Provide the matching
-same-tag source ZIP alongside the runtime ZIP. R39 is a development candidate
-until the acceptance gate passes; historical r24/r25/r26 records below retain
+same-tag source ZIP alongside the runtime ZIP. R39 (v0.1.0) and later
+releases have been published; historical r24/r25/r26 records below retain
 their original scope, not a new blanket licensing or distribution verdict.
 
 Current builds use MaaFramework 5.16.1 for the Python runtime and the GUI
@@ -24,7 +24,7 @@ package. The upstream programs and their data retain their own terms.
 
 | Component | Version and retained material |
 | --- | --- |
-| Modified MFAAvalonia and local GUI projects | GUI component 2.16.6; player release v0.1.0 / R39 is separate. GPL-3.0 GUI source and original notices accompany matching source. |
+| Modified MFAAvalonia and local GUI projects | GUI component 2.16.6; player release v0.1.0 / R39 is separate (current release: v0.2.18 / R106). GPL-3.0 GUI source and original notices accompany matching source. |
 | Original GUI assets | The missing-image placeholder and synthetic chime retain the project MIT declaration; the original folder geometry is covered by its containing GUI's GPL-3.0 license. These three assets are recorded in `docs/licenses/gui/OriginalAssets-PROVENANCE.json`. |
 | User-provided replacement logo | The current `logo.ico` is converted from the user's supplied image; input and output hashes are recorded in `docs/licenses/gui/UserProvidedLogo-PROVENANCE.json`. Original authorship and license are unestablished; the supplied image and converted icon are not declared original project artwork or MIT-licensed. |
 | MaaFramework | Actual native/Python 5.13.0, fixed source commit `2bcfa85c66a2eac6ca3e5937f175495275ee0643`; LGPL original license and main/MaaUtils sources provided. |
