@@ -236,6 +236,13 @@ def _business_registrations(paths):
             return constants.get(node.id) if isinstance(node, ast.Name) else None
         for node in ast.walk(tree):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id == 'scan_readers'):
+                # The shared ExitStack registers exactly these two callbacks.
+                # Dynamic or missing route names must not escape the inventory.
+                assert len(node.args) == 5 and name(node.args[1]) and name(node.args[3])
+                found['recognition'].add(name(node.args[1]))
+                found['action'].add(name(node.args[3]))
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                     and node.func.id == '_reader' and len(node.args) >= 2 and name(node.args[1])):
                 found['recognition'].add(name(node.args[1]))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):

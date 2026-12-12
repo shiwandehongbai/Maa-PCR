@@ -627,6 +627,45 @@
     "pre_delay": 0,
     "post_delay": 0
   },
+  "ExecSummaryGroup": {
+    "recognition": "And",
+    "all_of": [
+      "ExecConfirmStamina",
+      "ExecConfirmTickets",
+      "ExecOwnedStamina",
+      "ExecStageTotal",
+      "ExecTimesTotal"
+    ],
+    "action": "DoNothing",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "ExecRowGroup": {
+    "recognition": "And",
+    "all_of": [
+      "ExecRowDifficulty",
+      "ExecRowCount",
+      "ExecRowRemaining",
+      "ExecRowSkipLabel"
+    ],
+    "action": "DoNothing",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "ExecDeepRowGroup": {
+    "recognition": "And",
+    "all_of": [
+      "ExecRowCount",
+      "ExecRowRemaining",
+      "ExecRowSkipLabel"
+    ],
+    "action": "DoNothing",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 0
+  },
   "ExecBlueTop": {
     "recognition": "ColorMatch",
     "roi": [

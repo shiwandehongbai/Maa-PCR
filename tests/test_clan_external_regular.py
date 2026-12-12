@@ -144,6 +144,9 @@ def test_journal_leading_fact_does_not_relax_other_operation_or_pair_sequences(t
             journal.append(dict(state='in_flight', operation='synthetic'))
         journal.append(dict(intent, state='settled'))
     assert [row['state'] for row in journal.events()] == ['observed_external', 'in_flight', 'settled']
+    with journal.locked():
+        assert journal.paired_tail(stream=True) == (True, dict(intent, state='settled'))
+        assert journal.paired_tail('operation', stream=True) == journal.paired_tail('operation')
     other = Journal(tmp_path / 'other')
     with other.locked():
         with pytest.raises(ValueError, match='sequence'):

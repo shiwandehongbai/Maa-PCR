@@ -91,7 +91,8 @@ def test_wait_changes_never_raise_input_budgets_or_weaken_ocr():
   'abyss.json':{'AbyssResultStart','AbyssSweepSkipFinish','AbyssLevelUpDismiss','AbyssMaxExpDismiss'},
   'alpha_entry.json':{'PCRAlphaSelectGuideTrial','PCRAlphaSelectClanBattleSimulation','PCRAlphaSelectClanBattleDaily',
                       'PCRAlphaSelectSanctumSurvey','PCRAlphaSelectTempleSurvey','PCRAlphaSelectTowerCloister'},
-  'preset_execution.json':{'ExecSweepSkipButton','ExecSweepAnimationRound','ExecSweepAnimationExp',
+  'presets.json':{'HomeObstructions'},
+  'preset_execution.json':{'ExecSummaryGroup','ExecRowGroup','ExecDeepRowGroup','ExecSweepSkipButton','ExecSweepAnimationRound','ExecSweepAnimationExp',
                            'ExecSweepAnimationPanel','ExecSweepSkipGuard','ExecSweepSkipFinish',
                            'ExecLevelUpTitle','ExecLevelUpBody','ExecLevelUpButton','ExecLevelUpDismiss',
                            'ExecMaxExpPanel','ExecMaxExpTitle','ExecMaxExpBody','ExecMaxExpUnavailable','ExecMaxExpGuard','ExecMaxExpDismiss'},
@@ -136,6 +137,9 @@ def test_wait_changes_never_raise_input_budgets_or_weaken_ocr():
   added=additions.get(filename,set())
   assert added<=pipeline.keys()
   for name in added:
+   if name in {'HomeObstructions','ExecSummaryGroup','ExecRowGroup','ExecDeepRowGroup'}:
+    assert pipeline[name]['action']=='DoNothing' and pipeline[name]['next']==[]
+    assert not pipeline[name].get('on_error') and 'target' not in pipeline[name]
    if filename=='alpha_entry.json':
     # R64 only adds disabled selection metadata, never input or automatic successors.
     assert pipeline[name]==dict(enabled=False,recognition='DirectHit',action='DoNothing',

@@ -88,6 +88,12 @@
     "action": "DoNothing",
     "next": []
   },
+  "HomeObstructions": {
+    "recognition": "Or",
+    "any_of": ["HomeKnownLargePanel", "HomeNoticeTabs", "HomeDataConnection"],
+    "action": "DoNothing",
+    "next": []
+  },
   "HomeNoKnownLargePanel": {
     "recognition": "Custom",
     "custom_recognition": "HomeNoKnownLargePanel",

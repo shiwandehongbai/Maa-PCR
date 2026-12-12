@@ -450,6 +450,33 @@ def test_unknown_ledger_is_preserved_without_resource_device_or_login(tmp_path, 
     assert [value['stage'] for value in events] == ['dependencies', 'ledger']
 
 
+@pytest.mark.parametrize('defect,reason', [
+    ('mismatch', 'restart_records_invalid'),
+    ('foreign_tail', 'restart_target_mismatch'),
+    ('forged_history', 'restart_records_invalid'),
+])
+def test_protocol_preflight_checks_history_and_pending_binding_before_login(tmp_path, monkeypatch, defect, reason):
+    from pcr_maa.preset_execution import Journal
+    owned, events, calls = runtime(tmp_path, monkeypatch)
+    journal = Journal(tmp_path / '.runtime/labyrinth-work/ledger')
+    journal.directory.mkdir(parents=True)
+    intent = dict(state='in_flight', operation='purchase', operation_id='a' * 32, enter_id=1,
+                  binding=dict(account_id=123, device_id=owned.request.connection['serial']))
+    result = dict(intent, state='settled')
+    if defect == 'mismatch':
+        result['operation_id'] = 'b' * 32
+    elif defect == 'forged_history':
+        result.update(state='historical_unknown', recovery_scope='labyrinth_restart')
+    rows = [intent, result, intent, dict(intent, state='settled')]
+    if defect == 'foreign_tail':
+        rows.append(dict(intent, binding=dict(intent['binding'], account_id=999)))
+    journal.path.write_bytes(b''.join((json.dumps(row) + '\n').encode() for row in rows))
+    before = journal.path.read_bytes()
+    assert owned.run() == dict(outcome=reason, batch_complete=False)
+    assert journal.path.read_bytes() == before and not calls
+    assert [value['stage'] for value in events] == ['dependencies', 'ledger']
+
+
 def client():
     return protocol.LabyrinthClient('synthetic-user', 'synthetic-password',
         content_version='123456789012')

@@ -21,18 +21,18 @@ def test_locked_transactions_read_history_once_and_keep_fsync(tmp_path, monkeypa
     old = seed(journal, 1000)
     prefix = journal.path.read_bytes()
     reads, syncs = [], []
-    read_text, fsync = Path.read_text, os.fsync
+    original_open, fsync = Path.open, os.fsync
 
-    def read(path, *args, **kwargs):
-        if path == journal.path:
+    def count_reads(path, mode='r', *args, **kwargs):
+        if path == journal.path and 'r' in mode:
             reads.append(1)
-        return read_text(path, *args, **kwargs)
+        return original_open(path, mode, *args, **kwargs)
 
     def sync(fd):
         syncs.append(1)
         return fsync(fd)
 
-    monkeypatch.setattr(Path, 'read_text', read)
+    monkeypatch.setattr(Path, 'open', count_reads)
     monkeypatch.setattr(os, 'fsync', sync)
     with journal.locked():
         assert journal.events() == old
@@ -45,9 +45,9 @@ def test_locked_transactions_read_history_once_and_keep_fsync(tmp_path, monkeypa
         assert len(journal.events()) == len(old) + 40
     assert len(reads) == 1
     assert len(syncs) == 40
-    assert journal.path.read_bytes().startswith(prefix)
     assert len(journal.events()) == len(old) + 40
     assert len(reads) == 2
+    assert journal.path.read_bytes().startswith(prefix)
 
 
 def test_cached_returns_and_append_inputs_are_independent(tmp_path):
@@ -181,4 +181,60 @@ def test_any_event_refuses_an_external_change_like_the_other_reads(tmp_path):
         journal.path.write_text('', encoding='utf-8')
         with pytest.raises(ValueError, match='changed'):
             journal.any_event(lambda event: True)
+
+
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n', '\x1e', '\u2028'])
+def test_read_only_pair_scan_keeps_legacy_line_boundaries_and_pending_tail(tmp_path, separator):
+    journal = Journal(tmp_path)
+    events = seed(journal, 3) + [dict(state='in_flight', operation='pending')]
+    journal.path.write_bytes(separator.join(map(json.dumps, events)).encode('utf-8'))
+    with journal.locked():
+        assert journal.paired_tail('operation_id', stream=True) == (True, events[-1])
+        assert journal._cached_events is None
+    assert journal.events() == events
+
+
+def test_streaming_mismatch_still_checks_the_rest_and_file_identity(tmp_path, monkeypatch):
+    journal = Journal(tmp_path)
+    events = seed(journal, 3)
+    events[1]['operation_id'] = 'wrong'
+    journal.path.write_text(''.join(json.dumps(row) + '\n' for row in events), encoding='utf-8')
+    with journal.locked():
+        assert journal.paired_tail('operation_id', stream=True) == (False, None)
+    stamp = journal._file_stamp()
+    with journal.locked(), monkeypatch.context() as changes:
+        changes.setattr(journal, '_file_stamp', iter([stamp, None]).__next__)
+        with pytest.raises(ValueError, match='changed during read'):
+            journal.paired_tail('operation_id', stream=True)
+    with journal.path.open('a', encoding='utf-8') as output:
+        output.write('{"state":"settled"}\n')
+    with journal.locked(), pytest.raises(ValueError, match='sequence invalid'):
+        journal.paired_tail('operation_id', stream=True)
+
+
+@pytest.mark.parametrize('suffix', [b'\n', b'{"state":', b'\xff', b'{}\n'])
+def test_streaming_preflight_rejects_blank_invalid_and_truncated_records(tmp_path, suffix):
+    journal = Journal(tmp_path)
+    seed(journal, 1)
+    with journal.path.open('ab') as output:
+        output.write(suffix)
+    with journal.locked(), pytest.raises(ValueError):
+        journal.paired_tail('operation_id', stream=True)
+
+
+@pytest.mark.parametrize('exists', [False, True])
+def test_preflight_still_rejects_changes_inside_the_lock(tmp_path, exists):
+    journal = Journal(tmp_path)
+    if exists:
+        seed(journal, 1)
+    with journal.locked():
+        assert journal.paired_tail('operation_id', stream=True)[0]
+        with journal.path.open('a', encoding='utf-8') as output:
+            output.write('{"state":"in_flight"}\n')
+        with pytest.raises(ValueError, match='changed while locked'):
+            journal.last_event()
+        with pytest.raises(ValueError, match='changed while locked'):
+            journal.paired_tail('operation_id', stream=True)
+    with journal.locked():
+        assert journal.last_event() == dict(state='in_flight')
 

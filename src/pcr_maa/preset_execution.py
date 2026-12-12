@@ -1,5 +1,6 @@
 """One preset transaction, never a scheduler. No controller input here."""
 from copy import deepcopy
+from io import BytesIO
 import json
 import os
 import time
@@ -102,12 +103,14 @@ def check_quote(quote, reading, goal, *, max_stamina=None):
 
 class Journal:
     """OS lock + append/fsync journal. No delete/reset/retry switch."""
+    _UNREAD = object()  # None is the stamp of an absent file.
+
     def __init__(self, directory):
         self.directory = Path(directory)
         self.path = self.directory / 'transactions.jsonl'
         self._locked = False
         self._cached_events = None
-        self._cached_stamp = None
+        self._cached_stamp = self._UNREAD
 
     @contextmanager
     def locked(self):
@@ -127,12 +130,12 @@ class Journal:
             try:
                 self._locked = True
                 self._cached_events = None
-                self._cached_stamp = None
+                self._cached_stamp = self._UNREAD
                 yield self
             finally:
                 self._locked = False
                 self._cached_events = None
-                self._cached_stamp = None
+                self._cached_stamp = self._UNREAD
                 handle.seek(0)
                 if os.name == 'nt':
                     msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
@@ -191,20 +194,50 @@ class Journal:
             return is_closed_run_history(event, intent)
         return False
 
-    def _current_events(self):
+    def _checked_stamp(self):
         stamp = self._file_stamp()
-        if self._locked and self._cached_events is not None:
+        if self._locked and self._cached_stamp is not self._UNREAD:
             if stamp != self._cached_stamp:
                 raise ValueError('Journal changed while locked')
-            return self._cached_events
-        events = [] if stamp is None else [json.loads(line) for line in self.path.read_text(encoding='utf-8').splitlines()]
-        offset = int(bool(events) and isinstance(events[0], dict) and events[0].get('state') == 'observed_external')
+        return stamp
+
+    def _records(self, stamp):
+        if stamp is None:
+            return
+        # One bulk read. Decode only the current line, keeping the legacy
+        # splitlines boundaries (including lone CR and Unicode separators).
+        with BytesIO(self.path.read_bytes()) as source:
+            for chunk in source:
+                for line in chunk.decode('utf-8').splitlines():
+                    yield json.loads(line)
+
+    def _validate_history(self, events, stamp, fields=()):
+        """Validate all records, optionally checking pair identities on the same pass."""
+        offset = 0
+        previous = None
+        paired = True
         for index, event in enumerate(events):
-            self._validate_event(event, index - offset if index else 0, events[index - 1] if index else None)
+            self._validate_event(event, index - offset, previous)
+            if index == 0 and event['state'] == 'observed_external':
+                offset = 1
+            if fields and index % 2 and not self._pair_matches(previous, event, fields):
+                # A mismatch must not bypass later validation or the final stamp check.
+                paired = False
+            previous = event
         if self._file_stamp() != stamp:
             raise ValueError('Journal changed during read')
         if self._locked:
-            self._cached_events, self._cached_stamp = events, stamp
+            self._cached_stamp = stamp
+        return (True, previous) if paired else (False, None)
+
+    def _current_events(self):
+        stamp = self._checked_stamp()
+        if self._locked and self._cached_events is not None:
+            return self._cached_events
+        events = list(self._records(stamp))
+        self._validate_history(events, stamp)
+        if self._locked:
+            self._cached_events = events
         return events
 
     def events(self):
@@ -228,12 +261,19 @@ class Journal:
         events = self._current_events()
         return deepcopy(events[-1]) if events else None
 
-    def paired_tail(self, *fields):
-        """Check completed pairs on one validated history and return an independent tail."""
+    @staticmethod
+    def _pair_matches(intent, result, fields):
+        return all(intent.get(field) == result.get(field) for field in fields)
+
+    def paired_tail(self, *fields, stream=False):
+        """One-shot preflights discard decoded records. Writers keep the locked cache."""
+        if stream and self._cached_events is None:
+            stamp = self._checked_stamp()
+            return self._validate_history(self._records(stamp), stamp, fields)
         events = self._current_events()
         pairs = iter(events)
         for intent, result in zip(pairs, pairs):
-            if any(intent.get(field) != result.get(field) for field in fields):
+            if not self._pair_matches(intent, result, fields):
                 return False, None
         return True, deepcopy(events[-1]) if events else None
 

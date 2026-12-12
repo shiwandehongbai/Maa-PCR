@@ -229,11 +229,53 @@ def test_post_claim_uses_actual_close_receipt_and_cached_frame(reward_pass, monk
     assert rewards.completed(close_receipt, prefix + close_state)
 
 
-def test_gift_open_retains_current_home_guard():
-    pipeline = json.loads((native.RESOURCE / 'pipeline/rewards.json').read_text(encoding='utf-8'))
-    assert 'RewardsGiftsOpen' in pipeline['RewardsGiftsOpenStart']['next']
-    assert 'RewardsHomeGiftsGuard' in pipeline['RewardsGiftsOpen']['all_of']
-    assert 'ObserveHome' in pipeline['RewardsHomeGiftsGuard']['all_of']
+def test_reward_entry_verifies_a_complete_home_layout_once_per_frame():
+    pipeline = {}
+    for filename in ('rewards', 'presets', 'home_text'):
+        pipeline.update(json.loads((native.RESOURCE / f'pipeline/{filename}.json').read_text(encoding='utf-8')))
+
+    # The label already commits each branch to a complete layout. If ObserveHome
+    # gains another guard, the reward entry must retain that guard too.
+    assert pipeline['ObserveHome']['all_of'] == ['EnterAdventure']
+    assert pipeline['EnterAdventure']['all_of'] == ['HomeTextLayout', 'HomeNoKnownLargePanel']
+    layouts = pipeline['HomeTextLayout']['any_of']
+    assert layouts == ['HomeDefaultTextLayout', 'HomeEdgeTextLayout']
+    assert pipeline['RewardsHomeMissionsGuard']['all_of'] == [
+        'RewardsHomeMissions', layouts[0], 'HomeNoKnownLargePanel']
+    assert pipeline['RewardsHomeGiftsGuard']['all_of'] == ['RewardsHomeGifts', 'HomeNoKnownLargePanel']
+    assert pipeline['RewardsHomeGifts']['any_of'] == ['RewardsHomeDefaultGifts', 'RewardsHomeEdgeGifts']
+    assert pipeline['RewardsHomeDefaultGifts']['all_of'] == ['RewardsHomeGiftText', layouts[0]]
+    assert pipeline['RewardsHomeEdgeGifts']['all_of'] == ['RewardsHomeEdgeGiftText', layouts[1]]
+    for kind in ('Missions', 'Gifts'):
+        action = f'Rewards{kind}Open'
+        start = pipeline[action + 'Start']
+        assert start['next'] == [action]
+        assert start['all_of'] == pipeline[action]['all_of'] == [f'RewardsHome{kind}Guard']
+        assert pipeline[action]['target'] is True and pipeline[action]['max_hit'] == 1
+
+
+@pytest.mark.parametrize('kind', ['Missions', 'Gifts'])
+def test_connection_veto_still_blocks_a_valid_reward_target(kind):
+    from pcr_maa.replay import SavedImages
+
+    # Make the connection check positive using a known word on an otherwise
+    # valid saved HOME. The production veto must still run on this frame.
+    image = native.read_image(Path(__file__).parent / 'data/home-entry-ui.png')
+    resource = native.load_resource()
+    start = f'Rewards{kind}OpenStart'
+    assert resource.override_pipeline({
+        'HomeDataConnection': dict(roi=[693, 685, 53, 33], expected='^冒险$'),
+        start: dict(timeout=200, on_error=[]),
+    })
+    controller = SavedImages([[image]])
+    tasker = native.bind(resource, controller)
+    try:
+        assert rewards.completed(native.run(tasker, 'HomeDataConnection'), 'HomeDataConnection')
+        receipt = native.run(tasker, start)
+        assert not rewards.completed(receipt, f'Rewards{kind}Open')
+        assert not controller.clicks and not controller.swipes
+    finally:
+        assert native.stop_tasker(tasker)['idle']
 
 
 def test_native_gift_open_rejects_changed_frame(tmp_path, monkeypatch):

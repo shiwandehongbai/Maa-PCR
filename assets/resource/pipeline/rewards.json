@@ -340,7 +340,7 @@
     "all_of": [
       "RewardsHomeMissions",
       "HomeDefaultTextLayout",
-      "ObserveHome"
+      "HomeNoKnownLargePanel"
     ]
   },
   "RewardsMissionsOpen": {
@@ -439,7 +439,7 @@
     "recognition": "And",
     "all_of": [
       "RewardsHomeGifts",
-      "ObserveHome"
+      "HomeNoKnownLargePanel"
     ]
   },
   "RewardsGiftsOpen": {

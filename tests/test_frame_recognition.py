@@ -33,7 +33,8 @@ def test_native_binding_must_match(monkeypatch, loaded, bindings, supported):
     assert metadata.supports_metadata_binding() is supported
 
 
-def test_one_upload_per_callback_with_fresh_overrides_and_crops(monkeypatch):
+@pytest.mark.parametrize('debug_outputs', [False, True])
+def test_one_upload_per_callback_with_fresh_overrides_and_crops(monkeypatch, debug_outputs):
     uploads = []
 
     class CountedBuffer(frame_recognition.ImageBuffer):
@@ -47,7 +48,7 @@ def test_one_upload_per_callback_with_fresh_overrides_and_crops(monkeypatch):
     class Probe(CustomRecognition):
         def analyze(self, context, argv):
             frame = argv.image
-            reader = frame_recognition.same_frame_context(context, frame)
+            reader = frame_recognition.same_frame_context(context, frame, request_debug_images=debug_outputs)
             white = reader.run_recognition('WhitePixels', frame)
             black = reader.run_recognition('WhitePixels', frame, {
                 'WhitePixels': dict(lower=[0, 0, 0], upper=[0, 0, 0])})
@@ -56,7 +57,8 @@ def test_one_upload_per_callback_with_fresh_overrides_and_crops(monkeypatch):
             # The ordinary SDK receipt is still available under the same native ID.
             sdk = context.tasker.get_recognition_detail(white.reco_id)
             observed.append((white.hit, black.hit, other.hit,
-                             white.reco_id != black.reco_id, white.raw_detail == sdk.raw_detail))
+                             white.reco_id != black.reco_id, white.raw_detail == sdk.raw_detail,
+                             white.algorithm == sdk.algorithm))
             return self.AnalyzeResult([0, 0, 1, 1], {})
 
     resource = native.load_resource(cpu_only=True)
@@ -75,7 +77,20 @@ def test_one_upload_per_callback_with_fresh_overrides_and_crops(monkeypatch):
             controller.stage = stage
             assert native.run(owner, 'FrameProbe')['native_ok']
         assert uploads == [255, 0]
-        assert observed == [(True, False, False, True, True), (False, True, True, True, True)]
+        assert observed == [(True, False, False, True, True, True), (False, True, True, True, True, True)]
         assert not controller.clicks and not controller.swipes
     finally:
         assert native.stop_tasker(owner)['idle']
+
+
+def test_daily_reader_leaves_unsupported_context_untouched(monkeypatch):
+    monkeypatch.setattr(frame_recognition, '_supported_binding', lambda: False)
+    context = object.__new__(frame_recognition.Context)
+    assert frame_recognition.same_frame_context(context, None, request_debug_images=True) is context
+
+
+@pytest.mark.parametrize('method', ['And', 'Or'])
+@pytest.mark.parametrize('detail', [None, {}, [None], [{'reco_id': 2}, 'invalid']])
+def test_daily_composite_reader_rejects_malformed_children(method, detail):
+    with pytest.raises(ValueError, match='Invalid composite'):
+        frame_recognition._daily_detail(method, detail)

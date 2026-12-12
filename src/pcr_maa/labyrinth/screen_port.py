@@ -149,7 +149,8 @@ class ScreenGamePort:
             if name != first and kind in _handler(name).SCENES:
                 yield name
 
-    def _classify(self, *, expect_joined=False, expect_idle_home=False, expect_shop_modal=None):
+    def _classify(self, *, expect_joined=False, expect_idle_home=False, expect_shop_modal=None,
+                  expect_item_reward=False):
         self._checkpoint()
         options = {'expect_joined': True} if expect_joined else {}
         if expect_idle_home:
@@ -157,6 +158,8 @@ class ScreenGamePort:
             options['expect_idle_home'] = True
         if expect_shop_modal:
             options['expect_shop_modal'] = expect_shop_modal
+        if expect_item_reward:
+            options['expect_item_reward'] = True
         scene = self.runtime.observe(probe_kinds=tuple(_RULES), **options)
         self._checkpoint()
         self.last_scene = scene
@@ -171,7 +174,12 @@ class ScreenGamePort:
         last_page = self.progress.get('last_after') or {}
         expect_joined = (pending.get('type') == 'select_unit' or not pending
                          and last.get('type') == 'select_unit' and last_page.get('scene') == 'joined')
+        # These selections each have a dedicated reader for the acquired item.
+        # A generic reward dialog alone cannot establish what was received.
+        expect_item_reward = (pending.get('type') in ('select_relic', 'select_ticket')
+                              or pending.get('type') == 'opening_joined_close' and pending.get('await_reward') == 'item')
         scene = self._classify(expect_joined=expect_joined,
+                               expect_item_reward=expect_item_reward,
                                expect_idle_home=_expect_settlement_home(self.progress),
                                expect_shop_modal=_SHOP_MODAL_AFTER.get((pending or last).get('type')))
         # A coarse page classification alone cannot prove its specific facts

@@ -102,13 +102,45 @@ def test_owner_reaches_screen_run_without_authentication_or_forcing_game_restart
     assert 'native_stop' in calls
 
 
-def test_unsettled_legacy_purchase_blocks_screen_start_without_altering_original(tmp_path, monkeypatch):
+@pytest.mark.parametrize('case,reason', [
+    ('settled', None),
+    ('operation', 'restart_records_invalid'),
+    ('operation_id', 'restart_records_invalid'),
+    ('binding', 'restart_records_invalid'),
+    ('pending', 'blocked_in_flight'),
+])
+def test_screen_protocol_preflight_validates_pairs_without_caching_history(tmp_path, case, reason):
+    from pcr_maa.labyrinth.screen_run import check_protocol_journal
+    journal = Journal(tmp_path)
+    intent = dict(state='in_flight', operation='purchase', operation_id='a' * 32,
+                  binding=dict(account_id=123, device_id='synthetic'))
+    result = dict(intent, state='settled')
+    if case in ('operation', 'operation_id', 'binding'):
+        result[case] = 'mismatch'
+    # A later valid pair must not mask a broken one.
+    last = dict(intent, operation_id='b' * 32)
+    rows = [intent, result, last, dict(last, state='settled')]
+    if case == 'pending':
+        rows.append(dict(intent, operation_id='c' * 32))
+    original = b''.join((json.dumps(row) + '\r\n').encode() for row in rows)
+    journal.path.write_bytes(original)
+    with journal.locked():
+        with pytest.raises(BatchStopped, match=f'^{reason}$') if reason else nullcontext():
+            check_protocol_journal(journal)
+        assert journal._cached_events is None
+    assert journal.path.read_bytes() == original
+
+
+@pytest.mark.parametrize('recovery', [False, True])
+def test_unsettled_legacy_action_blocks_screen_start_without_altering_original(tmp_path, monkeypatch, recovery):
     from test_labyrinth_owned_startup import runtime
     from test_labyrinth_restart_policy import pending
     owner, _, calls = runtime(tmp_path, monkeypatch)
     owner.request = parse_request(request_body(tmp_path))
-    journal = Journal(tmp_path / '.runtime/labyrinth-work/ledger')
-    pending(journal, 'purchase', binding=dict(account_id=123, device_id=owner.request.connection['serial']))
+    directory = tmp_path / '.runtime/labyrinth-work/ledger'
+    journal = Journal(directory / 'restart' if recovery else directory)
+    pending(journal, 'restart_retire' if recovery else 'purchase',
+            binding=dict(account_id=123, device_id=owner.request.connection['serial']))
     original = journal.path.read_bytes()
     result = owner.run()
     assert result['batch_complete'] is False
