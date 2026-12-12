@@ -175,7 +175,7 @@ class MaaTeam:
         return key
 
     def _edit(self,batch,enter_id,block_id,page,desired,observation):
-        from .character_recognition import CharacterNavigation
+        from .character_recognition import CharacterNavigation, SELECTION_CONFIRMATION_TIMEOUT_SECONDS
         characters=self.characters;nav=CharacterNavigation(characters,self.stamp,roster=self.roster)
         if any(not c['trusted'] for c in observation['members']):raise BatchStopped('team_identity_unknown')
         selected=observation['selected']
@@ -204,7 +204,11 @@ class MaaTeam:
                 batch.checkpoint();_,sent=characters.run('ToggleOnce',params,input=True)
                 return self.stamp(source='maa',operation_id=oid,**fields,native=sent,input_native=sent,input_action_verified=True)
             clicked=batch.transaction('team_toggle',fields,send)
-            batch.checkpoint();actual,receipt=characters.wait_for(batch,page,lambda value:value['selected']==after and value.get('boss_tab')==tab and all(c['trusted'] for c in value['members']),roster=self.roster,members_only=True)
+            batch.checkpoint()
+            actual, receipt = characters.wait_for(batch, page,
+                lambda value: value['selected'] == after and value.get('boss_tab') == tab
+                and all(c['trusted'] for c in value['members']),
+                roster=self.roster, members_only=True, timeout=SELECTION_CONFIRMATION_TIMEOUT_SECONDS)
             batch.observation(self.stamp(source='maa',operation_id=clicked['operation_id'],**fields,native=receipt,input_native=clicked['input_native'],selection_verified=True),**fields)
             selected=after;observation=actual
         actual,receipt=characters.read(batch,page,roster=self.roster)

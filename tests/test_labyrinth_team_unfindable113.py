@@ -21,7 +21,7 @@ class Characters:
         return dict(selected=ids,members=[dict(character_id=r,trusted=True) for r in ids],boss_tab=self.tab if self.boss else None)
     def read(self,batch,page,*,roster):
         self.read_rosters.append(tuple(roster));return self.view(),{'native_ok':True}
-    def wait_for(self,batch,page,predicate,*,roster,members_only=False):
+    def wait_for(self,batch,page,predicate,*,roster,members_only=False,timeout=12):
         value,receipt=self.read(batch,page,roster=roster)
         assert predicate(value)
         return value,receipt
