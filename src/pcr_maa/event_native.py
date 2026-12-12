@@ -137,7 +137,8 @@ class EventPage(CustomRecognition):
         if not hit('EventListGuard') or not hit('EventCheckedLabel'):
             return None
         story = valid_event_identity(self.event_identity)
-        if kind == 'short' and not story:
+        short_map = kind == 'short' and not story
+        if short_map and not self.map_name:
             return None
         top = hit('EventBlueTop') and hit('EventGrayBottom')
         bottom = hit('EventGrayTop') and hit('EventBlueBottom')
@@ -161,6 +162,8 @@ class EventPage(CustomRecognition):
             accepted = is_story_h_title(title) if story else re.fullmatch(r'[^\d]+\d+-\d+', title)
             if not accepted or x > 530:
                 continue
+            if short_map and not re.fullmatch(re.escape(self.map_name) + r'\d+-\d+', title):
+                return None
             if y <= 188 or y+64 > 501:
                 partial.append(w)
                 continue
@@ -181,14 +184,18 @@ class EventPage(CustomRecognition):
             difficulty = value('EventRowDifficulty', '困难')
             remaining = value('EventRowRemaining', r'\d+[/／]\d+')
             a, b = map(int, re.split('[/／]', remaining)) if remaining else (None, None)
-            if difficulty is None and (a, b) == (0, 3):
-                badge = reco('EventExhaustedHard', {
-                    'EventExhaustedHardText': {'roi': [281, y+41, 40, 16]},
-                    'EventExhaustedHardGray': {'roi': [550, y+45, 20, 10]},
-                    'EventExhaustedHardDimBadge': {'roi': [239, y+43, 32, 10]}})
-                notice = value('EventRowExhausted', '已无剩余挑战次数。?')
-                if badge and notice:
-                    difficulty = '困难'
+            if difficulty is None and (a, b) == (0, 3) and value('EventRowExhausted', '已无剩余挑战次数。?'):
+                # Only short map lists have evidence of an offset between the title and badge.
+                for offset in ((0, 1, 2) if short_map else (0,)):
+                    if reco('EventExhaustedHard', {
+                        'EventExhaustedHardText': {'roi': [281, y+41+offset, 40, 16]},
+                        'EventExhaustedHardGray': {'roi': [550, y+45, 20, 10]},
+                        'EventExhaustedHardDimBadge': {'roi': [239, y+43+offset, 32, 10]}}):
+                        difficulty = '困难'
+                        break
+                    if evidence['EventExhaustedHard']['raw'] is None:
+                        # A missing receipt is not a negative match at this offset.
+                        return None
             check_evidence = {}
             checked = checked_glyph(context, argv.image, [1098, max(188, y-8), 80, 76],
                                     evidence=check_evidence)
@@ -198,6 +205,8 @@ class EventPage(CustomRecognition):
             gaps |= not (category and difficulty and remaining and checked) or w['score'] < .9
         rows.sort(key=lambda r: r['ocr_box'][1])
         gaps |= not rows or any(b['ocr_box'][1]-a['ocr_box'][1] > 100 for a, b in zip(rows, rows[1:]))
+        if short_map and any(b['ocr_box'][1]-a['ocr_box'][1] < 64 for a, b in zip(rows, rows[1:])):
+            return None
         if kind in ('top', 'short'):
             gaps |= not rows or rows[0]['ocr_box'][1] > 217
         if kind == 'bottom':
@@ -214,8 +223,20 @@ class EventPage(CustomRecognition):
                    and 64 <= w['box'][1]-rows[-1]['ocr_box'][1] <= 100]
         # Visible counters without a title remain gaps, except the clipped top row.
         counters = reco('EventCountersOCR')
-        counts = [w for w in counters.raw_detail.get('filtered', [])
-                  if re.fullmatch(r'\d+[/／]\d+', w['text'].strip())] if counters else []
+        column = counters.raw_detail.get('filtered', []) if counters else []
+        if short_map:
+            # The two OCR passes must cover the same rows, regardless of detection order.
+            if len(column) != len(rows) or len({r['title'] for r in rows}) != len(rows):
+                return None
+            for row, word in zip(rows, sorted(column, key=lambda w: w['box'][1])):
+                pair = re.fullmatch(r'(\d+)[/／](\d+)', word['text'].strip())
+                if (not pair or word.get('score', 0) < .9
+                        or not 20 <= word['box'][1]-row['ocr_box'][1] <= 62
+                        or tuple(map(int, pair.groups())) != (row['remaining'], row['limit'])):
+                    return None
+            counts = []
+        else:
+            counts = [w for w in column if re.fullmatch(r'\d+[/／]\d+', w['text'].strip())]
         for w in counts:
             if kind != 'short' and w['box'][1] <= 238:
                 continue
@@ -529,7 +550,8 @@ class NativeEvent(NativePreset):
                    if valid_event_identity(self.event_identity) else
                    all(re.fullmatch(re.escape(self.map_name)+r'\d+-\d+', r['title']) for r in result['rows']))
         if not (result['rows'] or result.get('empty_selection_verified')) or not matches:
-            result.update(event_verified=False, list_complete=False, incomplete_reason='event_map_title_mismatch')
+            result.update(event_verified=False, list_complete=False,
+                          incomplete_reason=result['incomplete_reason'] or 'event_map_title_mismatch')
         result['reading_receipt'] = str(native.save_receipt(result, 'event-reading'))
         return result
 

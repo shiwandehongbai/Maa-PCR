@@ -46,9 +46,9 @@ def _valid_intent(intent):
     return type(enter) is int and enter >= (0 if intent['operation'] in _CLIENT_NAVIGATION else 1)
 
 
-def pending_intent(journal, binding):
+def pending_intent(journal, binding, *, preflight=False):
     try:
-        paired, last = journal.paired_tail('operation', 'operation_id', 'binding')
+        paired, last = journal.paired_tail('operation', 'operation_id', 'binding', stream=preflight)
     except (ValueError, OSError) as error:
         raise BatchStopped('restart_records_invalid') from error
     if not paired:

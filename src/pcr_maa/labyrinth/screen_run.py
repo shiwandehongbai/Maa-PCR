@@ -14,7 +14,7 @@ def store_directory(area, server, serial):
 def check_protocol_journal(journal):
     """A pending protocol-side action cannot be reconciled by switching modes."""
     try:
-        paired, tail = journal.paired_tail('operation', 'operation_id', 'binding')
+        paired, tail = journal.paired_tail('operation', 'operation_id', 'binding', stream=True)
     except (OSError, ValueError) as error:
         raise BatchStopped('restart_records_invalid') from error
     if not paired:

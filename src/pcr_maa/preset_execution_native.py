@@ -6,7 +6,7 @@ import traceback
 from maa.custom_recognition import CustomRecognition
 
 from . import native
-from .preset_scan import scan, key
+from .preset_scan import scan, key, scan_readers
 
 
 def completed(receipt, name):
@@ -216,15 +216,12 @@ class NativePreset:
         # One total short-list acceptance window, including initial OCR and both
         # fresh frames. It is never renewed by an animation or changed candidate.
         page.short_deadline = time.monotonic() + resource.get_node_data('ExecScanStart')['timeout'] / 1000
-        if not resource.register_custom_recognition('ConfirmationPage', page):
-            raise RuntimeError('Cannot register confirmation reader')
-        try:
-            if not resource.register_custom_action('CollectConfirmation', collector):
-                raise RuntimeError('Cannot register confirmation collector')
-            receipt = native.run(self.tasker, 'ExecScanStart')
-        finally:
-            resource.unregister_custom_recognition('ConfirmationPage')
-            resource.unregister_custom_action('CollectConfirmation')
+        with scan_readers(resource, 'ConfirmationPage', page, 'CollectConfirmation', collector):
+            try:
+                receipt = native.run(self.tasker, 'ExecScanStart')
+            finally:
+                if not collector.restore_step(resource):
+                    raise RuntimeError('Cannot restore confirmation swipe')
         return dict(native_ok=receipt['native_ok'], evidence=receipt, pages=collector.pages,
                     rows=collector.rows, list_complete=collector.complete and receipt['native_ok'],
                     incomplete_reason=collector.reason,

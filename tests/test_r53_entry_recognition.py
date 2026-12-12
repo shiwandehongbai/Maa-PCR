@@ -36,9 +36,16 @@ def test_every_input_rule_and_dynamic_factory_is_accounted_for():
 
 
 def test_fixed_schedule_targets_require_their_sampled_layout():
+    # The fixed layout already proves the text half of ObserveHome on this frame.
+    # Any new condition on the original path must be accounted for here too.
+    presets = json.loads((native.RESOURCE / 'pipeline/presets.json').read_text(encoding='utf-8'))
+    layouts = json.loads((native.RESOURCE / 'pipeline/home_text.json').read_text(encoding='utf-8'))
+    assert presets['ObserveHome']['all_of'] == ['EnterAdventure']
+    assert presets['EnterAdventure']['all_of'] == ['HomeTextLayout', 'HomeNoKnownLargePanel']
+    assert layouts['HomeTextLayout']['any_of'][0] == 'HomeDefaultTextLayout'
     for file, entry in [('schedule.json', 'ScheduleEnter'), ('schedule_quick.json', 'OneKeyQuickEnter')]:
         node = json.loads((native.RESOURCE / 'pipeline' / file).read_text(encoding='utf-8'))[entry]
-        assert set(node['all_of']) == {'HomeDefaultTextLayout', 'ObserveHome'}
+        assert node['all_of'] == ['HomeDefaultTextLayout', 'HomeNoKnownLargePanel']
         assert node['target'] == [1017, 575] and node['max_hit'] == 1
 
 

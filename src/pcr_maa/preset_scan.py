@@ -1,6 +1,8 @@
 """Native page recognition and conservative OCR aggregation; no controller input."""
 import json
 import re
+import traceback
+from contextlib import ExitStack, contextmanager
 from maa.custom_recognition import CustomRecognition
 from maa.custom_action import CustomAction
 from .native import run
@@ -97,11 +99,17 @@ class Page(CustomRecognition):
             result = recognize(name)
             return bool(result and result.hit)
 
+        # Short and bottom are tried before top and page on the same frame.
+        # A failed required rail check rules out this candidate without OCR.
+        if kind == 'short' and not hit('ScanNoRail'):
+            return None
+        if kind == 'bottom' and not (hit('ScanGrayTop') and hit('ScanBlueBottom')):
+            return None
         if not hit('ScanSlotGuard') or not hit('ScanCheckedLabel'):
             return None
         top = hit('ScanBlueTop') and hit('ScanGrayBottom')
-        bottom = hit('ScanGrayTop') and hit('ScanBlueBottom')
-        short = hit('ScanNoRail')
+        bottom = kind == 'bottom' or (hit('ScanGrayTop') and hit('ScanBlueBottom'))
+        short = kind == 'short' or hit('ScanNoRail')
         rail = hit('ScanRailBlue') and hit('ScanRailGray')
         if not {'top': top and rail, 'bottom': bottom and rail,
                 'short': short, 'page': rail and not short and not bottom}[kind]:
@@ -196,6 +204,24 @@ class Page(CustomRecognition):
         return self.AnalyzeResult([50, 228, 1185, 275], detail)
 
 
+def five_row_thumb(page):
+    """A calibrated scroll hint only. The bottom and row overlap still prove coverage."""
+    if (page.get('view') != 'checked' or page.get('top') is not True
+            or page.get('bottom') is not False or page.get('short') is not False
+            or page.get('partial') != [] or page.get('top_edge_counts') != []):
+        return False
+    if not all(type(row.get('remaining')) is int and type(row.get('limit')) is int
+               and 0 <= row['remaining'] <= row['limit'] for row in page['rows']):
+        return False
+    for name, y, height in (('ScanRailBlue', 246, 157), ('ScanRailGray', 406, 82)):
+        evidence = page.get('evidence', {}).get(name, {})
+        expected = {'box': [1223, y, 3, height], 'count': 3 * height}
+        if evidence.get('hit') is not True or evidence.get('raw') != {
+                'all': [expected], 'filtered': [expected], 'best': expected}:
+            return False
+    return True
+
+
 class Collector(CustomAction):
     def __init__(self):
         super().__init__()
@@ -204,11 +230,35 @@ class Collector(CustomAction):
         self.reason = 'slot_view_or_position_unverified'
         self.complete = False
         self.no_new_pages = 0
+        self.long_first_swipe = False
+        self.restore_swipe = None
+
+    def first_swipe(self, page):
+        if five_row_thumb(page):
+            return 'ScanSwipe', [567, 280], [567, 360]
+        return None
+
+    def _set_step(self, context, override, failure):
+        try:
+            if context.override_pipeline(override):
+                return True
+        except Exception:
+            traceback.print_exc()
+        self.reason = failure
+        return False
+
+    def restore_step(self, context):
+        if self.restore_swipe is None:
+            return True
+        if not self._set_step(context, self.restore_swipe, 'swipe_restore_failed'):
+            return False
+        self.restore_swipe = None
+        return True
 
     def run(self, context, argv):
         # Initial page plus at most eight post-swipe observations. Also bound
         # direct callbacks; native run retains its existing total deadline.
-        if len(self.pages) >= MAX_SWIPES + 1:
+        if not self.restore_step(context) or len(self.pages) >= MAX_SWIPES + 1:
             return False
         page = argv.reco_detail.raw_detail['best']['detail']
         if isinstance(page, str):
@@ -247,6 +297,23 @@ class Collector(CustomAction):
         if len(self.pages) > 1 and not shared:
             self.reason = 'no_overlap'
             return False
+        if self.long_first_swipe:
+            # A longer movement must retain the ordered seam. Never infer a row
+            # from scrollbar geometry, or accept fewer rows on a partial read.
+            seam = len(shared)
+            if (len(self.rows) > 5 or seam + len(new) != len(current)
+                    or [key(row) for row in preceding[-seam:]] != [key(row) for row in current[:seam]]
+                    or page['kind'] == 'bottom' and len(self.rows) != 5):
+                self.reason = 'incomplete_five_row_scan'
+                return False
+        if len(self.pages) == 1 and page['kind'] == 'top' and len(current) == 3 and context is not None:
+            swipe = self.first_swipe(page)
+            if swipe is not None:
+                node, end, original = swipe
+                self.restore_swipe = {node: {'end': original}}
+                if not self._set_step(context, {node: {'end': end}}, 'swipe_override_failed'):
+                    return False
+                self.long_first_swipe = True
         # OCR coordinates can jitter or remain still across several short
         # swipes. Neither motion nor repeated frames establish the bottom.
         # Spend only the existing native budget while preserving coverage.
@@ -263,29 +330,40 @@ class Collector(CustomAction):
         return True
 
 
+@contextmanager
+def scan_readers(resource, page_name, page, action_name, collector):
+    """Own only successful registrations and unwind both even when restoration fails."""
+    def release(unregister, name):
+        if not unregister(name):
+            raise RuntimeError(f'Cannot release {name}')
+
+    with ExitStack() as stack:
+        if not resource.register_custom_recognition(page_name, page):
+            raise RuntimeError(f'Cannot register {page_name}')
+        stack.callback(release, resource.unregister_custom_recognition, page_name)
+        if not resource.register_custom_action(action_name, collector):
+            raise RuntimeError(f'Cannot register {action_name}')
+        stack.callback(release, resource.unregister_custom_action, action_name)
+        yield
+
+
 def scan(tasker, slot, source='offline replay'):
     if type(slot) is not int or not 1 <= slot <= 7:
         raise ValueError('slot must be 1..7')
     collector, page = Collector(), Page()
     resource = tasker.resource
-    if not resource.register_custom_recognition('PresetPage', page):
-        raise RuntimeError('Cannot register native preset page recognition')
-    if not resource.register_custom_action('CollectPresetPage', collector):
-        resource.unregister_custom_recognition('PresetPage')
-        raise RuntimeError('Cannot register native preset collector')
-    # Only fixed slot identity and the continuation of the accepted navigation vary.
-    try:
-        if not resource.override_pipeline({'PresetsReached': {'next': ['ScanSlotGate']},
-                                'ScanSlotGuard': {'all_of': ['PresetsReached', f'SelectedSlot{slot}']},
-                                'ScanSelectClick': {'target': [140 + (slot-1)*157, 110]}}):
-            raise RuntimeError('Cannot configure fixed slot pipeline')
-        result = run(tasker, 'InspectPreset')
-    finally:
-        restored = resource.override_pipeline({'PresetsReached': {'next': []}})
-        removed_page = resource.unregister_custom_recognition('PresetPage')
-        removed_collector = resource.unregister_custom_action('CollectPresetPage')
-        if not (restored and removed_page and removed_collector):
-            raise RuntimeError('Cannot release preset readers or restore navigation')
+    with scan_readers(resource, 'PresetPage', page, 'CollectPresetPage', collector):
+        try:
+            if not resource.override_pipeline({'PresetsReached': {'next': ['ScanSlotGate']},
+                                    'ScanSlotGuard': {'all_of': ['PresetsReached', f'SelectedSlot{slot}']},
+                                    'ScanSelectClick': {'target': [140 + (slot-1)*157, 110]}}):
+                raise RuntimeError('Cannot configure fixed slot pipeline')
+            result = run(tasker, 'InspectPreset')
+        finally:
+            # The action can fail before the next page callback gets to restore it.
+            reset = {'PresetsReached': {'next': []}, **(collector.restore_swipe or {})}
+            if not resource.override_pipeline(reset):
+                raise RuntimeError('Cannot restore preset navigation')
     names = [n['name'] for n in result['nodes'] if n['completed']]
     complete = collector.complete and result['native_ok']
     if not collector.pages and 'ScanResetToggle' in names:

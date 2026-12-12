@@ -93,6 +93,30 @@ def test_event_stage_requires_complete_same_frame_title(observed, confidence, ex
     assert result['text'] == (expected if expected.startswith('一') else prefix+expected) and result['box'] == word['box']
 
 
+@pytest.mark.parametrize('title,scan_reason,expected', [
+    (None, 'slot_view_or_position_unverified', 'slot_view_or_position_unverified'),
+    ('其他活动1-1', 'deferred_row_missing_or_conflicting', 'deferred_row_missing_or_conflicting'),
+    ('其他活动1-1', None, 'event_map_title_mismatch'),
+    ('示例活动1-1', None, None),
+])
+def test_native_event_preserves_the_list_scan_failure(title, scan_reason, expected, monkeypatch):
+    from pcr_maa import native
+    from pcr_maa.event_native import NativeEvent
+
+    port = NativeEvent(None, start='event')
+    port.entered = True
+    port.navigation = {}
+    port.map_name = '示例活动'
+    rows = [{'title': title}] if title else []
+    monkeypatch.setattr(port, 'read_list', lambda: dict(rows=rows, event_verified=bool(rows),
+        list_complete=scan_reason is None, incomplete_reason=scan_reason))
+    monkeypatch.setattr(native, 'save_receipt', lambda *args: 'test-event-reading.json')
+
+    observed = port.read()
+    assert observed['incomplete_reason'] == expected
+    assert observed['list_complete'] is (expected is None)
+
+
 @pytest.mark.parametrize('fault', ['normal', 'boss', 'limit', 'over_target', 'missing_page', 'stamina'])
 def test_synthetic_bad_scope_or_quote_never_submits(tmp_path, fault):
     p = Port()

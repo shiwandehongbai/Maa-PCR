@@ -630,9 +630,9 @@ class OwnedRuntime:
                     with journal.locked():
                         from .restart import pending_intent
                         target_binding = Binding(self.request.account_id, serial)
-                        pending_intent(journal, target_binding)
+                        pending_intent(journal, target_binding, preflight=True)
                     with recovery.locked():
-                        retiring = pending_intent(recovery, target_binding)
+                        retiring = pending_intent(recovery, target_binding, preflight=True)
                         if retiring is not None and retiring['operation'] != 'restart_retire':
                             raise BatchStopped('restart_records_invalid')
                 # Import the complete adapter before allocating a device/client.

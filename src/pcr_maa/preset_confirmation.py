@@ -7,6 +7,7 @@ import re
 import traceback
 import time
 from maa.custom_recognition import CustomRecognition
+from .frame_recognition import composite_results, same_frame_context
 from .preset_scan import Collector, key, identity_key, unlimited_glyph
 from .event import is_story_h_title, valid_event_identity, read_map_stage_word
 
@@ -93,14 +94,35 @@ class ConfirmationPage(CustomRecognition):
 
     def _analyze(self, context, argv):
         kind = json.loads(argv.custom_recognition_param)
+        context = same_frame_context(context, argv.image, request_debug_images=True)
         evidence = {}
         recognitions = {}
         row_rois = {}
 
-        def recognize(name, override=None):
+        def check_deadline():
             if kind == 'short' and time.monotonic() >= self.short_deadline:
                 raise _ShortDeadline('Short confirmation acceptance deadline')
-            cache_key = (name, json.dumps(override, sort_keys=True, separators=(',', ':'), allow_nan=False))
+
+        def request_key(name, override):
+            return name, json.dumps(override, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+        def prefetch(group, names, overrides=None):
+            # Maa's And stops at the first miss. Cache only the executed prefix;
+            # ordinary reads below still handle alternate glyphs and the suffix.
+            check_deadline()
+            keys = {name: request_key(name, {name: overrides[name]} if overrides else None)
+                    for name in names}
+            if any(key in recognitions for key in keys.values()):
+                return
+            batch = composite_results(context, group, argv.image, 'And',
+                                      [(name, 'OCR') for name in names], overrides)
+            if batch is not None:
+                for name, result in batch.items():
+                    recognitions[keys[name]] = result
+
+        def recognize(name, override=None):
+            check_deadline()
+            cache_key = request_key(name, override)
             if cache_key not in recognitions:
                 recognitions[cache_key] = context.run_recognition(name, argv.image, override)
             r = recognitions[cache_key]
@@ -130,8 +152,12 @@ class ConfirmationPage(CustomRecognition):
                    if kind == 'page' else {'top': top, 'bottom': bottom, 'short': short}[kind])
         if not matches:
             return None
-        if hit('ExecUnsafeStop') or not hit('ExecConfirmHeader'):
+        # Only a recorded miss clears the veto. A missing receipt is unknown.
+        unsafe = recognize('ExecUnsafeStop')
+        if (unsafe is None or unsafe.hit is not False or unsafe.raw_detail.get('filtered') != []
+                or unsafe.raw_detail.get('best') is not None or not hit('ExecConfirmHeader')):
             return None
+        prefetch('ExecSummaryGroup', SUMMARY.values())
         summary = {}
         for field, name in SUMMARY.items():
             v = value(name, pattern=r'\d+处' if field == 'stages' else r'\d{1,9}')
@@ -156,16 +182,22 @@ class ConfirmationPage(CustomRecognition):
                 partial.append(word)
                 continue
             row_evidence = {}
-            def row_value(name, pattern):
+            def row_override(name):
                 # Only anchor translation; the relative field ROIs live in JSON.
                 if name not in row_rois:
                     row_rois[name] = context.get_node_data(name)['attach']['row_roi']
                 roi = list(row_rois[name])
                 roi[1] += y
-                found = value(name, {name: {'roi': roi}}, pattern)
+                return {'roi': roi}
+
+            def row_value(name, pattern):
+                found = value(name, {name: row_override(name)}, pattern)
                 row_evidence[name] = evidence[name]
                 return found
             category = row_value('ExecRowCategory', '活动' if self.event else '主线关卡|外传|深域关卡')
+            group = 'ExecDeepRowGroup' if category == '深域关卡' else 'ExecRowGroup'
+            names = ROW_FIELDS[1:] if category == '深域关卡' else ROW_FIELDS
+            prefetch(group, names, {name: row_override(name) for name in names})
             difficulty = row_value('ExecRowDifficulty', '困难|高难|普通') if category != '深域关卡' else None
             count = row_value('ExecRowCount', r'\d{1,3}')
             if count is None and (difficulty == '普通' or
@@ -206,9 +238,18 @@ class ConfirmationPage(CustomRecognition):
 SUMMARY = dict(stamina_cost='ExecConfirmStamina', tickets_cost='ExecConfirmTickets',
                stamina_owned='ExecOwnedStamina',
                stages='ExecStageTotal', times='ExecTimesTotal')
+ROW_FIELDS = ('ExecRowDifficulty', 'ExecRowCount', 'ExecRowRemaining', 'ExecRowSkipLabel')
 
 
 class ConfirmationCollector(Collector):
+    def first_swipe(self, page):
+        # This is a different viewport. Use its own stage total and restrict the
+        # longer motion to the calibrated Deep layout, never event confirmations.
+        if (page['summary']['stages'] == 5 and 'event_identity' not in page
+                and all(row['category'] == '深域关卡' for row in page['rows'])):
+            return 'ExecScanSwipe', [570, 233], [570, 313]
+        return None
+
     def run(self, context, argv):
         try:
             return self._collect(context, argv)

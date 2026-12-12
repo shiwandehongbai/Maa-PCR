@@ -4,6 +4,10 @@ import traceback
 
 from maa.custom_recognition import CustomRecognition
 from maa.define import AlgorithmEnum
+from .frame_recognition import composite_results, same_frame_context
+
+
+_OBSTRUCTIONS = (('HomeKnownLargePanel', 'And'), ('HomeNoticeTabs', 'Or'), ('HomeDataConnection', 'OCR'))
 
 
 class HomeNoKnownLargePanel(CustomRecognition):
@@ -13,14 +17,22 @@ class HomeNoKnownLargePanel(CustomRecognition):
                 return None
             # Reuse the And recognition's frame, never capture or navigate here.
             # A white home background is not a dialog; require its native title too.
-            panel = context.run_recognition('HomeKnownLargePanel', argv.image)
+            context = same_frame_context(context, argv.image, request_debug_images=True)
+            checks = composite_results(context, 'HomeObstructions', argv.image, 'Or', _OBSTRUCTIONS)
+
+            def check(name):
+                if checks is None:
+                    return context.run_recognition(name, argv.image)
+                return checks.get(name)
+
+            panel = check('HomeKnownLargePanel')
             if panel is None or panel.algorithm != AlgorithmEnum.And or panel.hit:
                 return None
             detail = panel.raw_detail
             if not isinstance(detail, list):
                 return None
             # Either fixed notice tab vetoes HOME even while its pale panel is translucent.
-            notice = context.run_recognition('HomeNoticeTabs', argv.image)
+            notice = check('HomeNoticeTabs')
             if (notice is None or notice.algorithm != AlgorithmEnum.Or or notice.hit is not False
                     or not isinstance(notice.raw_detail, list)):
                 return None
@@ -29,7 +41,7 @@ class HomeNoKnownLargePanel(CustomRecognition):
                     or [row.get('name') for row in tabs] != ['HomeNoticeUpdatesText', 'HomeNoticeCalendarText']
                     or any(row.get('algorithm') != 'OCR' or row.get('box', False) is not None for row in tabs)):
                 return None
-            busy = context.run_recognition('HomeDataConnection', argv.image)
+            busy = check('HomeDataConnection')
             if busy is None or busy.algorithm != AlgorithmEnum.OCR or busy.hit is not False:
                 return None
             connection = busy.raw_detail

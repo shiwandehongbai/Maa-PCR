@@ -28,7 +28,7 @@
     "recognition": "And",
     "all_of": [
       "HomeDefaultTextLayout",
-      "ObserveHome"
+      "HomeNoKnownLargePanel"
     ],
     "action": "Click",
     "target": [
