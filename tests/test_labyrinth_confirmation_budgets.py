@@ -389,6 +389,53 @@ def test_confirmation_has_no_retry_without_remaining_budget(slow, monkeypatch):
         native.RUN_DEADLINE.reset(token)
 
 
+@pytest.mark.parametrize('page, tab', [('battle', None), ('boss', 2)])
+def test_team_toggle_confirms_after_a_later_read_stalls(page, tab, slow, monkeypatch):
+    import time
+
+    from pcr_maa.labyrinth.team_execution import MaaTeam
+
+    monkeypatch.setattr(time, 'monotonic', slow.monotonic)
+    before = ['1047', '1068']
+    desired = ['1068']
+
+    def frame(selected, *, stable=True):
+        return dict(selected=selected, count=len(selected), stable=stable, boss_tab=tab,
+                    members=[dict(trusted=True) for _ in selected], members_only=True)
+
+    stalled = StalledSelectionReads(slow, [(frame(desired), 2.)])
+    first = SlowSelectionReads(slow, [(frame(desired, stable=False), 2.)])
+    reads = []
+    inputs = []
+    acknowledgments = []
+
+    def read(batch, selected_page, **options):
+        assert selected_page == page and options['roster'] == tuple(before)
+        if not options.get('members_only'):
+            return frame(desired), {'native_ok': True}
+        reads.append(selected_page)
+        return (first if len(reads) == 1 else stalled)(batch, selected_page, **options)
+
+    def run(suffix, params, *, input):
+        assert input and params['expected_selected'] == before
+        assert params.get('expected_tab') == tab
+        inputs.append((suffix, params['role_id']))
+        return None, {'native_ok': True}
+
+    characters = selection_characters(read)
+    characters.run = run
+    team = MaaTeam(NS(), lambda **values: values, before, optimizer=NS(), characters=characters)
+    batch = NS(checkpoint=lambda: None, transaction=lambda kind, fields, send: send('single-input'),
+               observation=lambda value, **fields: acknowledgments.append(value))
+
+    actual, receipt = team._edit(batch, 297, 50801, page, desired, frame(before))
+
+    assert actual['selected'] == desired and receipt['native_ok']
+    assert inputs == [('ToggleOnce', '1047')]
+    assert len(reads) == 3 and slow.now == pytest.approx(cr.READ_TIMEOUT_SECONDS + 4.)
+    assert [value['operation_id'] for value in acknowledgments if value['selection_verified']] == ['single-input']
+
+
 @pytest.mark.parametrize('page,stalls,deadline,slots,recovered', [
     ('opening', (), 60, [12], True),
     ('opening', (True,), 60, [12, 24], True),
