@@ -542,7 +542,7 @@
           "sha256": "689293e2a9d7ca87d8fc19ba26b4f7939d4a628b4f19828ac6f50c2ceea41b9c"
         }
       ],
-      "local_sha256": "d828cfd6222c8f36ff8c509c80f3849be972dfb270975a7eb736caf92d0bd69a",
+      "local_sha256": "0942d074e5a3c82c9985c7ee8d1ba5576f7b5fa2bf7ab7061d190204f3196e2b",
       "combined_distribution_compatibility": "not-established",
       "production_runtime": true,
       "upstream_updates": [
@@ -8915,7 +8915,7 @@
     },
     {
       "local": "src/pcr_maa/labyrinth/team_execution.py",
-      "local_sha256": "d828cfd6222c8f36ff8c509c80f3849be972dfb270975a7eb736caf92d0bd69a",
+      "local_sha256": "0942d074e5a3c82c9985c7ee8d1ba5576f7b5fa2bf7ab7061d190204f3196e2b",
       "kind": "frozen-labyrinth-source-file",
       "production_runtime": true
     },
