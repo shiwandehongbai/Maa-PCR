@@ -2,7 +2,7 @@
   "repository": "wbero/limingjie-assistant",
   "revision": "b809b196988b019571caf5679ccf8d7ebb7f072d",
   "code_license": "CC BY-NC-SA 4.0",
-  "image_rights": "Game imagery retains its separate rights; see assets/labyrinth/character-pack/PROVENANCE.json",
+  "image_rights": "Game imagery retains its separate rights; see docs/SOURCE_AND_LICENSES.md and licenses/labyrinth/UPSTREAM_THIRD_PARTY_NOTICES.md",
   "files": [
     {
       "file": "special_equipment_auto_button.png",

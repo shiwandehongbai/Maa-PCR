@@ -38,16 +38,16 @@
 
 当前动态事实用于角色站位和物理／魔法攻击类型；个人评分、主观评分、原有战斗估计和头像模板保留。无法可靠辨认的字段继续使用原有静态事实。缓存位于 `data/master-cn`（旧版为 `data/labyrinth/master-cn`，已装用户首次启动时原地迁移），不进入源码交付。
 
-## 角色图鉴同步
+## 角色图鉴初始化
 
-先从上游固定提交取得角色图鉴原文件，核对仓库、完整提交号和 SHA-256，再从仓库根目录执行。
+角色图鉴、头像索引和头像 PNG 不再随版本分发，也不再放在 `assets/labyrinth`。客户端通过 `pyproject.toml` 声明、`requirements-runtime.lock` 哈希锁定的共享 `pcr-data` 依赖（上游 `v0.2.0` release 附件 `pcr_data-0.2.0-py3-none-any.whl`，运行包安装到运行时 site-packages）从官方国服数据库与客户端 `unit_icon_unit_*` 资源包初始化到 `assets/character-pack`：
 
 ```powershell
-python -X utf8 -B scripts/sync_role_catalog.py --upstream $catalogFile --upstream-repository $upstreamRepo --upstream-commit $upstreamCommit --upstream-sha256 $upstreamSha256 --write
-python -X utf8 -B scripts/sync_role_catalog.py
+python -X utf8 -B scripts/init-character-data.py --update   # 或 pcr-maa character-data init
+python -X utf8 -B scripts/init-character-data.py --status   # 只读查看本地状态
 ```
 
-首次重放已登记的来源或重复同步同一个版本时，可以省略三个来源参数，脚本会核对来源清单中已登记的 SHA-256。同步按角色 ID 保留现有已核实属性，应用已登记的官方名修订。新角色没有可靠属性时保持未知。属性冲突、上游删除现有 ID 或改动已有官方名修订时会停止，先核实差异。头像和头像索引保留现有文件，图鉴同步完成后一起核对角色包库存和来源哈希。若旧图鉴意外被覆盖或输出中断，先恢复最近一次已核对的图鉴和两份清单，再重新同步。
+身份来自官方库 `unit_data` 与 `unlock_unit_condition` 的交集（ID、中文名、职业、站位等）；别名与元素属性由 `src/pcr_maa/character/overrides.json` 覆盖；官方解锁表暂缺或旧图鉴保留的身份放在 `extraCharacters`。头像按 1/3/6 星从官方资源包提取为 128×128 PNG，记录尺寸与 SHA-256；官方不提供的头像按缺失计数，不借用其他来源，也不臆造身份；跨角色重复头像按较小角色 ID 保留一份，另一角色计入缺失，避免全量匹配出现同图并列。数据库版本变化时会先清除 pcr-data 的对应图标缓存再重建，失败保留上一次完整包。桌面程序启动时会自动检查：缺失时弹窗初始化，发现新版本时弹窗自动更新（脚本 `--update --json` 协议供 GUI 读取进度）；离线且本地包校验通过时保持原包。`assets/character-pack` 是运行期缓存，不进入源码或运行包分发；CI 与本地测试先执行初始化脚本。
 
 ## 渠道服与账号库
 

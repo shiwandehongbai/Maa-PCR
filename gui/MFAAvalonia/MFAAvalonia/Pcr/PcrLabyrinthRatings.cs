@@ -129,9 +129,11 @@ public sealed class PcrLabyrinthRatingsDraft : ObservableObject, IDisposable {
 
     public static IReadOnlyList<PcrLabyrinthRatingRow> LoadCatalog(string repositoryRoot) {
         var root=Path.GetFullPath(repositoryRoot);
-        var pack=Path.Combine(root,"assets","labyrinth","character-pack");
+        var pack=Path.Combine(root,"assets","character-pack");
+        if (!File.Exists(Path.Combine(pack,"characters.json")) || !File.Exists(Path.Combine(pack,"icons.json")))
+            throw new InvalidOperationException("角色图鉴与头像尚未初始化。请联网后重新打开程序完成自动初始化，或运行 scripts/init-character-data.py，完成后重新打开。");
         JObject Read(string path) => JObject.Parse(File.ReadAllText(path,Encoding.UTF8));
-        var characters=Read(Path.Combine(pack,"characters.landosolroster.json"))["characters"] as JArray
+        var characters=Read(Path.Combine(pack,"characters.json"))["characters"] as JArray
             ?? throw new InvalidOperationException("角色图鉴缺少 characters。");
         var decisions=Read(Path.Combine(root,"assets","labyrinth","labyrinth-role-decision.json"))["characters"] as JArray
             ?? throw new InvalidOperationException("角色评分资料缺少 characters。");

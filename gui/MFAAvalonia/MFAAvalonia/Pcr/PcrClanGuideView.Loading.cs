@@ -67,9 +67,9 @@ public sealed partial class PcrClanGuideView
                     }
                     if (data.Catalog == null)
                     {
-                        var path = Path.Combine(repository, "assets", "labyrinth", "character-pack", "characters.landosolroster.json");
+                        var path = Path.Combine(repository, "assets", "character-pack", "characters.json");
                         var roster = inputs.Json(path);
-                        if ((int?)roster["schemaVersion"] != 1 || roster["characters"] is not JArray rows) throw new InvalidDataException("原角色目录格式无效。");
+                        var schemaVersion = (int?)roster["schemaVersion"]; if ((schemaVersion != 1 && schemaVersion != 2) || roster["characters"] is not JArray rows) throw new InvalidDataException("原角色目录格式无效。");
                         var units = rows.OfType<JObject>().Select(row => new { Id = (string?)row["id"], Name = !string.IsNullOrWhiteSpace((string?)row["officialName"]) ? (string?)row["officialName"] : (string?)row["name"] })
                             .Where(row => int.TryParse(row.Id, out var id) && id is > 1000 and <= 9999 && !string.IsNullOrWhiteSpace(row.Name))
                             .Select(row => new PcrGuideUnit(int.Parse(row.Id!, System.Globalization.CultureInfo.InvariantCulture) * 100 + 1, row.Name!)).ToList();

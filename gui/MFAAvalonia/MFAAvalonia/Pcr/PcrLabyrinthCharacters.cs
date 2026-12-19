@@ -63,7 +63,7 @@ public sealed class PcrLabyrinthGuildRoster {
 // 只读取打包资源；加载失败由调用方转成可见提示，不参与任务启动资格。
 public sealed class PcrLabyrinthCharacterCatalog {
     private const string GuildResourceName = "MFAAvalonia.Pcr.LabyrinthGuilds.json";
-    private const string CharacterPack = "assets/labyrinth/character-pack";
+    private const string CharacterPack = "assets/character-pack";
     private static readonly object Gate = new();
     private static string? repositoryRootOverride;
     private PcrLabyrinthCharacterCatalog(IReadOnlyList<PcrLabyrinthGuildRoster> guilds,
@@ -84,7 +84,9 @@ public sealed class PcrLabyrinthCharacterCatalog {
     public static PcrLabyrinthCharacterCatalog Load() => LoadFrom(ResolveRepositoryRoot());
     public static PcrLabyrinthCharacterCatalog LoadFrom(string repositoryRoot) {
         var pack=Path.Combine(Path.GetFullPath(repositoryRoot), CharacterPack.Replace('/', Path.DirectorySeparatorChar));
-        var catalog=ReadObject(Path.Combine(pack, "characters.landosolroster.json"), "角色图鉴");
+        if (!File.Exists(Path.Combine(pack, "characters.json")) || !File.Exists(Path.Combine(pack, "icons.json")))
+            throw new InvalidOperationException("角色图鉴与头像尚未初始化。请联网后重新打开程序完成自动初始化，或运行 scripts/init-character-data.py，完成后重新打开。");
+        var catalog=ReadObject(Path.Combine(pack, "characters.json"), "角色图鉴");
         var iconIndex=ReadIconIndex(ReadObject(Path.Combine(pack, "icons.json"), "角色头像索引"));
         var guilds=ReadEmbeddedObject(GuildResourceName, "公会开局名单");
         var byId=(catalog["characters"] as JArray ?? throw new InvalidOperationException("角色图鉴缺少 characters。"))

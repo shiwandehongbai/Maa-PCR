@@ -67,7 +67,10 @@ def package_case(candidate):
         "assets/resource/pipeline/alpha_entry.json": b"{}\n",
         "scripts/validate-alpha-config.py": b"# synthetic config validator; never execute\n",
         "scripts/start-alpha-owned-agent.py": b"# synthetic agent launcher; never execute\n",
+        "scripts/init-character-data.py": b"# synthetic character init; never execute\n",
         "src/pcr_maa/agent_entry.py": b"# synthetic agent entry; never import\n",
+        "src/pcr_maa/character/dataset.py": b"# synthetic character data; never import\n",
+        "src/pcr_maa/character/overrides.json": b"{}\n",
         "src/pcr_maa/player_maintenance.py": b"# synthetic maintenance; never import\n",
         "scripts/player-maintenance.py": b"# synthetic maintenance entry; never execute\n",
         "pcr-repository.txt": b".\n",
@@ -262,6 +265,9 @@ def test_required_player_files_must_be_listed(package_case, name):
     "interface.json",
     "runtime/python/python311._pth",
     "启动 Maa PCR.bat",
+    "scripts/init-character-data.py",
+    "src/pcr_maa/character/dataset.py",
+    "src/pcr_maa/character/overrides.json",
 ])
 def test_required_runtime_manifest_must_be_listed_before_opening_zip(package_case, monkeypatch, name):
     candidate, package, archive, payload = package_case

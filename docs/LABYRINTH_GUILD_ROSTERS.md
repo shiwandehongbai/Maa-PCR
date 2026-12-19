@@ -10,9 +10,9 @@ GUI 的「各公会开局三人候选」按公会内嵌展示：第一行是公�
 - 6–10 号公会的**默认开局三人候选**来自上游项目的后续提交：`SatenRuiko10032/limingjie-assistant` 的 `sync/10087-batches` 分支 `a9ac22e67d3b6dc4ff4a90cd1d40089bdaef90a6`（2026-11-13，「新增5个公会与开局角色配置」）。上游把 `guild_id` 6–10 标为占位；本地协议同样按序号 1–10 使用。同步范围与缺口见 `LABYRINTH_UPSTREAM_PARITY.md`；默认候选本身仍待 6–10 号公会的实机开局验证。
 - GUI 的「各公会开局三人候选」会逐槽回显内置默认：未自定义时显示「使用内置默认」并列出三个槽位实际会用的角色；5 号公会另显示「公会附赠（不可编辑）：1068 菈比莉斯塔」。默认候选若不在本公会可选名单里（如破晓之星的 1801 公主形态），回显时标注「（当前公会不可选）」，不改变上游原始优先级。切换账号后方案标签和默认名单会按新账号重新刷新。显示数据写在 `labyrinth-guilds.json` 的 `defaults` / `granted`，仅供回显；实际执行仍由 Python 的 `UPSTREAM_OPENING_SLOTS`（`strategies.py`）决定，两者由 `tests/test_labyrinth_guild_range.py` 校验完全一致。
 - 2026-11-13 用游戏内「角色选择」截图逐张核对全部 5 个新增公会（慈乐之音／恶魔伪王国军／伊丽莎白牧场／墨丘利财团／暮光流星群）：人物、每人变体数量与元素（火水风光暗）全部与预设一致，未发现预设外角色。游戏内列表按玩家选择的「拼音顺序」排序，与这里的推导顺序不同，不影响名单数据。
-- 截图中的卡片名与头像用 `assets/labyrinth/character-pack` 的图鉴/头像逐个核对；1–5 号公会的顺序为游戏里的显示顺序，6–10 号公会为推导顺序。
+- 截图中的卡片名与头像用客户端初始化的 `assets/character-pack` 图鉴/头像逐个核对；1–5 号公会的顺序为游戏里的显示顺序，6–10 号公会为推导顺序。
 - 名单共 141 个图鉴单位（1–5 号 69 个 + 6–10 号 72 个）；未出现的形态（公主系列、霸瞳天星、阿斯特赖亚、真龙、新年静流/璃乃等）没有列入。
-- 角色 ID、名称、别名、头像仍来自 `assets/labyrinth/character-pack/characters.landosolroster.json` 与 `icons.json`，不复制数据。
+- 角色 ID、名称、别名、头像来自 `assets/character-pack/characters.json` 与 `icons.json`（由 `scripts/init-character-data.py` 初始化），不复制数据。
 - 选择器逻辑：`gui/MFAAvalonia/MFAAvalonia/Pcr/PcrLabyrinthCharacters.cs`、`PcrLabyrinthRoster.cs`、`PcrLabyrinthSettings.cs`。
 - 保存格式不变：`opening_rosters` 仍是 `公会 → 三个槽位 → 每槽角色 ID 列表`；三个槽位都留空 = 沿用上游默认（`src/pcr_maa/labyrinth/strategies.py` 的 `UPSTREAM_OPENING_SLOTS`，`opening.py` 复用同一份）。1–5 号默认沿用固定上游；6–10 号默认候选 2026-11-13 从上游新增提交同步（见「来源」）。GUI 不需要为 6–10 号公会强制选人；只选了一部分槽位时仍需补满三个。旧配置里同一槽位的多候选优先级仍会按原顺序读取，可在界面上逐个点掉。
 

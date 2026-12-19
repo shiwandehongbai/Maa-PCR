@@ -29,6 +29,13 @@ PUBLIC_FILES = (
     "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "pyproject.toml", "requirements.txt",
     "supported-daily.bat", "execute-supported.bat", "inspect-daily.bat", "supported-control.bat",
     "scripts/pcr.py", "scripts/build_source_candidate.py", "scripts/player-maintenance.py",
+    "scripts/init-character-data.py",
+    "src/pcr_maa/character/__init__.py",
+    "src/pcr_maa/character/catalog.py",
+    "src/pcr_maa/character/dataset.py",
+    "src/pcr_maa/character/facts.py",
+    "src/pcr_maa/character/overrides.json",
+    "src/pcr_maa/character/snapshot.py",
     "tests/test_source_candidate.py",
     "docs/REUSE.md", "docs/RELEASE_CANDIDATE.md", "docs/PUBLIC_TESTING.md",
     "docs/PLAYER_GUIDE.md",
@@ -73,6 +80,8 @@ GUI_EXCLUDED_PARTS = {"bin", "obj", "logs", "ledger", "ledgers", "publishprofile
 # Top-level packages under src/pcr_maa that ship beside labyrinth and stay part of
 # the reviewed product source: shared game data and character identity.
 GUI_SOURCE_PACKAGES = ("labyrinth", "character", "database")
+# Explicit reviewed data files that are not Python modules.
+GUI_SOURCE_DATA_FILES = frozenset({"src/pcr_maa/character/overrides.json"})
 # This small suite runs from an extracted companion without private replay assets.
 # Keep its shared device-isolation fixtures together with the selected tests.
 GUI_OFFLINE_TEST_FILES = {
@@ -142,7 +151,7 @@ GUI_EXTRA_BINARY_FILES = set()
 GUI_SERVICE_FILES = {
     "scripts/read-clan-trial-proofs.py", "scripts/install_labyrinth_decision.py",
     "scripts/inspect_clan_targets.py", "scripts/sync_clan_calibration_index.py",
-    "scripts/sync_role_catalog.py",
+    "scripts/init-character-data.py",
     "docs/CLAN_CALCULATOR.md", "docs/CLAN_ACCEPTANCE.md", "docs/LABYRINTH_SOURCES.json",
     "assets/resource/clan-battle-calibrations/index.json",
     "assets/resource/image/labyrinth/map_anchor/SOURCE_NOTICE.json",
@@ -162,6 +171,7 @@ GUI_REQUIRED_FILES = {
     "gui/MFAAvalonia/Directory.Build.props", "gui/MFAAvalonia/LICENSE",
     "gui/MFAAvalonia/MFAAvalonia/NuGet.Config", "interface.json",
     "src/pcr_maa/agent_entry.py", "src/pcr_maa/alpha_owner.py", "src/pcr_maa/player_maintenance.py",
+    "src/pcr_maa/character/dataset.py", "src/pcr_maa/character/overrides.json",
     "scripts/start-alpha-owned-agent.py", "assets/resource/pipeline/alpha_entry.json",
 }
 
@@ -323,6 +333,7 @@ def _gui_source_path(name, binary=False):
             len(rel.parts) == 3 and rel.parts[:2] == ("src", "pcr_maa") and rel.suffix == ".py" or
             len(rel.parts) == 4 and rel.parts[:2] == ("src", "pcr_maa") and
             rel.parts[2] in GUI_SOURCE_PACKAGES and rel.suffix == ".py" or
+            name in GUI_SOURCE_DATA_FILES or
             len(rel.parts) == 5 and rel.parts[:3] == ("assets", "resource", "clan-battle-calibrations") and rel.name == "profile.json" or
             len(rel.parts) == 4 and rel.parts[:3] == ("assets", "resource", "pipeline") and rel.suffix == ".json"
         )

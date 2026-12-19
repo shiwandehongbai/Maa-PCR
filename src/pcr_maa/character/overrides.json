@@ -1,0 +1,5066 @@
+{
+  "schemaVersion": 1,
+  "note": "Curated character fields the official CN master database does not provide (aliases, element attribute) plus identities absent from the current CN unlock table. Identity, official CN name, guild and combat fields come from the official database at runtime.",
+  "characters": {
+    "1001": {
+      "aliases": [
+        "日和",
+        "ヒヨリ",
+        "Hiyori",
+        "猫拳",
+        "东山",
+        "🐱👊"
+      ],
+      "attribute": "FIRE"
+    },
+    "1002": {
+      "aliases": [
+        "ユイ",
+        "Yui",
+        "种田",
+        "普田",
+        "由衣",
+        "结衣",
+        "ue",
+        "↗↘↗↘",
+        "u1"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1003": {
+      "aliases": [
+        "レイ",
+        "Rei",
+        "剑圣",
+        "普怜",
+        "伶"
+      ],
+      "attribute": "WIND"
+    },
+    "1004": {
+      "aliases": [
+        "禊",
+        "ミソギ",
+        "Misogi",
+        "炸弹",
+        "炸弹人",
+        "熊孩子",
+        "💣"
+      ],
+      "attribute": "FIRE"
+    },
+    "1005": {
+      "aliases": [
+        "マツリ",
+        "Matsuri",
+        "跳跳虎",
+        "老虎",
+        "虎",
+        "跳刀虎",
+        "🐅"
+      ],
+      "attribute": "FIRE"
+    },
+    "1006": {
+      "aliases": [
+        "アカリ",
+        "Akari",
+        "妹法",
+        "阿卡丽",
+        "妹妹法"
+      ],
+      "attribute": "DARK"
+    },
+    "1007": {
+      "aliases": [
+        "ミヤコ",
+        "Miyako",
+        "布丁",
+        "布",
+        "幽灵",
+        "🍮"
+      ],
+      "attribute": "DARK"
+    },
+    "1008": {
+      "aliases": [
+        "ユキ",
+        "Yuki",
+        "小雪",
+        "镜子",
+        "镜法",
+        "伪娘",
+        "男孩子",
+        "男孩纸",
+        "雪哥"
+      ],
+      "attribute": "DARK"
+    },
+    "1009": {
+      "aliases": [
+        "アンナ",
+        "Anna",
+        "中二",
+        "煤气罐"
+      ],
+      "attribute": "DARK"
+    },
+    "1010": {
+      "aliases": [
+        "マホ",
+        "Maho",
+        "狐狸",
+        "真扎",
+        "咕噜灵波",
+        "真布",
+        "🦊"
+      ],
+      "attribute": "FIRE"
+    },
+    "1011": {
+      "aliases": [
+        "リノ",
+        "Rino",
+        "妹弓"
+      ],
+      "attribute": "FIRE"
+    },
+    "1012": {
+      "aliases": [
+        "ハツネ",
+        "Hatsune",
+        "hego",
+        "星法",
+        "星星法",
+        "⭐法",
+        "睡法",
+        "拍大星"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1013": {
+      "aliases": [
+        "ナナカ",
+        "Nanaka",
+        "娜娜卡",
+        "77k",
+        "77香",
+        "十十力",
+        "77"
+      ],
+      "attribute": "DARK"
+    },
+    "1014": {
+      "aliases": [
+        "霞",
+        "カスミ",
+        "Kasumi",
+        "侦探",
+        "杜宾犬",
+        "驴",
+        "驴子",
+        "驴妹",
+        "🔍"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1015": {
+      "aliases": [
+        "ミサト",
+        "Misato",
+        "圣母"
+      ],
+      "attribute": "WIND"
+    },
+    "1016": {
+      "aliases": [
+        "スズナ",
+        "Suzuna",
+        "暴击弓",
+        "暴弓",
+        "爆击弓",
+        "爆弓",
+        "辣妹弓",
+        "政委"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1017": {
+      "aliases": [
+        "カオリ",
+        "Kaori",
+        "琉球犬",
+        "狗子",
+        "狗",
+        "狗拳",
+        "🐶",
+        "🐕",
+        "🐶👊🏻",
+        "🐶👊"
+      ],
+      "attribute": "FIRE"
+    },
+    "1018": {
+      "aliases": [
+        "イオ",
+        "Io",
+        "老师",
+        "魅魔",
+        "依绪"
+      ],
+      "attribute": "DARK"
+    },
+    "1020": {
+      "aliases": [
+        "ミミ",
+        "Mimi",
+        "兔子",
+        "兔兔",
+        "兔剑",
+        "萝卜霸断剑",
+        "人参霸断剑",
+        "天兔霸断剑",
+        "🐇",
+        "🐰"
+      ],
+      "attribute": "WIND"
+    },
+    "1021": {
+      "aliases": [
+        "クルミ",
+        "Kurumi",
+        "铃铛",
+        "🔔"
+      ],
+      "attribute": "WIND"
+    },
+    "1022": {
+      "aliases": [
+        "ヨリ",
+        "Yori",
+        "姐法",
+        "姐姐法"
+      ],
+      "attribute": "DARK"
+    },
+    "1023": {
+      "aliases": [
+        "アヤネ",
+        "Ayane",
+        "熊锤",
+        "🐻🔨",
+        "🐻"
+      ],
+      "attribute": "WIND"
+    },
+    "1025": {
+      "aliases": [
+        "スズメ",
+        "Suzume",
+        "女仆",
+        "妹抖",
+        "悠木碧",
+        "umb",
+        "雀"
+      ],
+      "attribute": "WIND"
+    },
+    "1026": {
+      "aliases": [
+        "リン",
+        "Rin",
+        "松鼠",
+        "🐿",
+        "🐿️"
+      ],
+      "attribute": "WIND"
+    },
+    "1027": {
+      "aliases": [
+        "エリコ",
+        "Eriko",
+        "病娇"
+      ],
+      "attribute": "DARK"
+    },
+    "1028": {
+      "aliases": [
+        "サレン",
+        "Saren",
+        "充电宝",
+        "青梅竹马",
+        "幼驯染",
+        "院长",
+        "园长",
+        "🔋",
+        "普电"
+      ],
+      "attribute": "FIRE"
+    },
+    "1029": {
+      "aliases": [
+        "ノゾミ",
+        "Nozomi",
+        "偶像",
+        "小望",
+        "🎤"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1030": {
+      "aliases": [
+        "妮诺",
+        "ニノン",
+        "Ninon",
+        "扇子"
+      ],
+      "attribute": "FIRE"
+    },
+    "1031": {
+      "aliases": [
+        "シノブ",
+        "Shinobu",
+        "普忍",
+        "鬼父",
+        "💀"
+      ],
+      "attribute": "DARK"
+    },
+    "1032": {
+      "aliases": [
+        "アキノ",
+        "Akino",
+        "哈哈剑"
+      ],
+      "attribute": "FIRE"
+    },
+    "1033": {
+      "aliases": [
+        "マヒル",
+        "Mahiru",
+        "奶牛",
+        "🐄",
+        "🐮",
+        "真☀"
+      ],
+      "attribute": "WIND"
+    },
+    "1034": {
+      "aliases": [
+        "优花梨",
+        "ユカリ",
+        "Yukari",
+        "黄骑",
+        "酒鬼",
+        "奶骑",
+        "圣骑",
+        "🍺",
+        "🍺👻",
+        "油咖喱"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1036": {
+      "aliases": [
+        "キョウカ",
+        "Kyouka",
+        "Kyoka",
+        "小仓唯",
+        "xcw",
+        "小苍唯",
+        "8岁",
+        "八岁",
+        "喷水萝",
+        "八岁喷水萝",
+        "8岁喷水萝"
+      ],
+      "attribute": "WATER"
+    },
+    "1037": {
+      "aliases": [
+        "トモ",
+        "Tomo",
+        "卜毛",
+        "脱毛",
+        "智爷"
+      ],
+      "attribute": "WIND"
+    },
+    "1038": {
+      "aliases": [
+        "シオリ",
+        "Shiori",
+        "tp弓",
+        "小栞",
+        "白虎弓",
+        "白虎妹",
+        "栞栞",
+        "白虎"
+      ],
+      "attribute": "WIND"
+    },
+    "1040": {
+      "aliases": [
+        "アオイ",
+        "Aoi",
+        "香菜",
+        "香菜弓",
+        "绿毛弓",
+        "毒弓",
+        "绿帽弓",
+        "绿帽"
+      ],
+      "attribute": "WIND"
+    },
+    "1042": {
+      "aliases": [
+        "チカ",
+        "Chika",
+        "绿毛奶",
+        "精灵奶"
+      ],
+      "attribute": "WIND"
+    },
+    "1043": {
+      "aliases": [
+        "マコト",
+        "Makoto",
+        "狼",
+        "🐺",
+        "月月",
+        "朋",
+        "狼姐"
+      ],
+      "attribute": "DARK"
+    },
+    "1044": {
+      "aliases": [
+        "イリヤ",
+        "Iriya",
+        "Illya",
+        "伊利亚",
+        "伊莉雅",
+        "伊利雅",
+        "yly",
+        "吸血鬼",
+        "那个女人"
+      ],
+      "attribute": "DARK"
+    },
+    "1045": {
+      "aliases": [
+        "クウカ",
+        "Kuuka",
+        "抖m",
+        "抖"
+      ],
+      "attribute": "DARK"
+    },
+    "1046": {
+      "aliases": [
+        "タマキ",
+        "Tamaki",
+        "猫剑",
+        "🐱剑",
+        "🐱🗡️"
+      ],
+      "attribute": "DARK"
+    },
+    "1047": {
+      "aliases": [
+        "ジュン",
+        "Jun",
+        "黑骑",
+        "saber"
+      ],
+      "attribute": "FIRE"
+    },
+    "1048": {
+      "aliases": [
+        "ミフユ",
+        "Mifuyu",
+        "子龙",
+        "赵子龙"
+      ],
+      "attribute": "WATER"
+    },
+    "1049": {
+      "aliases": [
+        "シズル",
+        "Shizuru",
+        "姐姐"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1050": {
+      "aliases": [
+        "ミサキ",
+        "Misaki",
+        "大眼",
+        "眼球法",
+        "👀",
+        "👁️",
+        "👁"
+      ],
+      "attribute": "DARK"
+    },
+    "1051": {
+      "aliases": [
+        "ミツキ",
+        "Mitsuki",
+        "眼罩",
+        "抖s",
+        "医生"
+      ],
+      "attribute": "DARK"
+    },
+    "1052": {
+      "aliases": [
+        "リマ",
+        "Rima",
+        "Lima",
+        "草泥马",
+        "羊驼",
+        "🦙",
+        "🐐"
+      ],
+      "attribute": "WIND"
+    },
+    "1053": {
+      "aliases": [
+        "モニカ",
+        "Monika",
+        "毛二力",
+        "莫尼卡"
+      ],
+      "attribute": "WIND"
+    },
+    "1054": {
+      "aliases": [
+        "ツムギ",
+        "Tsumugi",
+        "裁缝",
+        "蜘蛛侠",
+        "🕷️",
+        "🕸️"
+      ],
+      "attribute": "WIND"
+    },
+    "1055": {
+      "aliases": [
+        "步未",
+        "アユミ",
+        "Ayumi",
+        "路人",
+        "路人妹"
+      ],
+      "attribute": "WIND"
+    },
+    "1056": {
+      "aliases": [
+        "ルカ",
+        "Ruka",
+        "大姐",
+        "大姐头",
+        "儿力",
+        "luka",
+        "刘夏",
+        "露卡",
+        "卢卡"
+      ],
+      "attribute": "WATER"
+    },
+    "1057": {
+      "aliases": [
+        "吉塔",
+        "ジータ",
+        "Jiita",
+        "Djeeta",
+        "团长",
+        "吉他",
+        "🎸",
+        "骑空士",
+        "qks"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1058": {
+      "aliases": [
+        "贪吃佩可",
+        "ペコリーヌ",
+        "Pecorine",
+        "Pekoriinu",
+        "吃货",
+        "佩可",
+        "公主",
+        "饭团",
+        "🍙"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1059": {
+      "aliases": [
+        "コッコロ",
+        "Kokkoro",
+        "可可罗",
+        "妈",
+        "普白",
+        "普妈",
+        "kkr"
+      ],
+      "attribute": "WIND"
+    },
+    "1060": {
+      "aliases": [
+        "凯留",
+        "キャル",
+        "Karyl",
+        "Kyaru",
+        "百地希留耶",
+        "希留耶",
+        "Kiruya",
+        "黑猫",
+        "臭鼬",
+        "普黑",
+        "接头霸王",
+        "街头霸王",
+        "猫猫",
+        "猫猫头"
+      ],
+      "attribute": "DARK"
+    },
+    "1061": {
+      "aliases": [
+        "ムイミ",
+        "Muimi",
+        "诺维姆",
+        "Noemu",
+        "夏娜",
+        "511",
+        "无意义",
+        "天楼霸断剑",
+        "姆咪",
+        "母咪",
+        "611"
+      ],
+      "attribute": "FIRE"
+    },
+    "1063": {
+      "aliases": [
+        "アリサ",
+        "Arisa",
+        "鸭梨瞎",
+        "瞎子",
+        "亚里沙",
+        "鸭梨傻",
+        "亚丽莎",
+        "亚莉莎",
+        "瞎子弓",
+        "🍐🦐",
+        "yls"
+      ],
+      "attribute": "WIND"
+    },
+    "1064": {
+      "aliases": [
+        "シェフィ",
+        "Shephy",
+        "Shefi",
+        "Sheffy",
+        "紫布菜",
+        "冰龙"
+      ],
+      "attribute": "WATER"
+    },
+    "1065": {
+      "aliases": [
+        "カヤ",
+        "Kaya",
+        "憨憨龙",
+        "龙拳",
+        "🐲👊🏻",
+        "🐉👊🏻",
+        "接龙笨比",
+        "鬼道嘉夜",
+        "卡雅",
+        "卡亚",
+        "卡娅"
+      ],
+      "attribute": "FIRE"
+    },
+    "1066": {
+      "aliases": [
+        "イノリ",
+        "Inori",
+        "梨老八",
+        "李老八",
+        "龙锤",
+        "🐲🔨"
+      ],
+      "attribute": "FIRE"
+    },
+    "1067": {
+      "aliases": [
+        "ホマレ",
+        "Homare",
+        "穗希",
+        "龙妈",
+        "龙王",
+        "大仓唯"
+      ],
+      "attribute": "DARK"
+    },
+    "1068": {
+      "aliases": [
+        "拉比林斯达",
+        "ラビリスタ",
+        "Labyrista",
+        "Rabirisuta",
+        "迷宫女王",
+        "模索路晶",
+        "模索路",
+        "晶",
+        "迷宫女",
+        "王晶",
+        "晶姐",
+        "日日日"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1069": {
+      "aliases": [
+        "カイザーインサイト",
+        "Mana",
+        "Kaiser Insight",
+        "真那",
+        "千里真那",
+        "千里",
+        "霸瞳",
+        "霸铜",
+        "八筒"
+      ],
+      "attribute": "DARK"
+    },
+    "1070": {
+      "aliases": [
+        "ネネカ",
+        "Neneka",
+        "变貌大妃",
+        "现士实似似花",
+        "現士実似々花",
+        "現士実",
+        "现士实",
+        "nnk",
+        "448",
+        "捏捏卡",
+        "变貌",
+        "大妃",
+        "奶奶卡"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1071": {
+      "aliases": [
+        "クリスティーナ",
+        "Kurisutiina",
+        "Christina",
+        "誓约女君",
+        "克莉丝提娜·摩根",
+        "Cristina",
+        "克总",
+        "女帝",
+        "克",
+        "摩根",
+        "克姐"
+      ],
+      "attribute": "FIRE"
+    },
+    "1075": {
+      "aliases": [
+        "贪吃佩可(夏日)",
+        "ペコリーヌ(サマー)",
+        "Pecorine(Summer)",
+        "Pekoriinu(Summer)",
+        "SPecorine",
+        "佩可莉姆(夏日)",
+        "水吃",
+        "水饭",
+        "水吃货",
+        "水佩可",
+        "水公主",
+        "水饭团",
+        "水🍙",
+        "泳吃",
+        "泳饭",
+        "泳吃货",
+        "泳佩可",
+        "泳公主",
+        "泳饭团",
+        "泳🍙",
+        "泳装吃货",
+        "泳装公主",
+        "泳装饭团",
+        "泳装🍙",
+        "佩可(夏日)",
+        "🥡",
+        "👙🍙",
+        "泼妇"
+      ],
+      "attribute": "WATER"
+    },
+    "1076": {
+      "aliases": [
+        "可可萝(夏日)",
+        "コッコロ(サマー)",
+        "Kokkoro(Summer)",
+        "SKokkoro",
+        "水白",
+        "水妈",
+        "水可",
+        "水可可",
+        "水可可萝",
+        "水可可罗",
+        "泳装妈",
+        "泳装可可萝",
+        "泳装可可罗"
+      ],
+      "attribute": "WATER"
+    },
+    "1077": {
+      "aliases": [
+        "铃莓(夏日)",
+        "スズメ(サマー)",
+        "Suzume(Summer)",
+        "SSuzume",
+        "水女仆",
+        "水妹抖"
+      ],
+      "attribute": "WATER"
+    },
+    "1078": {
+      "aliases": [
+        "凯留(夏日)",
+        "キャル(サマー)",
+        "Karyl(Summer)",
+        "Kyaru(Summer)",
+        "SKyaru",
+        "凯露(夏日)",
+        "水黑",
+        "水黑猫",
+        "水臭鼬",
+        "泳装黑猫",
+        "泳装臭鼬",
+        "潶",
+        "溴",
+        "💧黑",
+        "流泪猫猫头"
+      ],
+      "attribute": "WATER"
+    },
+    "1079": {
+      "aliases": [
+        "珠希(夏日)",
+        "タマキ(サマー)",
+        "Tamaki(Summer)",
+        "STamaki",
+        "水猫剑",
+        "水猫",
+        "渵",
+        "💧🐱",
+        "💧🐱🗡️",
+        "水🐱🗡️"
+      ],
+      "attribute": "WATER"
+    },
+    "1080": {
+      "aliases": [
+        "美冬(夏日)",
+        "ミフユ(サマー)",
+        "Mifuyu(Summer)",
+        "SMifuyu",
+        "水子龙",
+        "水美冬"
+      ],
+      "attribute": "WATER"
+    },
+    "1081": {
+      "aliases": [
+        "忍(万圣节)",
+        "シノブ(ハロウィン)",
+        "Shinobu(Halloween)",
+        "HShinobu",
+        "万圣忍",
+        "瓜忍",
+        "鬼忍",
+        "🎃忍",
+        "🎃💀"
+      ],
+      "attribute": "FIRE"
+    },
+    "1082": {
+      "aliases": [
+        "宫子(万圣节)",
+        "ミヤコ(ハロウィン)",
+        "Miyako(Halloween)",
+        "HMiyako",
+        "万圣宫子",
+        "万圣布丁",
+        "狼丁",
+        "狼布丁",
+        "万圣🍮",
+        "🐺🍮",
+        "🎃🍮",
+        "👻🍮"
+      ],
+      "attribute": "DARK"
+    },
+    "1083": {
+      "aliases": [
+        "美咲(万圣节)",
+        "ミサキ(ハロウィン)",
+        "Misaki(Halloween)",
+        "HMisaki",
+        "万圣美咲",
+        "万圣大眼",
+        "瓜眼",
+        "🎃眼",
+        "🎃👀",
+        "🎃👁️",
+        "🎃👁"
+      ],
+      "attribute": "DARK"
+    },
+    "1084": {
+      "aliases": [
+        "千歌(圣诞节)",
+        "チカ(クリスマス)",
+        "Chika(Xmas)",
+        "Chika(Holiday)",
+        "Chika(Christmas)",
+        "XChika",
+        "圣诞千歌",
+        "圣千",
+        "蛋鸽",
+        "🎄💰🎶",
+        "🎄千🎶",
+        "🎄1000🎶"
+      ],
+      "attribute": "WATER"
+    },
+    "1085": {
+      "aliases": [
+        "胡桃(圣诞节)",
+        "クルミ(クリスマス)",
+        "Kurumi(Xmas)",
+        "Kurumi(Holiday)",
+        "Kurumi(Christmas)",
+        "XKurumi",
+        "圣诞胡桃",
+        "圣诞铃铛",
+        "圣铃"
+      ],
+      "attribute": "WATER"
+    },
+    "1086": {
+      "aliases": [
+        "绫音(圣诞节)",
+        "アヤネ(クリスマス)",
+        "Ayane(Xmas)",
+        "Ayane(Holiday)",
+        "Ayane(Christmas)",
+        "XAyane",
+        "圣诞熊锤",
+        "蛋锤",
+        "圣锤",
+        "🎄🐻🔨",
+        "🎄🐻"
+      ],
+      "attribute": "WATER"
+    },
+    "1087": {
+      "aliases": [
+        "日和(新年)",
+        "ヒヨリ(ニューイヤー)",
+        "Hiyori(NewYear)",
+        "NYHiyori",
+        "日和莉(新年)",
+        "新年日和",
+        "春猫",
+        "👘🐱"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1088": {
+      "aliases": [
+        "优衣(新年)",
+        "ユイ(ニューイヤー)",
+        "Yui(NewYear)",
+        "NYYui",
+        "新年优衣",
+        "春田",
+        "新年由衣"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1089": {
+      "aliases": [
+        "怜(新年)",
+        "レイ(ニューイヤー)",
+        "Rei(NewYear)",
+        "NYRei",
+        "春剑",
+        "春怜",
+        "春伶",
+        "新春剑圣",
+        "新年怜",
+        "新年剑圣"
+      ],
+      "attribute": "WATER"
+    },
+    "1090": {
+      "aliases": [
+        "惠理子(情人节)",
+        "エリコ(バレンタイン)",
+        "Eriko(Valentine)",
+        "VEriko",
+        "情人节病娇",
+        "恋病",
+        "情病",
+        "恋病娇",
+        "情病娇",
+        "青椒"
+      ],
+      "attribute": "FIRE"
+    },
+    "1091": {
+      "aliases": [
+        "静流(情人节)",
+        "シズル(バレンタイン)",
+        "Shizuru(Valentine)",
+        "VShizuru",
+        "情人节静流",
+        "情姐",
+        "情人节姐姐",
+        "恋姐"
+      ],
+      "attribute": "FIRE"
+    },
+    "1092": {
+      "aliases": [
+        "アン",
+        "An",
+        "Anne",
+        "胖安",
+        "55kg",
+        "小安"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1093": {
+      "aliases": [
+        "ルゥ",
+        "Ruu",
+        "Lou",
+        "逃课女王",
+        "补考女帝"
+      ],
+      "attribute": "DARK"
+    },
+    "1094": {
+      "aliases": [
+        "古蕾娅",
+        "グレア",
+        "Gurea",
+        "Grea",
+        "龙姬",
+        "古雷娅",
+        "古蕾亚",
+        "古雷亚",
+        "🐲🐔",
+        "🐉🐔",
+        "龙女"
+      ],
+      "attribute": "FIRE"
+    },
+    "1095": {
+      "aliases": [
+        "空花(大江户)",
+        "クウカ(オーエド)",
+        "Kuuka(Ooedo)",
+        "OKuuka",
+        "江户空花",
+        "江户抖m",
+        "江m",
+        "花m",
+        "江花",
+        "大江m",
+        "花抖"
+      ],
+      "attribute": "FIRE"
+    },
+    "1096": {
+      "aliases": [
+        "妮诺(大江户)",
+        "ニノン(オーエド)",
+        "Ninon(Ooedo)",
+        "ONinon",
+        "妮侬(大江户)",
+        "江户扇子",
+        "忍扇"
+      ],
+      "attribute": "FIRE"
+    },
+    "1097": {
+      "aliases": [
+        "レム",
+        "Remu",
+        "Rem",
+        "蕾姆"
+      ],
+      "attribute": "WATER"
+    },
+    "1098": {
+      "aliases": [
+        "ラム",
+        "Ramu",
+        "Ram"
+      ],
+      "attribute": "WIND"
+    },
+    "1099": {
+      "aliases": [
+        "エミリア",
+        "Emilia",
+        "艾米莉亚",
+        "emt"
+      ],
+      "attribute": "FIRE"
+    },
+    "1100": {
+      "aliases": [
+        "铃奈(夏日)",
+        "スズナ(サマー)",
+        "Suzuna(Summer)",
+        "SSuzuna",
+        "瀑击弓",
+        "水爆",
+        "水爆弓",
+        "水暴",
+        "瀑",
+        "水暴弓",
+        "水暴击弓",
+        "水政委",
+        "瀑弓",
+        "泳装暴弓",
+        "泳装爆弓",
+        "泳装政委"
+      ],
+      "attribute": "WATER"
+    },
+    "1101": {
+      "aliases": [
+        "伊绪(夏日)",
+        "イオ(サマー)",
+        "Io(Summer)",
+        "SIo",
+        "水魅魔",
+        "水老师",
+        "泳装魅魔",
+        "泳装老师",
+        "水io"
+      ],
+      "attribute": "WATER"
+    },
+    "1103": {
+      "aliases": [
+        "咲恋(夏日)",
+        "サレン(サマー)",
+        "Saren(Summer)",
+        "SSaren",
+        "水电",
+        "泳装充电宝",
+        "泳装咲恋",
+        "水着咲恋",
+        "水电站",
+        "水电宝",
+        "水充",
+        "👙🔋"
+      ],
+      "attribute": "WATER"
+    },
+    "1104": {
+      "aliases": [
+        "真琴(夏日)",
+        "マコト(サマー)",
+        "Makoto(Summer)",
+        "SMakoto",
+        "水狼",
+        "浪",
+        "水🐺",
+        "泳狼",
+        "泳月",
+        "泳月月",
+        "泳朋",
+        "水月",
+        "水月月",
+        "水朋",
+        "👙🐺"
+      ],
+      "attribute": "WATER"
+    },
+    "1105": {
+      "aliases": [
+        "香织(夏日)",
+        "カオリ(サマー)",
+        "Kaori(Summer)",
+        "SKaori",
+        "水狗",
+        "泃",
+        "水🐶",
+        "水🐕",
+        "泳狗",
+        "水狗拳"
+      ],
+      "attribute": "WATER"
+    },
+    "1106": {
+      "aliases": [
+        "真步(夏日)",
+        "マホ(サマー)",
+        "Maho(Summer)",
+        "SMaho",
+        "水狐狸",
+        "水狐",
+        "水壶",
+        "水真步",
+        "水maho",
+        "氵🦊",
+        "水🦊",
+        "💧🦊"
+      ],
+      "attribute": "FIRE"
+    },
+    "1107": {
+      "aliases": [
+        "碧(插班生)",
+        "アオイ(編入生)",
+        "Aoi(Hennyuusei)",
+        "TSAoi",
+        "生菜",
+        "插班碧",
+        "学院碧",
+        "转校弓",
+        "转学弓"
+      ],
+      "attribute": "WIND"
+    },
+    "1108": {
+      "aliases": [
+        "克萝依",
+        "クロエ",
+        "Kuroe",
+        "Chloe",
+        "华哥",
+        "黑江",
+        "黑江花子",
+        "花子"
+      ],
+      "attribute": "DARK"
+    },
+    "1109": {
+      "aliases": [
+        "琪爱儿",
+        "チエル",
+        "Chieru",
+        "切露",
+        "茄露",
+        "茄噜",
+        "切噜",
+        "佐仓"
+      ],
+      "attribute": "WIND"
+    },
+    "1110": {
+      "aliases": [
+        "ユニ",
+        "Yuni",
+        "真行寺由仁",
+        "由仁",
+        "优尼",
+        "u2",
+        "优妮辈先",
+        "辈先",
+        "书记",
+        "uni",
+        "先辈",
+        "仙贝",
+        "油腻",
+        "优妮先辈",
+        "学姐",
+        "18岁黑丝学姐",
+        "咖啡人"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1111": {
+      "aliases": [
+        "镜华(万圣节)",
+        "キョウカ(ハロウィン)",
+        "Kyouka(Halloween)",
+        "Kyoka(Halloween)",
+        "HKyouka",
+        "万圣镜华",
+        "万圣小仓唯",
+        "万圣xcw",
+        "猫仓唯",
+        "黑猫仓唯",
+        "mcw",
+        "猫唯",
+        "猫仓",
+        "喵唯"
+      ],
+      "attribute": "FIRE"
+    },
+    "1112": {
+      "aliases": [
+        "禊(万圣节)",
+        "ミソギ(ハロウィン)",
+        "Misogi(Halloween)",
+        "HMisogi",
+        "未奏希(万圣节)",
+        "万圣禊",
+        "万圣炸弹人",
+        "瓜炸弹人",
+        "万圣炸弹",
+        "万圣炸",
+        "瓜炸",
+        "南瓜炸",
+        "万圣节禊",
+        "万圣熊孩",
+        "🎃💣"
+      ],
+      "attribute": "FIRE"
+    },
+    "1113": {
+      "aliases": [
+        "美美(万圣节)",
+        "ミミ(ハロウィン)",
+        "Mimi(Halloween)",
+        "HMimi",
+        "万圣兔",
+        "万圣兔子",
+        "万圣兔兔",
+        "绷带兔",
+        "绷带兔子",
+        "万圣美美",
+        "绷带美美",
+        "瓜兔",
+        "万圣🐰",
+        "绷带🐰",
+        "🎃🐰",
+        "万圣🐇",
+        "绷带🐇",
+        "🎃🐇"
+      ],
+      "attribute": "FIRE"
+    },
+    "1114": {
+      "aliases": [
+        "ルナ",
+        "Runa",
+        "Luna",
+        "露仓唯",
+        "露cw"
+      ],
+      "attribute": "DARK"
+    },
+    "1115": {
+      "aliases": [
+        "克莉丝提娜(圣诞节)",
+        "クリスティーナ(クリスマス)",
+        "Kurisutiina(Xmas)",
+        "Christina(Xmas)",
+        "Cristina(Xmas)",
+        "Christina(Holiday)",
+        "Christina(Christmas)",
+        "XChristina",
+        "圣诞克",
+        "圣诞克总",
+        "圣诞女帝",
+        "蛋克",
+        "蛋壳",
+        "圣克",
+        "必胜客"
+      ],
+      "attribute": "WATER"
+    },
+    "1116": {
+      "aliases": [
+        "望(圣诞节)",
+        "ノゾミ(クリスマス)",
+        "Nozomi(Xmas)",
+        "Nozomi(Holiday)",
+        "Nozomi(Christmas)",
+        "XNozomi",
+        "圣诞望",
+        "圣诞偶像",
+        "蛋偶像",
+        "蛋望",
+        "圣望"
+      ],
+      "attribute": "WATER"
+    },
+    "1117": {
+      "aliases": [
+        "伊莉亚(圣诞节)",
+        "イリヤ(クリスマス)",
+        "Iriya(Xmas)",
+        "Illya(Holiday)",
+        "Illya(Christmas)",
+        "XIllya",
+        "圣诞伊莉亚",
+        "圣诞伊利亚",
+        "圣诞伊莉雅",
+        "圣诞伊利雅",
+        "圣诞yly",
+        "圣诞吸血鬼",
+        "圣伊",
+        "圣yly",
+        "伊利丹"
+      ],
+      "attribute": "WATER"
+    },
+    "1118": {
+      "aliases": [
+        "贪吃佩可(新年)",
+        "ペコリーヌ(ニューイヤー)",
+        "Pecorine(NewYear)",
+        "NYPecorine",
+        "佩可莉姆(新年)",
+        "春吃",
+        "新吃",
+        "新年吃货",
+        "年货"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1119": {
+      "aliases": [
+        "可可萝(新年)",
+        "コッコロ(ニューイヤー)",
+        "Kokkoro(NewYear)",
+        "NYKokkoro",
+        "春可可",
+        "春白",
+        "新年妈",
+        "春妈"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1120": {
+      "aliases": [
+        "凯留(新年)",
+        "キャル(ニューイヤー)",
+        "Karyl(NewYear)",
+        "Kyaru(NewYear)",
+        "NYKyaru",
+        "凯露(新年)",
+        "春凯留",
+        "春黑猫",
+        "春黑",
+        "春臭鼬",
+        "新年凯留",
+        "新年黑猫",
+        "新年臭鼬",
+        "唯一神",
+        "神"
+      ],
+      "attribute": "DARK"
+    },
+    "1121": {
+      "aliases": [
+        "铃莓(新年)",
+        "スズメ(ニューイヤー)",
+        "Suzume(NewYear)",
+        "NYSuzume",
+        "春铃莓",
+        "春女仆",
+        "春妹抖",
+        "新年铃莓",
+        "新年女仆",
+        "新年妹抖"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1122": {
+      "aliases": [
+        "霞(魔法少女)",
+        "カスミ(マジカル)",
+        "Kasumi(MagiGirl)",
+        "Kasumi(Magical Girl)",
+        "Kasumi(Magical)",
+        "MGKasumi",
+        "香澄(魔法少女)",
+        "魔法少女霞",
+        "魔法侦探",
+        "魔法杜宾犬",
+        "魔法驴",
+        "魔法驴子",
+        "魔驴",
+        "魔法霞",
+        "魔法少驴"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1123": {
+      "aliases": [
+        "栞(魔法少女)",
+        "シオリ(マジカル)",
+        "Shiori(MagiGirl)",
+        "Shiori(Magical Girl)",
+        "Shiori(Magical)",
+        "MGShiori",
+        "魔法少女栞",
+        "魔法tp弓",
+        "魔法小栞",
+        "魔法白虎弓",
+        "魔法白虎妹",
+        "魔法白虎",
+        "魔栞",
+        "魔弓",
+        "魔法弓",
+        "法弓"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1124": {
+      "aliases": [
+        "卯月(NGs)",
+        "ウヅキ(デレマス)",
+        "Udsuki(DEREM@S)",
+        "Uzuki(IM@S CG)",
+        "Uzuki(Deremasu)",
+        "Uzuki",
+        "卯月(偶像大师)",
+        "卯月",
+        "卵用",
+        "Udsuki(DEREMAS)",
+        "岛村卯月",
+        "Udsuki"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1125": {
+      "aliases": [
+        "凛(NGs)",
+        "リン(デレマス)",
+        "Rin(DEREM@S)",
+        "Rin(IM@S CG)",
+        "Rin(Deremasu)",
+        "Shiburin",
+        "凛(偶像大师)",
+        "凛",
+        "Rin(DEREMAS)",
+        "涩谷凛",
+        "西部凛"
+      ],
+      "attribute": "WATER"
+    },
+    "1126": {
+      "aliases": [
+        "未央(NGs)",
+        "ミオ(デレマス)",
+        "Mio(DEREM@S)",
+        "Mio(IM@S CG)",
+        "Mio(Deremasu)",
+        "Mio",
+        "未央(偶像大师)",
+        "未央",
+        "Mio(DEREMAS)",
+        "本田未央"
+      ],
+      "attribute": "FIRE"
+    },
+    "1127": {
+      "aliases": [
+        "铃(游侠)",
+        "リン(レンジャー)",
+        "Rin(Ranger)",
+        "RRin",
+        "铃(游骑兵)",
+        "骑兵松鼠",
+        "游侠松鼠",
+        "游骑兵松鼠",
+        "护林员松鼠",
+        "护林松鼠",
+        "游侠🐿️",
+        "武松",
+        "钻头松鼠"
+      ],
+      "attribute": "WIND"
+    },
+    "1128": {
+      "aliases": [
+        "真阳(游侠)",
+        "マヒル(レンジャー)",
+        "Mahiru(Ranger)",
+        "RMahiru",
+        "真阳(游骑兵)",
+        "骑兵奶牛",
+        "游侠奶牛",
+        "游骑兵奶牛",
+        "护林员奶牛",
+        "护林奶牛",
+        "游侠🐄",
+        "游侠🐮",
+        "牛叉"
+      ],
+      "attribute": "WIND"
+    },
+    "1129": {
+      "aliases": [
+        "璃乃(奇幻)",
+        "リノ(ワンダー)",
+        "Rino(Wonder)",
+        "Rino(Wonderland)",
+        "WRino",
+        "璃乃(奇境)",
+        "璃乃(仙境)",
+        "爽弓",
+        "爱丽丝弓",
+        "爱弓",
+        "兔弓",
+        "奇境妹弓",
+        "奇幻妹弓",
+        "奇幻璃乃",
+        "仙境妹弓",
+        "白丝妹弓",
+        "爱丽丝妹弓"
+      ],
+      "attribute": "WIND"
+    },
+    "1130": {
+      "aliases": [
+        "步未(奇幻)",
+        "アユミ(ワンダー)",
+        "Ayumi(Wonder)",
+        "Ayumi(Wonderland)",
+        "WAyumi",
+        "步未(奇境)",
+        "步未(仙境)",
+        "路人兔",
+        "兔人妹",
+        "爱丽丝路人",
+        "奇境路人",
+        "奇幻路人",
+        "奇幻步未",
+        "仙境路人",
+        "爱丽丝路人妹",
+        "梦路",
+        "步美(仙境)"
+      ],
+      "attribute": "WIND"
+    },
+    "1131": {
+      "aliases": [
+        "流夏(夏日)",
+        "ルカ(サマー)",
+        "Ruka(Summer)",
+        "SRuka",
+        "泳装流夏",
+        "水流夏",
+        "泳装刘夏",
+        "水刘夏",
+        "泳装大姐",
+        "泳装大姐头",
+        "水大姐",
+        "水大姐头",
+        "水儿力",
+        "泳装儿力",
+        "水流"
+      ],
+      "attribute": "WATER"
+    },
+    "1132": {
+      "aliases": [
+        "杏奈(夏日)",
+        "アンナ(サマー)",
+        "Anna(Summer)",
+        "SAnna",
+        "泳装中二",
+        "泳装煤气罐",
+        "水中二",
+        "水煤气罐",
+        "冲",
+        "冲二"
+      ],
+      "attribute": "WATER"
+    },
+    "1133": {
+      "aliases": [
+        "七七香(夏日)",
+        "ナナカ(サマー)",
+        "Nanaka(Summer)",
+        "SNanaka",
+        "泳装娜娜卡",
+        "泳装77k",
+        "泳装77香",
+        "水娜娜卡",
+        "水77k",
+        "水77香",
+        "水七七香",
+        "泳装七七香",
+        "水七",
+        "水7"
+      ],
+      "attribute": "WATER"
+    },
+    "1134": {
+      "aliases": [
+        "初音(夏日)",
+        "ハツネ(サマー)",
+        "Hatsune(Summer)",
+        "SHatsune",
+        "水星",
+        "海星",
+        "水hego",
+        "水星法",
+        "泳装星法",
+        "水⭐法",
+        "水睡法",
+        "湦",
+        "泳装初音",
+        "水初音",
+        "夏日初音"
+      ],
+      "attribute": "WATER"
+    },
+    "1135": {
+      "aliases": [
+        "美里(夏日)",
+        "ミサト(サマー)",
+        "Misato(Summer)",
+        "SMisato",
+        "水母",
+        "泳装圣母",
+        "水圣母"
+      ],
+      "attribute": "WATER"
+    },
+    "1136": {
+      "aliases": [
+        "纯(夏日)",
+        "ジュン(サマー)",
+        "Jun(Summer)",
+        "SJun",
+        "泳装黑骑",
+        "水黑骑",
+        "泳装纯",
+        "水纯",
+        "小次郎",
+        "水骑"
+      ],
+      "attribute": "FIRE"
+    },
+    "1137": {
+      "aliases": [
+        "茜里(天使)",
+        "アカリ(エンジェル)",
+        "Akari(Angel)",
+        "AAkari",
+        "天使妹法",
+        "天使茜里",
+        "丘比特妹法",
+        "天妹"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1138": {
+      "aliases": [
+        "依里(天使)",
+        "ヨリ(エンジェル)",
+        "Yori(Angel)",
+        "AYori",
+        "天使姐法",
+        "天使依里",
+        "丘比特姐法",
+        "天姐"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1139": {
+      "aliases": [
+        "纺希(万圣节)",
+        "ツムギ(ハロウィン)",
+        "Tsumugi(Halloween)",
+        "HTsumugi",
+        "万圣裁缝",
+        "万圣蜘蛛侠",
+        "🎃🕷️",
+        "🎃🕸️",
+        "万裁",
+        "瓜裁",
+        "鬼裁",
+        "鬼才"
+      ],
+      "attribute": "DARK"
+    },
+    "1140": {
+      "aliases": [
+        "怜(万圣节)",
+        "レイ(ハロウィン)",
+        "Rei(Halloween)",
+        "HRei",
+        "万圣剑圣",
+        "万剑",
+        "瓜剑",
+        "瓜怜",
+        "万圣怜",
+        "鬼剑",
+        "鬼怜"
+      ],
+      "attribute": "DARK"
+    },
+    "1141": {
+      "aliases": [
+        "茉莉(万圣节)",
+        "マツリ(ハロウィン)",
+        "Matsuri(Halloween)",
+        "HMatsuri",
+        "万圣跳跳虎",
+        "万圣老虎",
+        "瓜虎",
+        "万圣虎",
+        "🎃🐅",
+        "鬼虎"
+      ],
+      "attribute": "DARK"
+    },
+    "1142": {
+      "aliases": [
+        "莫妮卡(魔法少女)",
+        "モニカ(マジカル)",
+        "Monika(MagiGirl)",
+        "Monika(Magical Girl)",
+        "MGMonika",
+        "魔法少女莫妮卡",
+        "魔二力",
+        "魔卡少女"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1143": {
+      "aliases": [
+        "智(魔法少女)",
+        "トモ(マジカル)",
+        "Tomo(MagiGirl)",
+        "Tomo(Magical Girl)",
+        "MGTomo",
+        "魔法少女智",
+        "琪露诺",
+        "9智",
+        "⑨",
+        "魔智"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1144": {
+      "aliases": [
+        "秋乃(圣诞节)",
+        "アキノ(クリスマス)",
+        "Akino(Xmas)",
+        "Akino(Christmas)",
+        "XAkino",
+        "圣剑",
+        "生煎",
+        "圣诞哈哈剑",
+        "哈哈剑(圣诞节)",
+        "圣哈",
+        "蛋哈",
+        "蛋剑"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1145": {
+      "aliases": [
+        "咲恋(圣诞节)",
+        "サレン(クリスマス)",
+        "Saren(Xmas)",
+        "Saren(Christmas)",
+        "XSaren",
+        "圣诞充电宝",
+        "圣电",
+        "圣诞咲恋"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1146": {
+      "aliases": [
+        "优花梨(圣诞节)",
+        "ユカリ(クリスマス)",
+        "Yukari(Xmas)",
+        "Yukari(Christmas)",
+        "XYukari",
+        "蛋黄",
+        "由加莉(圣诞节)",
+        "圣诞黄骑",
+        "圣诞圣骑",
+        "蛋骑",
+        "黄骑(圣诞节)",
+        "圣黄"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1147": {
+      "aliases": [
+        "矛依未(新年)",
+        "ムイミ(ニューイヤー)",
+        "Muimi(NewYear)",
+        "NYMuimi",
+        "新年511",
+        "春511",
+        "春11",
+        "春矛",
+        "512"
+      ],
+      "attribute": "FIRE"
+    },
+    "1150": {
+      "aliases": [
+        "似似花(新年)",
+        "ネネカ(ニューイヤー)",
+        "Neneka(NewYear)",
+        "NYNeneka",
+        "新年似似花",
+        "春似似花",
+        "春nnk",
+        "春花",
+        "新年nnk",
+        "春妃",
+        "春448"
+      ],
+      "attribute": "WIND"
+    },
+    "1155": {
+      "aliases": [
+        "可可萝(祭服)",
+        "コッコロ(儀装束)",
+        "Kokkoro(Costume)",
+        "Kokkoro(Ceremonial)",
+        "CKokkoro",
+        "可可萝(礼服)",
+        "可可萝(仪装束)",
+        "礼妈",
+        "仪妈",
+        "仪装妈",
+        "姨妈",
+        "礼白"
+      ],
+      "attribute": "WIND"
+    },
+    "1156": {
+      "aliases": [
+        "优衣(祭服)",
+        "ユイ(儀装束)",
+        "Yui(Costume)",
+        "Yui(Ceremonial)",
+        "CYui",
+        "优衣(礼服)",
+        "优衣(仪装束)",
+        "礼ue",
+        "礼装ue",
+        "礼装优衣",
+        "仪装ue",
+        "礼衣",
+        "礼田"
+      ],
+      "attribute": "WIND"
+    },
+    "1157": {
+      "aliases": [
+        "霞(夏日)",
+        "カスミ(サマー)",
+        "Kasumi(Summer)",
+        "SKasumi",
+        "香澄(夏日)",
+        "水驴",
+        "泳装驴",
+        "沪"
+      ],
+      "attribute": "WATER"
+    },
+    "1158": {
+      "aliases": [
+        "莉玛(灰姑娘)",
+        "リマ(シンデレラ)",
+        "Rima(Cinderella)",
+        "Lima(Cinderella)",
+        "CLima",
+        "人形羊驼",
+        "人驼",
+        "灰驼",
+        "灰姑娘羊驼",
+        "灰羊"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1159": {
+      "aliases": [
+        "真琴(灰姑娘)",
+        "マコト(シンデレラ)",
+        "Makoto(Cinderella)",
+        "CMakoto",
+        "灰姑娘狼",
+        "灰狼"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1160": {
+      "aliases": [
+        "真步(灰姑娘)",
+        "マホ(シンデレラ)",
+        "Maho(Cinderella)",
+        "CMaho",
+        "灰姑娘狐狸",
+        "灰狐狸",
+        "灰狐",
+        "灰壶",
+        "茶狐",
+        "茶壶"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1162": {
+      "aliases": [
+        "克萝依(圣学祭)",
+        "クロエ(聖学祭)",
+        "Kuroe(Seigakusai)",
+        "Chloe(SchoolFestival)",
+        "SFChloe",
+        "克罗依(圣学祭)",
+        "运动华",
+        "运动华哥",
+        "圣学祭华",
+        "圣学祭克萝依",
+        "圣华",
+        "圣华哥"
+      ],
+      "attribute": "WIND"
+    },
+    "1163": {
+      "aliases": [
+        "琪爱儿(圣学祭)",
+        "チエル(聖学祭)",
+        "Chieru(Seigakusai)",
+        "Chieru(SchoolFestival)",
+        "SFChieru",
+        "千爱瑠(圣学祭)",
+        "运动切噜",
+        "圣学祭切噜",
+        "圣学祭琪爱儿",
+        "圣学祭千爱瑠",
+        "圣爱瑠",
+        "圣切噜",
+        "圣切"
+      ],
+      "attribute": "WIND"
+    },
+    "1164": {
+      "aliases": [
+        "优妮(圣学祭)",
+        "ユニ(聖学祭)",
+        "Yuni(Seigakusai)",
+        "Yuni(SchoolFestival)",
+        "SFYuni",
+        "圣优妮",
+        "圣uni",
+        "运动优妮",
+        "运动服",
+        "罗塞塔"
+      ],
+      "attribute": "WIND"
+    },
+    "1165": {
+      "aliases": [
+        "祈梨(时空旅行)",
+        "イノリ(タイムトラベル)",
+        "Inori(TimeTravel)",
+        "Inori(TimeTraveller)",
+        "TTInori",
+        "祈梨(时间旅行)",
+        "时间旅行龙锤",
+        "穿越龙锤",
+        "穿越梨老八",
+        "军装龙锤",
+        "元首龙锤",
+        "元首",
+        "元老八",
+        "时锤"
+      ],
+      "attribute": "FIRE"
+    },
+    "1166": {
+      "aliases": [
+        "嘉夜(时空旅行)",
+        "カヤ(タイムトラベル)",
+        "Kaya(TimeTravel)",
+        "Kaya(TimeTraveller)",
+        "TTKaya",
+        "嘉夜(时间旅行)",
+        "时间旅行龙拳",
+        "穿越龙拳",
+        "水手龙",
+        "水手龙拳",
+        "时空龙拳",
+        "白龙拳"
+      ],
+      "attribute": "WIND"
+    },
+    "1167": {
+      "aliases": [
+        "碧(工作服)",
+        "アオイ(作業服)",
+        "Aoi(Sagyoufuku)",
+        "Aoi(Work)",
+        "WAoi",
+        "碧(作业服)",
+        "工菜",
+        "韭菜",
+        "工作碧",
+        "贡菜"
+      ],
+      "attribute": "FIRE"
+    },
+    "1168": {
+      "aliases": [
+        "珠希(工作服)",
+        "タマキ(作業服)",
+        "Tamaki(Sagyoufuku)",
+        "Tamaki(Work)",
+        "WTamaki",
+        "珠希(作业服)",
+        "工猫贼",
+        "工猫剑",
+        "工贼",
+        "工珠希",
+        "工猫"
+      ],
+      "attribute": "FIRE"
+    },
+    "1169": {
+      "aliases": [
+        "美冬(工作服)",
+        "ミフユ(作業服)",
+        "Mifuyu(Sagyoufuku)",
+        "Mifuyu(Work)",
+        "WMifuyu",
+        "美冬(作业服)",
+        "电子龙",
+        "工子龙",
+        "工龙",
+        "工头"
+      ],
+      "attribute": "FIRE"
+    },
+    "1170": {
+      "aliases": [
+        "惠理子(夏日)",
+        "エリコ(サマー)",
+        "Eriko(Summer)",
+        "SEriko",
+        "泳装惠理子",
+        "泳装病娇",
+        "水病",
+        "水病娇",
+        "水饺",
+        "水娇"
+      ],
+      "attribute": "WATER"
+    },
+    "1171": {
+      "aliases": [
+        "静流(夏日)",
+        "シズル(サマー)",
+        "Shizuru(Summer)",
+        "SShizuru",
+        "泳装静流",
+        "泳装姐姐",
+        "水姐",
+        "水姐姐",
+        "水解",
+        "沮"
+      ],
+      "attribute": "WATER"
+    },
+    "1172": {
+      "aliases": [
+        "望(夏日)",
+        "ノゾミ(サマー)",
+        "Nozomi(Summer)",
+        "SNozomi",
+        "泳装偶像",
+        "泳装望",
+        "水望",
+        "水偶像",
+        "夏日偶像",
+        "夏日望",
+        "潒"
+      ],
+      "attribute": "WATER"
+    },
+    "1173": {
+      "aliases": [
+        "千歌(夏日)",
+        "チカ(サマー)",
+        "Chika(Summer)",
+        "SChika",
+        "泳装千歌",
+        "水千",
+        "汘",
+        "泳千"
+      ],
+      "attribute": "WATER"
+    },
+    "1174": {
+      "aliases": [
+        "纺希(夏日)",
+        "ツムギ(サマー)",
+        "Tsumugi(Summer)",
+        "STsumugi",
+        "泳装裁缝",
+        "泳装纺希",
+        "水裁缝",
+        "水裁",
+        "水彩",
+        "水纺希",
+        "漨"
+      ],
+      "attribute": "WATER"
+    },
+    "1175": {
+      "aliases": [
+        "深月(大江户)",
+        "ミツキ(オーエド)",
+        "Mitsuki(Ooedo)",
+        "OMitsuki",
+        "江月",
+        "江S",
+        "江户深月",
+        "大江户深月"
+      ],
+      "attribute": "DARK"
+    },
+    "1176": {
+      "aliases": [
+        "雪(大江户)",
+        "ユキ(オーエド)",
+        "Yuki(Ooedo)",
+        "OYuki",
+        "江雪",
+        "江哥",
+        "江户雪",
+        "江户小雪",
+        "江户雪哥",
+        "大江户雪"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1177": {
+      "aliases": [
+        "香织(万圣节)",
+        "カオリ(ハロウィン)",
+        "Kaori(Halloween)",
+        "HKaori",
+        "万圣狗",
+        "瓜狗",
+        "万圣狗拳"
+      ],
+      "attribute": "FIRE"
+    },
+    "1178": {
+      "aliases": [
+        "妮诺(万圣节)",
+        "ニノン(ハロウィン)",
+        "Ninon(Halloween)",
+        "HNinon",
+        "妮侬(万圣节)",
+        "万圣扇",
+        "瓜扇",
+        "万圣扇子"
+      ],
+      "attribute": "FIRE"
+    },
+    "1179": {
+      "aliases": [
+        "铃奈(万圣节)",
+        "スズナ(ハロウィン)",
+        "Suzuna(Halloween)",
+        "HSuzuna",
+        "万圣暴弓",
+        "瓜弓",
+        "瓜暴弓",
+        "万圣爆弓",
+        "瓜爆弓",
+        "鬼暴",
+        "鬼暴弓",
+        "瓜爆"
+      ],
+      "attribute": "DARK"
+    },
+    "1180": {
+      "aliases": [
+        "クレジッタ",
+        "Kurejitta",
+        "Creditta",
+        "富婆",
+        "信用卡"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1181": {
+      "aliases": [
+        "ランファ",
+        "Ranfa",
+        "Ranpha",
+        "兰法妈妈",
+        "兰妈妈",
+        "兰妈"
+      ],
+      "attribute": "DARK"
+    },
+    "1182": {
+      "aliases": [
+        "ミソラ",
+        "Misora",
+        "坏女人",
+        "魅空",
+        "流魅空",
+        "流美空"
+      ],
+      "attribute": "DARK"
+    },
+    "1185": {
+      "aliases": [
+        "カリン",
+        "Karin",
+        "佳凛",
+        "绿色恶魔",
+        "绿魔",
+        "绿毛恶魔"
+      ],
+      "attribute": "WIND"
+    },
+    "1186": {
+      "aliases": [
+        "ネビア",
+        "Nebbia",
+        "涅比亞",
+        "蚊子"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1190": {
+      "aliases": [
+        "伊绪(黑暗)",
+        "イオ(ノワール)",
+        "Io(Noir)",
+        "NIo",
+        "黑老师",
+        "黑魅魔"
+      ],
+      "attribute": "DARK"
+    },
+    "1191": {
+      "aliases": [
+        "空花(黑暗)",
+        "クウカ(ノワール)",
+        "Kuuka(Noir)",
+        "NKuuka",
+        "黑m",
+        "暗m",
+        "黑花",
+        "黑空花"
+      ],
+      "attribute": "DARK"
+    },
+    "1192": {
+      "aliases": [
+        "真阳(圣诞节)",
+        "マヒル(クリスマス)",
+        "Mahiru(Xmas)",
+        "Mahiru(Holiday)",
+        "Mahiru(Christmas)",
+        "XMahiru",
+        "圣牛",
+        "蛋牛",
+        "圣诞奶牛",
+        "圣诞牛"
+      ],
+      "attribute": "WIND"
+    },
+    "1193": {
+      "aliases": [
+        "璃乃(圣诞节)",
+        "リノ(クリスマス)",
+        "Rino(Xmas)",
+        "Rino(Holiday)",
+        "Rino(Christmas)",
+        "XRino",
+        "圣诞妹弓",
+        "圣诞璃乃",
+        "弹弓",
+        "蛋弓",
+        "诞弓"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1199": {
+      "aliases": [
+        "宫子(圣诞节)",
+        "ミヤコ(クリスマス)",
+        "Miyako(Xmas)",
+        "Miyako(Holiday)",
+        "Miyako(Christmas)",
+        "XMiyako",
+        "圣诞布丁",
+        "圣诞宫子",
+        "诞丁",
+        "蛋丁",
+        "但丁"
+      ],
+      "attribute": "WATER"
+    },
+    "1200": {
+      "aliases": [
+        "静流(黑暗)",
+        "シズル(ノワール)",
+        "Shizuru(Noir)",
+        "NShizuru",
+        "黑姐姐",
+        "黑姐"
+      ],
+      "attribute": "DARK"
+    },
+    "1207": {
+      "aliases": [
+        "雪菲(新年)",
+        "シェフィ(ニューイヤー)",
+        "Shephy(NewYear)",
+        "Shefi(NewYear)",
+        "Sheffy(NewYear)",
+        "NYSheffy",
+        "新年雪菲",
+        "春雪菲",
+        "春菲",
+        "春冰龙"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1208": {
+      "aliases": [
+        "流夏(新年)",
+        "ルカ(ニューイヤー)",
+        "Ruka(NewYear)",
+        "NYRuka",
+        "春流夏",
+        "春流"
+      ],
+      "attribute": "WATER"
+    },
+    "1209": {
+      "aliases": [
+        "伊莉亚(新年)",
+        "イリヤ(ニューイヤー)",
+        "Iriya(NewYear)",
+        "Illya(NewYear)",
+        "NYIllya",
+        "新年伊莉亚",
+        "新年伊利亚",
+        "新年伊莉雅",
+        "新年伊利雅",
+        "新年yly",
+        "新年吸血鬼",
+        "春伊",
+        "春yly",
+        "伊莉旦"
+      ],
+      "attribute": "DARK"
+    },
+    "1210": {
+      "aliases": [
+        "贪吃佩可(超载)",
+        "ペコリーヌ(オーバーロード)",
+        "Pecorine(Overload)",
+        "Pekoriinu(Overload)",
+        "OPecorine",
+        "佩可莉姆(超负荷)",
+        "超载吃",
+        "超吃",
+        "超载佩可",
+        "超载佩",
+        "超佩"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1211": {
+      "aliases": [
+        "凯留(超载)",
+        "キャル(オーバーロード)",
+        "Karyl(Overload)",
+        "Kyaru(Overload)",
+        "OKyaru",
+        "凯露(超载)",
+        "凯露(超负荷)",
+        "超载凯留",
+        "超凯留",
+        "超载黑猫",
+        "超黑",
+        "超猫",
+        "超威蓝猫"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1212": {
+      "aliases": [
+        "拉比林斯达(超载)",
+        "ラビリスタ(オーバーロード)",
+        "Labyrista(Overload)",
+        "Rabirisuta(Overload)",
+        "OLabyrista",
+        "菈比莉斯塔(超负荷)",
+        "超载晶",
+        "超晶"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1213": {
+      "aliases": [
+        "胡桃(舞台)",
+        "クルミ(ステージ)",
+        "Kurumi(Stage)",
+        "STKurumi",
+        "舞台胡桃",
+        "舞桃",
+        "演员",
+        "舞胡",
+        "芜湖",
+        "舞铃",
+        "舞台铃",
+        "戏铃",
+        "50"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1214": {
+      "aliases": [
+        "美咲(舞台)",
+        "ミサキ(ステージ)",
+        "Misaki(Satge)",
+        "STMisaki",
+        "舞台大眼",
+        "舞台眼",
+        "舞台美咲",
+        "泥头车大眼",
+        "车眼",
+        "舞眼"
+      ],
+      "attribute": "DARK"
+    },
+    "1215": {
+      "aliases": [
+        "步未(怪盗)",
+        "アユミ(怪盗)",
+        "Ayumi(Kaitou)",
+        "Ayumi(PhantomThief)",
+        "PTAyumi",
+        "步美(怪盗)",
+        "怪盗路人",
+        "怪盗路人妹",
+        "怪盗妹"
+      ],
+      "attribute": "DARK"
+    },
+    "1216": {
+      "aliases": [
+        "祈梨(怪盗)",
+        "イノリ(怪盗)",
+        "Inori(Kaitou)",
+        "Inori(PhantomThief)",
+        "PTInori",
+        "怪盗祈梨",
+        "怪盗龙锤",
+        "忍龙",
+        "忍龙锤",
+        "忍锤"
+      ],
+      "attribute": "DARK"
+    },
+    "1219": {
+      "aliases": [
+        "杏奈(海盗)",
+        "アンナ(パイレーツ)",
+        "Anna(Pirates)",
+        "Anna(Pirate)",
+        "PiAnna",
+        "海盗中二",
+        "海盗杏奈",
+        "船长中二",
+        "船二",
+        "海二"
+      ],
+      "attribute": "WATER"
+    },
+    "1220": {
+      "aliases": [
+        "忍(海盗)",
+        "シノブ(パイレーツ)",
+        "Shinobu(Pirates)",
+        "Shinobu(Pirate)",
+        "PiShinobu",
+        "海盗忍",
+        "海贼忍",
+        "海忍",
+        "水手忍",
+        "手忍"
+      ],
+      "attribute": "WATER"
+    },
+    "1221": {
+      "aliases": [
+        "碧(露营)",
+        "アオイ(キャンプ)",
+        "Aoi(Camp)",
+        "CAoi",
+        "露营碧",
+        "露碧",
+        "野菜"
+      ],
+      "attribute": "WIND"
+    },
+    "1222": {
+      "aliases": [
+        "优花梨(露营)",
+        "ユカリ(キャンプ)",
+        "Yukari(Camp)",
+        "CYukari",
+        "由加莉(露营)",
+        "露营优花梨",
+        "露优花梨",
+        "露花梨",
+        "露营黄骑",
+        "露黄骑",
+        "露黄",
+        "野黄",
+        "野骑"
+      ],
+      "attribute": "WIND"
+    },
+    "1223": {
+      "aliases": [
+        "班比",
+        "ヴァンピィ",
+        "Vampy",
+        "Vania",
+        "斑比酱",
+        "钉宫"
+      ],
+      "attribute": "DARK"
+    },
+    "1224": {
+      "aliases": [
+        "日和(夏日)",
+        "ヒヨリ(サマー)",
+        "Hiyori(Summer)",
+        "SHiyori",
+        "日和莉(夏日)",
+        "水猫拳",
+        "水日和"
+      ],
+      "attribute": "WATER"
+    },
+    "1225": {
+      "aliases": [
+        "怜(夏日)",
+        "レイ(サマー)",
+        "Rei(Summer)",
+        "SRei",
+        "水怜",
+        "水剑圣",
+        "水剑"
+      ],
+      "attribute": "WATER"
+    },
+    "1226": {
+      "aliases": [
+        "优衣(夏日)",
+        "ユイ(サマー)",
+        "Yui(Summer)",
+        "SYui",
+        "水优衣",
+        "水ue",
+        "水田",
+        "泳衣",
+        "游依",
+        "水草"
+      ],
+      "attribute": "WATER"
+    },
+    "1227": {
+      "aliases": [
+        "镜华(夏日)",
+        "キョウカ(サマー)",
+        "Kyouka(Summer)",
+        "Kyoka(Summer)",
+        "SKyouka",
+        "泳装镜华",
+        "水镜华",
+        "水xcw",
+        "水仓唯",
+        "水cw",
+        "scw",
+        "水唯"
+      ],
+      "attribute": "WATER"
+    },
+    "1228": {
+      "aliases": [
+        "禊(夏日)",
+        "ミソギ(サマー)",
+        "Misogi(Summer)",
+        "SMisogi",
+        "未奏希(夏日)",
+        "水禊",
+        "水炸弹人",
+        "水炸",
+        "水未奏希",
+        "泳装炸弹人",
+        "泳装未奏希"
+      ],
+      "attribute": "FIRE"
+    },
+    "1229": {
+      "aliases": [
+        "美美(夏日)",
+        "ミミ(サマー)",
+        "Mimi(Summer)",
+        "SMimi",
+        "水美美",
+        "泳装美美",
+        "水兔",
+        "水兔兔",
+        "水兔子"
+      ],
+      "attribute": "WATER"
+    },
+    "1230": {
+      "aliases": [
+        "アメス",
+        "Amesu",
+        "Ameth",
+        "ams",
+        "爱美斯",
+        "艾美斯",
+        "艾梅斯"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1231": {
+      "aliases": [
+        "真步(探险家)",
+        "マホ(エクスプローラー)",
+        "Maho(Explorer)",
+        "EMaho",
+        "真步(探索者)",
+        "野狐",
+        "探狐",
+        "尻狐",
+        "屁狐",
+        "屁胡"
+      ],
+      "attribute": "WIND"
+    },
+    "1232": {
+      "aliases": [
+        "绫音(探险家)",
+        "アヤネ(エクスプローラー)",
+        "Ayane(Explorer)",
+        "EAyane",
+        "绫音(探索者)",
+        "野锤",
+        "野炊",
+        "探锤"
+      ],
+      "attribute": "WIND"
+    },
+    "1233": {
+      "aliases": [
+        "涅娅",
+        "ネア",
+        "Nea",
+        "小黄",
+        "史莱姆",
+        "黄史莱姆"
+      ],
+      "attribute": "WATER"
+    },
+    "1235": {
+      "aliases": [
+        "铃(万圣节)",
+        "リン(ハロウィン)",
+        "Rin(Halloween)",
+        "HRin",
+        "瓜松鼠",
+        "鬼松鼠",
+        "万圣松鼠",
+        "瓜松",
+        "鬼松",
+        "瓜鼠"
+      ],
+      "attribute": "DARK"
+    },
+    "1236": {
+      "aliases": [
+        "智(万圣节)",
+        "トモ(ハロウィン)",
+        "Tomo(Halloween)",
+        "HTomo",
+        "瓜智",
+        "鬼智",
+        "万圣智"
+      ],
+      "attribute": "FIRE"
+    },
+    "1237": {
+      "aliases": [
+        "七七香(万圣节)",
+        "ナナカ(ハロウィン)",
+        "Nanaka(Halloween)",
+        "HNanaka",
+        "鬼七",
+        "瓜七",
+        "万圣七七香",
+        "鬼泣",
+        "鬼7",
+        "瓜7"
+      ],
+      "attribute": "FIRE"
+    },
+    "1238": {
+      "aliases": [
+        "克莉丝提娜(狂野)",
+        "クリスティーナ(ワイルド)",
+        "Kurisutiina(Wild)",
+        "Christina(Wild)",
+        "WChristina",
+        "兔克",
+        "兔女郎克",
+        "野克"
+      ],
+      "attribute": "WIND"
+    },
+    "1239": {
+      "aliases": [
+        "茉莉(狂野)",
+        "マツリ(ワイルド)",
+        "Matsuri(Wild)",
+        "WMatsuri",
+        "小虎",
+        "野老虎",
+        "野虎"
+      ],
+      "attribute": "FIRE"
+    },
+    "1240": {
+      "aliases": [
+        "茜里(圣诞节)",
+        "アカリ(クリスマス)",
+        "Akari(Xmas)",
+        "Akari(Holiday)",
+        "Akari(Christmas)",
+        "XAkari",
+        "圣妹",
+        "圣诞妹法"
+      ],
+      "attribute": "WIND"
+    },
+    "1241": {
+      "aliases": [
+        "依里(圣诞节)",
+        "ヨリ(クリスマス)",
+        "Yori(Xmas)",
+        "Yori(Holiday)",
+        "Yori(Christmas)",
+        "XYori",
+        "圣姐",
+        "圣诞姐法"
+      ],
+      "attribute": "WIND"
+    },
+    "1242": {
+      "aliases": [
+        "纯(圣诞节)",
+        "ジュン(クリスマス)",
+        "Jun(Xmas)",
+        "Jun(Holiday)",
+        "Jun(Christmas)",
+        "XJun",
+        "白骑",
+        "圣黑骑",
+        "圣诞黑骑"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1245": {
+      "aliases": [
+        "帆稀(新年)",
+        "ホマレ(ニューイヤー)",
+        "Homare(NewYear)",
+        "NYHomare",
+        "春龙妈",
+        "新年龙妈"
+      ],
+      "attribute": "FIRE"
+    },
+    "1246": {
+      "aliases": [
+        "美里(新年)",
+        "ミサト(ニューイヤー)",
+        "Misato(NewYear)",
+        "NYMisato",
+        "春母",
+        "新母",
+        "新年圣母",
+        "春圣母"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1247": {
+      "aliases": [
+        "深月(新年)",
+        "ミツキ(ニューイヤー)",
+        "Mitsuki(NewYear)",
+        "NYMitsuki",
+        "春月",
+        "新月",
+        "新年深月"
+      ],
+      "attribute": "DARK"
+    },
+    "1248": {
+      "aliases": [
+        "望(解放者)",
+        "ノゾミ(リベレイター)",
+        "Nozomi(Liberator)",
+        "LNozomi",
+        "解望",
+        "充电望",
+        "白望",
+        "女神望",
+        "解放望",
+        "光望"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1249": {
+      "aliases": [
+        "嘉夜(解放者)",
+        "カヤ(リベレイター)",
+        "Kaya(Liberator)",
+        "LKaya",
+        "解龙拳",
+        "解放龙拳"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1250": {
+      "aliases": [
+        "矛依未(解放者)",
+        "ムイミ(リベレイター)",
+        "Muimi(Liberator)",
+        "LMuimi",
+        "513",
+        "解11",
+        "解放511"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1251": {
+      "aliases": [
+        "珠希(咖啡厅)",
+        "タマキ(カフェ)",
+        "Tamaki(Cafe)",
+        "CTamaki",
+        "猫咖",
+        "咖啡猫",
+        "咖猫剑"
+      ],
+      "attribute": "WIND"
+    },
+    "1252": {
+      "aliases": [
+        "莫妮卡(咖啡厅)",
+        "モニカ(カフェ)",
+        "Monika(Cafe)",
+        "CMonika",
+        "莫妮咖",
+        "咖二力",
+        "猫二力"
+      ],
+      "attribute": "WIND"
+    },
+    "1253": {
+      "aliases": [
+        "可可萝(游侠)",
+        "コッコロ(レンジャー)",
+        "Kokkoro(Ranger)",
+        "RKokkoro",
+        "可可萝(游骑兵)",
+        "游妈",
+        "狗妈",
+        "游侠可可萝",
+        "游侠妈",
+        "游白"
+      ],
+      "attribute": "WIND"
+    },
+    "1254": {
+      "aliases": [
+        "栞(游侠)",
+        "シオリ(レンジャー)",
+        "Shiori(Ranger)",
+        "RShiori",
+        "栞(游骑兵)",
+        "游栞",
+        "游侠栞",
+        "游侠tp弓",
+        "狼栞"
+      ],
+      "attribute": "WIND"
+    },
+    "1255": {
+      "aliases": [
+        "吉塔(术士)",
+        "ジータ(ウォーロック)",
+        "Djeeta(Warlock)",
+        "WDjeeta",
+        "姬塔(术士)",
+        "魔姬",
+        "魔吉",
+        "魔法姬塔",
+        "魔法吉他",
+        "魔塔",
+        "法吉",
+        "法鸡",
+        "法姬"
+      ],
+      "attribute": "DARK"
+    },
+    "1256": {
+      "aliases": [
+        "碧卡拉",
+        "ビカラ",
+        "Vikala",
+        "鼠鼠",
+        "鼠大将",
+        "鼠妹"
+      ],
+      "attribute": "DARK"
+    },
+    "1257": {
+      "aliases": [
+        "花凛(炼金术师)",
+        "カリン(アルケミスト)",
+        "Karin(Alchemist)",
+        "AKarin",
+        "绿术",
+        "绿发术士",
+        "炼金恶魔",
+        "魔绿",
+        "术花凛",
+        "炼金花凛"
+      ],
+      "attribute": "DARK"
+    },
+    "1258": {
+      "aliases": [
+        "莉莉(堕落)",
+        "リリ(フォールン)",
+        "Riri(Fallen)",
+        "FRiri",
+        "莉莉(堕天使)",
+        "莉莉"
+      ],
+      "attribute": "DARK"
+    },
+    "1260": {
+      "aliases": [
+        "可璃亚(堕落)",
+        "クリア(フォールン)",
+        "Qualia(Fallen)",
+        "Quria(Fallen)",
+        "Qulia(Fallen)",
+        "FQuria",
+        "可璃亚(堕天使)",
+        "可璃亚",
+        "盾妹"
+      ],
+      "attribute": "DARK"
+    },
+    "1261": {
+      "aliases": [
+        "普蕾西亚(堕落)",
+        "プレシア(フォールン)",
+        "Precia(Fallen)",
+        "FPrecia",
+        "普雷西娅(堕天使)",
+        "普蕾西亚",
+        "猪妹",
+        "普雷西娅"
+      ],
+      "attribute": "DARK"
+    },
+    "1262": {
+      "aliases": [
+        "伊莉亚(祭服)",
+        "イリヤ(儀装束)",
+        "Ilya(Costume)",
+        "Illya(Ceremonial)",
+        "CIllya",
+        "伊莉亚(礼服)",
+        "礼装伊莉亚",
+        "礼装伊莉雅",
+        "礼装伊利亚",
+        "礼装yly",
+        "礼服伊莉亚",
+        "礼服伊莉雅",
+        "礼服伊利亚",
+        "礼服yly",
+        "礼亚",
+        "仪莉亚",
+        "礼伊"
+      ],
+      "attribute": "WIND"
+    },
+    "1263": {
+      "aliases": [
+        "雪(祭服)",
+        "ユキ(儀装束)",
+        "Yuki(Costume)",
+        "Yuki(Ceremonial)",
+        "CYuki",
+        "雪(礼服)",
+        "礼雪",
+        "礼服雪",
+        "礼服雪哥"
+      ],
+      "attribute": "WIND"
+    },
+    "1264": {
+      "aliases": [
+        "クローチェ",
+        "Croce",
+        "Croche",
+        "机娘"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1265": {
+      "aliases": [
+        "ライラエル",
+        "Lyrael",
+        "lailael",
+        "傲慢",
+        "傲慢姬",
+        "莱莱"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1266": {
+      "aliases": [
+        "似似花(夏日)",
+        "ネネカ(サマー)",
+        "Neneka(Summer)",
+        "SNeneka",
+        "水花",
+        "水448",
+        "泳装448",
+        "水似似花",
+        "泳装似似花"
+      ],
+      "attribute": "WATER"
+    },
+    "1267": {
+      "aliases": [
+        "秋乃(夏日)",
+        "アキノ(サマー)",
+        "Akino(Summer)",
+        "SAkino",
+        "水哈",
+        "泳装秋乃",
+        "水哈哈"
+      ],
+      "attribute": "FIRE"
+    },
+    "1268": {
+      "aliases": [
+        "优花梨(夏日)",
+        "ユカリ(サマー)",
+        "Yukari(Summer)",
+        "SYukari",
+        "由加莉(夏日)",
+        "水黄",
+        "泳装黄骑",
+        "泳装酒鬼",
+        "水鬼"
+      ],
+      "attribute": "WATER"
+    },
+    "1269": {
+      "aliases": [
+        "兰法(夏日)",
+        "ランファ(サマー)",
+        "Ranpha(summer)",
+        "SRanpha",
+        "泳装兰法",
+        "水兰",
+        "水兰法"
+      ],
+      "attribute": "WATER"
+    },
+    "1270": {
+      "aliases": [
+        "空花(夏日)",
+        "クウカ(サマー)",
+        "Kuuka(summer)",
+        "SKuuka",
+        "泳装空花",
+        "水M",
+        "水空花",
+        "水抖M",
+        "泳装抖M"
+      ],
+      "attribute": "WATER"
+    },
+    "1271": {
+      "aliases": [
+        "忍(夏日)",
+        "シノブ(サマー)",
+        "Shinobu(summer)",
+        "SShinobu",
+        "水忍",
+        "泳装忍"
+      ],
+      "attribute": "DARK"
+    },
+    "1272": {
+      "aliases": [
+        "凯留(插班生)",
+        "キャル(編入生)",
+        "Kyaru(Transfer Student)",
+        "Karyl(Student)",
+        "TSKyaru",
+        "凯露(插班生)",
+        "学猫",
+        "偷腥猫"
+      ],
+      "attribute": "FIRE"
+    },
+    "1273": {
+      "aliases": [
+        "铃奈(插班生)",
+        "スズナ(編入生)",
+        "Suzuna(Transfer Student)",
+        "Suzuna(Student)",
+        "TSSuzuna",
+        "学暴",
+        "雪豹",
+        "学爆"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1275": {
+      "aliases": [
+        "咲恋(萨拉萨利亚)",
+        "サレン(サラサリア)",
+        "Saren(Salasaria)",
+        "SaSaren",
+        "咲恋(沙漠)",
+        "火电",
+        "火电站",
+        "火舞旋风",
+        "沙电"
+      ],
+      "attribute": "FIRE"
+    },
+    "1276": {
+      "aliases": [
+        "流夏(萨拉萨利亚)",
+        "ルカ(サラサリア)",
+        "Ruka(Salasaria)",
+        "SaRuka",
+        "流夏(沙漠)",
+        "流沙",
+        "沙漠流夏",
+        "沙夏"
+      ],
+      "attribute": "WATER"
+    },
+    "1277": {
+      "aliases": [
+        "リンド",
+        "Lind",
+        "龙姐"
+      ],
+      "attribute": "FIRE"
+    },
+    "1278": {
+      "aliases": [
+        "乌尔姆",
+        "ヴルム",
+        "Wurm",
+        "龙妹"
+      ],
+      "attribute": "FIRE"
+    },
+    "1279": {
+      "aliases": [
+        "贪吃佩可(圣诞节)",
+        "ペコリーヌ(クリスマス)",
+        "Pecorine(Christmas)",
+        "Pecorine(Holiday)",
+        "XPeco",
+        "佩可莉姆(圣诞节)",
+        "圣吃",
+        "剩饭",
+        "圣诞吃货",
+        "圣诞佩可"
+      ],
+      "attribute": "WATER"
+    },
+    "1280": {
+      "aliases": [
+        "克蕾琪塔(圣诞节)",
+        "クレジッタ(クリスマス)",
+        "Creditta(Christmas)",
+        "Creditta(Holiday)",
+        "XCreditta",
+        "圣诞富婆",
+        "圣婆",
+        "圣富婆"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1283": {
+      "aliases": [
+        "祈梨(新年)",
+        "イノリ(ニューイヤー)",
+        "Inori(NewYear)",
+        "NYInori",
+        "春锤",
+        "新春龙锤",
+        "春八",
+        "新春老八",
+        "春龙锤"
+      ],
+      "attribute": "FIRE"
+    },
+    "1284": {
+      "aliases": [
+        "初音(新年)",
+        "ハツネ(ニューイヤー)",
+        "Hatsune(NewYear)",
+        "NYHatsune",
+        "春星",
+        "新春初音",
+        "星春"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1285": {
+      "aliases": [
+        "霞(新年)",
+        "カスミ(ニューイヤー)",
+        "Kasumi(NewYear)",
+        "NYKasumi",
+        "香澄(新年)",
+        "春驴",
+        "新春驴",
+        "新春香澄",
+        "新春霞"
+      ],
+      "attribute": "FIRE"
+    },
+    "1287": {
+      "aliases": [
+        "日和(星素)",
+        "ヒヨリ(アストラル)",
+        "Hiyori(Astral)",
+        "AHiyori",
+        "日和莉(星幽)",
+        "星猫",
+        "⭐猫",
+        "日和(星辰)"
+      ],
+      "attribute": "FIRE"
+    },
+    "1288": {
+      "aliases": [
+        "怜(星素)",
+        "レイ(アストラル)",
+        "Rei(Astral)",
+        "ARei",
+        "怜(星幽)",
+        "星怜",
+        "⭐怜",
+        "星剑",
+        "怜(星辰)"
+      ],
+      "attribute": "WIND"
+    },
+    "1289": {
+      "aliases": [
+        "优衣(星素)",
+        "ユイ(アストラル)",
+        "Yui(Astral)",
+        "AYui",
+        "优衣(星幽)",
+        "星优",
+        "星u",
+        "星优衣",
+        "⭐优衣",
+        "星田",
+        "星衣",
+        "⭐田",
+        "⭐衣",
+        "优衣(星辰)"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1290": {
+      "aliases": [
+        "厄莉丝",
+        "エリス",
+        "Elis",
+        "Eris",
+        "els"
+      ],
+      "attribute": "DARK"
+    },
+    "1293": {
+      "aliases": [
+        "优妮(冬日)",
+        "ユニ(ウィンター)",
+        "Yuni(Winter)",
+        "WYuni",
+        "水un",
+        "水优妮",
+        "水油腻",
+        "水辈先",
+        "水U2"
+      ],
+      "attribute": "WATER"
+    },
+    "1294": {
+      "aliases": [
+        "克萝依(冬日)",
+        "クロエ(ウィンター)",
+        "Kuroe(Winter)",
+        "Chloe(Winter)",
+        "WChloe",
+        "克罗依(冬日)",
+        "水华哥",
+        "水华"
+      ],
+      "attribute": "WATER"
+    },
+    "1295": {
+      "aliases": [
+        "琪爱儿(冬日)",
+        "チエル(ウィンター)",
+        "Chieru(Winter)",
+        "WChieru",
+        "千爱瑠(冬日)",
+        "水切噜",
+        "冬切噜",
+        "水切",
+        "冬切"
+      ],
+      "attribute": "WATER"
+    },
+    "1296": {
+      "aliases": [
+        "安涅默涅",
+        "アネモネ",
+        "Anemone",
+        "Anemos",
+        "银莲花"
+      ],
+      "attribute": "WIND"
+    },
+    "1297": {
+      "aliases": [
+        "涅妃‧涅罗",
+        "ネフィ＝ネラ",
+        "Nephi-Nera",
+        "Nephi＝Nela",
+        "Nefi=Nera",
+        "Nephi Nela",
+        "涅妃"
+      ],
+      "attribute": "FIRE"
+    },
+    "1298": {
+      "aliases": [
+        "真琴(指挥官)",
+        "マコト(コマンダー)",
+        "Makoto(Commander)",
+        "CoMakoto",
+        "真琴(教官)",
+        "战狼",
+        "指狼",
+        "指琴",
+        "教官狼"
+      ],
+      "attribute": "DARK"
+    },
+    "1299": {
+      "aliases": [
+        "惠理子(指挥官)",
+        "エリコ(コマンダー)",
+        "Eriko(Commander)",
+        "CoEriko",
+        "惠理子(教官)",
+        "战病",
+        "病教",
+        "娇官",
+        "指病",
+        "军病",
+        "交警",
+        "娇警",
+        "警病",
+        "教娇"
+      ],
+      "attribute": "DARK"
+    },
+    "1300": {
+      "aliases": [
+        "倭",
+        "ヤマト",
+        "Yamato"
+      ],
+      "attribute": "DARK"
+    },
+    "1301": {
+      "aliases": [
+        "ワカナ",
+        "Wakana"
+      ],
+      "attribute": "WIND"
+    },
+    "1302": {
+      "aliases": [
+        "布武机",
+        "フブキ",
+        "Fubuki",
+        "雌小鬼"
+      ],
+      "attribute": "FIRE"
+    },
+    "1307": {
+      "aliases": [
+        "镜华(春日)",
+        "キョウカ(スプリング)",
+        "Kyouka(Spring)",
+        "Kyoka(Spring)",
+        "SpKyouka",
+        "花唯",
+        "花仓唯",
+        "花cw",
+        "hcw"
+      ],
+      "attribute": "WIND"
+    },
+    "1308": {
+      "aliases": [
+        "铃莓(春日)",
+        "スズメ(スプリング)",
+        "Suzume(Spring)",
+        "SpSuzume",
+        "春日女仆",
+        "花女仆"
+      ],
+      "attribute": "WIND"
+    },
+    "1309": {
+      "aliases": [
+        "クルル",
+        "Kururu",
+        "宝石兔",
+        "庫露露"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1310": {
+      "aliases": [
+        "真步(梦想乐园)",
+        "マホ(ドリームパーク)",
+        "Maho(DreamPark)",
+        "DPMaho",
+        "梦狐",
+        "烧狐",
+        "兔狐"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1311": {
+      "aliases": [
+        "涅娅(夏日)",
+        "ネア(サマー)",
+        "Nea(Summer)",
+        "SNea",
+        "涅亚(夏日)",
+        "夏娅",
+        "涅娅夏日",
+        "夏日涅娅",
+        "水涅娅",
+        "涅亚夏日",
+        "夏日涅亚",
+        "水涅亚",
+        "水小黄"
+      ],
+      "attribute": "FIRE"
+    },
+    "1312": {
+      "aliases": [
+        "美空(夏日)",
+        "ミソラ(サマー)",
+        "Misora(Summer)",
+        "SMisora",
+        "美空夏日",
+        "夏日美空",
+        "水美空"
+      ],
+      "attribute": "WIND"
+    },
+    "1316": {
+      "aliases": [
+        "莉莉(夏日)",
+        "リリ(サマー)",
+        "Riri(Summer)",
+        "SRiri",
+        "水莉",
+        "水莉莉",
+        "夏日莉莉",
+        "莉莉夏日"
+      ],
+      "attribute": "WATER"
+    },
+    "1317": {
+      "aliases": [
+        "爱梅斯(夏日)",
+        "アメス(サマー)",
+        "Amesu(Summer)",
+        "Ameth(Summer)",
+        "SAmeth",
+        "水爱梅斯",
+        "sms",
+        "夏日爱梅斯",
+        "水爱梅丝",
+        "夏日爱梅丝",
+        "水梅斯",
+        "水爱",
+        "水ms",
+        "水ams"
+      ],
+      "attribute": "WATER"
+    },
+    "1318": {
+      "aliases": [
+        "帆稀(夏日)",
+        "ホマレ(サマー)",
+        "Homare(Summer)",
+        "SHomare",
+        "水龙妈",
+        "夏日龙妈"
+      ],
+      "attribute": "DARK"
+    },
+    "1319": {
+      "aliases": [
+        "爱蜜莉雅(夏日)",
+        "エミリア(サマー)",
+        "Emiria(Summer)",
+        "SEmilia",
+        "夏日艾米莉亚",
+        "水emt",
+        "水艾米",
+        "水爱蜜",
+        "夏日emt",
+        "水莉雅",
+        "smt"
+      ],
+      "attribute": "WIND"
+    },
+    "1320": {
+      "aliases": [
+        "艾姬多娜(夏日)",
+        "エキドナ(サマー)",
+        "Echidna(Summer)",
+        "SEchidna",
+        "夏日艾姬多娜",
+        "夏日强欲",
+        "水艾姬多娜",
+        "水强欲",
+        "强欲魔女",
+        "强欲",
+        "魔女",
+        "多娜"
+      ],
+      "attribute": "DARK"
+    },
+    "1321": {
+      "aliases": [
+        "雷姆(夏日)",
+        "レム(サマー)",
+        "Remu(Summer)",
+        "SRem",
+        "蕾姆(夏日)",
+        "夏日雷姆",
+        "夏日蕾姆",
+        "水蕾姆",
+        "水雷姆",
+        "水雷"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1322": {
+      "aliases": [
+        "望(炼金术师)",
+        "ノゾミ(アルケミスト)",
+        "Nozomi(Alchemist)",
+        "ANozomi",
+        "炼金望"
+      ],
+      "attribute": "WATER"
+    },
+    "1323": {
+      "aliases": [
+        "露易丝玛莉",
+        "ルイズマリー",
+        "Louise-Marie",
+        "鹿妹",
+        "涩鹿",
+        "🦌"
+      ],
+      "attribute": "FIRE"
+    },
+    "1324": {
+      "aliases": [
+        "イロハ",
+        "Iroha",
+        "伊吕波"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1325": {
+      "aliases": [
+        "ソノ",
+        "Sono"
+      ],
+      "attribute": "WATER"
+    },
+    "1328": {
+      "aliases": [
+        "莱拉耶尔(圣诞节)",
+        "ライラエル(クリスマス)",
+        "Lyrael(Christmas)",
+        "Lyrael(Holiday)",
+        "XLyrael",
+        "圣莱",
+        "雪莱",
+        "火莱",
+        "火莱拉"
+      ],
+      "attribute": "FIRE"
+    },
+    "1329": {
+      "aliases": [
+        "伊绪(圣诞节)",
+        "イオ(クリスマス)",
+        "Io(Christmas)",
+        "Io(Holiday)",
+        "XIo",
+        "圣老师",
+        "白老师",
+        "圣魅魔"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1330": {
+      "aliases": [
+        "格蕾斯",
+        "グレイス",
+        "Grace",
+        "幽灵妹",
+        "幽灵骑士"
+      ],
+      "attribute": "DARK"
+    },
+    "1331": {
+      "aliases": [
+        "薇欧莉特",
+        "ヴァイオレット",
+        "Violet",
+        "紫罗兰",
+        "薇尔莉特",
+        "堇",
+        "石块妹"
+      ],
+      "attribute": "DARK"
+    },
+    "1332": {
+      "aliases": [
+        "莫妮卡(新年)",
+        "モニカ(ニューイヤー)",
+        "Monika(NewYear)",
+        "NYMonika",
+        "春二力",
+        "新二力",
+        "春莫妮卡",
+        "新莫妮卡",
+        "春毛",
+        "春力"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1335": {
+      "aliases": [
+        "咲恋(新年)",
+        "サレン(ニューイヤー)",
+        "Saren(NewYear)",
+        "NYSaren",
+        "春咲",
+        "春电"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1336": {
+      "aliases": [
+        "梅杜莎",
+        "メドゥーサ",
+        "Medusa"
+      ],
+      "attribute": "DARK"
+    },
+    "1337": {
+      "aliases": [
+        "拉比林斯达(始源)",
+        "ラビリスタ(アルファ)",
+        "Labyrista(Alpha)",
+        "ALabyrista",
+        "菈比莉斯塔(阿尔法)",
+        "菈比莉斯塔(始源)",
+        "原晶",
+        "α晶",
+        "阿晶"
+      ],
+      "attribute": "WATER"
+    },
+    "1338": {
+      "aliases": [
+        "似似花(始源)",
+        "ネネカ(アルファ)",
+        "Neneka(Alpha)",
+        "ANeneka",
+        "似似花(阿尔法)",
+        "原花",
+        "α花",
+        "阿花"
+      ],
+      "attribute": "DARK"
+    },
+    "1339": {
+      "aliases": [
+        "克莉丝提娜(始源)",
+        "クリスティーナ(アルファ)",
+        "Kurisutiina(Alpha)",
+        "AChristina",
+        "克莉丝提娜(阿尔法)",
+        "原克",
+        "α克",
+        "阿克"
+      ],
+      "attribute": "DARK"
+    },
+    "1340": {
+      "aliases": [
+        "フィオ",
+        "Fio"
+      ],
+      "attribute": "WIND"
+    },
+    "1343": {
+      "aliases": [
+        "兰法(祭服)",
+        "ランファ(儀装束)",
+        "Ranpha(Costume)",
+        "Ranpha(Ceremonial)",
+        "CRanpha",
+        "兰法(礼服)",
+        "礼服兰法",
+        "礼兰法",
+        "礼兰"
+      ],
+      "attribute": "WIND"
+    },
+    "1344": {
+      "aliases": [
+        "千歌(祭服)",
+        "チカ(儀装束)",
+        "Chika(Costume)",
+        "Ranpha(Ceremonial)",
+        "CChika",
+        "千歌(礼服)",
+        "礼服千歌",
+        "礼千歌",
+        "礼千"
+      ],
+      "attribute": "WIND"
+    },
+    "1345": {
+      "aliases": [
+        "克萝茜(航空)",
+        "クローチェ(エアリアル)",
+        "Croce(Aerial)",
+        "Croche(Aerial)",
+        "ACroche",
+        "克萝茜(空战)",
+        "火机",
+        "火鸡",
+        "飞机"
+      ],
+      "attribute": "FIRE"
+    },
+    "1346": {
+      "aliases": [
+        "碧(驾驶员)",
+        "アオイ(パイロット)",
+        "Aoi(pilot)",
+        "PAoi",
+        "机菜",
+        "荠菜",
+        "机碧",
+        "白菜"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1347": {
+      "aliases": [
+        "ホウオウ",
+        "Phoenix",
+        "Houou",
+        "Ho-oh",
+        "小凤",
+        "肥鸡"
+      ],
+      "attribute": "FIRE"
+    },
+    "1348": {
+      "aliases": [
+        "纺希(吉欧‧格黑纳)",
+        "ツムギ(ジオ・ゲヘナ)",
+        "Tsumugi(Geo Gehenna)",
+        "GGTsumugi",
+        "纺希(吉奥·矶汉拿)",
+        "光裁",
+        "吉欧裁缝"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1349": {
+      "aliases": [
+        "华音",
+        "カノン",
+        "Kanon",
+        "伽音",
+        "卡农"
+      ],
+      "attribute": "FIRE"
+    },
+    "1350": {
+      "aliases": [
+        "厄莉丝(夏日)",
+        "エリス(サマー)",
+        "Eris(Summer)",
+        "SEris",
+        "厄里斯(夏日)",
+        "水厄里斯",
+        "水厄",
+        "水els",
+        "sls"
+      ],
+      "attribute": "WIND"
+    },
+    "1351": {
+      "aliases": [
+        "雪菲(夏日)",
+        "シェフィ(サマー)",
+        "Shephy(Summer)",
+        "Shefi(Summer)",
+        "Sheffy(Summer)",
+        "SSheffy",
+        "水雪菲",
+        "水菲"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1352": {
+      "aliases": [
+        "普蕾西亚(夏日)",
+        "プレシア(サマー)",
+        "Precia(Summer)",
+        "SPrecia",
+        "普雷西娅(夏日)",
+        "水猪妹"
+      ],
+      "attribute": "WIND"
+    },
+    "1353": {
+      "aliases": [
+        "可璃亚(夏日)",
+        "クリア(サマー)",
+        "Qulia(Summer)",
+        "SQulia",
+        "水可璃亚",
+        "水璃亚",
+        "水盾妹"
+      ],
+      "attribute": "WIND"
+    },
+    "1354": {
+      "aliases": [
+        "安涅默涅(夏日)",
+        "アネモネ(サマー)",
+        "Anemone(Summer)",
+        "SAnemone",
+        "水银莲",
+        "水银",
+        "水莲"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1355": {
+      "aliases": [
+        "埃拉",
+        "アイラ",
+        "Aira"
+      ],
+      "attribute": "FIRE"
+    },
+    "1356": {
+      "aliases": [
+        "志那都",
+        "シナツ",
+        "Shinatsu"
+      ],
+      "attribute": "WIND"
+    },
+    "1357": {
+      "aliases": [
+        "日和(萨拉萨利亚)",
+        "ヒヨリ(サラサリア)",
+        "Hiyori(Salasaria)",
+        "SaHiyori",
+        "日和莉(沙漠)",
+        "沙猫拳",
+        "沙猫"
+      ],
+      "attribute": "DARK"
+    },
+    "1358": {
+      "aliases": [
+        "雪野",
+        "ユキノ",
+        "Yukino",
+        "雪女"
+      ],
+      "attribute": "WATER"
+    },
+    "1359": {
+      "aliases": [
+        "刹鬼",
+        "サツキ",
+        "Satsuki",
+        "鬼娘",
+        "鬼萝莉",
+        "鬼妹",
+        "皐月"
+      ],
+      "attribute": "DARK"
+    },
+    "1360": {
+      "aliases": [
+        "阿剌克涅",
+        "アラクネ",
+        "Arachne",
+        "蜘蛛",
+        "蜘蛛女"
+      ],
+      "attribute": "FIRE"
+    },
+    "1361": {
+      "aliases": [
+        "サクラ",
+        "Sakura",
+        "源樱",
+        "肉樱"
+      ],
+      "attribute": "DARK"
+    },
+    "1362": {
+      "aliases": [
+        "拿娜",
+        "ナーナ",
+        "Naana"
+      ],
+      "attribute": "FIRE"
+    },
+    "1363": {
+      "aliases": [
+        "美空(圣诞节)",
+        "ミソラ(クリスマス)",
+        "Misora(Holiday)",
+        "Misora(Christmas)",
+        "圣美空",
+        "圣诞美空"
+      ],
+      "attribute": "WATER"
+    },
+    "1364": {
+      "aliases": [
+        "优衣(圣诞节)",
+        "ユイ(クリスマス)",
+        "Yui(Holiday)",
+        "Yui(Christmas)",
+        "圣田",
+        "圣衣",
+        "圣UE",
+        "圣优衣",
+        "圣诞优衣"
+      ],
+      "attribute": "FIRE"
+    },
+    "1371": {
+      "aliases": [
+        "妮诺(夏日)",
+        "ニノン(サマー)",
+        "Ninon(Summer)",
+        "SNinon",
+        "妮侬(夏日)",
+        "水扇子",
+        "水扇"
+      ],
+      "attribute": "WATER"
+    },
+    "1374": {
+      "aliases": [
+        "霞(修女)",
+        "カスミ(シスター)",
+        "Kasumi(Sister)",
+        "SisKasumi",
+        "香澄(修女)",
+        "修女驴",
+        "修女霞",
+        "修驴"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1701": {
+      "aliases": [
+        "カンナ",
+        "Kanna",
+        "桥本环奈",
+        "红二力",
+        "毛大力",
+        "毛小力",
+        "毛六力",
+        "可大萝",
+        "大可萝",
+        "缝合怪",
+        "一环"
+      ]
+    },
+    "1702": {
+      "aliases": [
+        "环奈(振袖)",
+        "カンナ(振袖)",
+        "Kanna(Furisode)",
+        "振袖环奈",
+        "春环",
+        "春奈",
+        "春环奈",
+        "二环",
+        "振环奈",
+        "振环",
+        "甄嬛",
+        "震动环",
+        "年糕环奈",
+        "年糕环"
+      ]
+    },
+    "1801": {
+      "aliases": [
+        "日和(公主)",
+        "ヒヨリ(プリンセス)",
+        "Hiyori(Princess)",
+        "PHiyori",
+        "日和莉(公主)",
+        "公主日和",
+        "公猫",
+        "炎拳猫",
+        "火猫",
+        "炎拳"
+      ],
+      "attribute": "FIRE"
+    },
+    "1802": {
+      "aliases": [
+        "优衣(公主)",
+        "ユイ(プリンセス)",
+        "Yui(Princess)",
+        "PYui",
+        "公主优衣",
+        "公主yui",
+        "公主种田",
+        "公主田",
+        "公主ue",
+        "掉毛优衣",
+        "掉毛yui",
+        "掉毛ue",
+        "掉毛",
+        "飞翼优衣",
+        "飞翼ue",
+        "飞翼",
+        "飞翼高达",
+        "飞田",
+        "羽田",
+        "羽衣",
+        "毛衣",
+        "pfue"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1803": {
+      "aliases": [
+        "怜(公主)",
+        "レイ(プリンセス)",
+        "Rei(Princess)",
+        "PRei",
+        "公主怜",
+        "公剑",
+        "风剑",
+        "pf怜"
+      ],
+      "attribute": "WIND"
+    },
+    "1804": {
+      "aliases": [
+        "贪吃佩可(公主)",
+        "ペコリーヌ(プリンセス)",
+        "Pecorine(Princess)",
+        "Pekoriinu(Princess)",
+        "PPecorine",
+        "佩可莉姆(公主)",
+        "公主吃",
+        "公主饭",
+        "公主吃货",
+        "公主佩可",
+        "公主饭团",
+        "公主🍙",
+        "命运高达",
+        "高达",
+        "命运公主",
+        "高达公主",
+        "命吃",
+        "春哥高达",
+        "🤖🍙",
+        "🤖",
+        "公吃",
+        "pf吃"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1805": {
+      "aliases": [
+        "可可萝(公主)",
+        "コッコロ(プリンセス)",
+        "Kokkoro(Princess)",
+        "PKokkoro",
+        "公主妈",
+        "月光妈",
+        "蝶妈",
+        "蝴蝶妈",
+        "月光蝶妈",
+        "公主可",
+        "公主可萝",
+        "公主可可萝",
+        "月光可",
+        "月光可萝",
+        "月光可可萝",
+        "蝶可",
+        "蝶可萝",
+        "蝶可可萝",
+        "公可",
+        "pf妈",
+        "飞妈"
+      ],
+      "attribute": "WIND"
+    },
+    "1806": {
+      "aliases": [
+        "凯留(公主)",
+        "キャル(プリンセス)",
+        "Karyl(Princess)",
+        "Kyaru(Princess)",
+        "PKyaru",
+        "凯露(公主)",
+        "公主黑猫",
+        "公主猫",
+        "公主猫猫头",
+        "白猫"
+      ],
+      "attribute": "DARK"
+    },
+    "1807": {
+      "aliases": [
+        "初音&栞",
+        "ハツネ&シオリ",
+        "Hatsune&Shiori",
+        "HatsuShio",
+        "星弓",
+        "星栞",
+        "双子弓",
+        "贴贴弓",
+        "替身弓",
+        "白金之星",
+        "食堂泼辣酱",
+        "初音栞",
+        "星法栞"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1808": {
+      "aliases": [
+        "禊&美美&镜华",
+        "ミソギ&ミミ&キョウカ",
+        "Misogi&Mimi&Kyouka",
+        "LLTrio",
+        "未奏希&美美&镜华",
+        "小小甜心",
+        "狱三家",
+        "小御三家",
+        "三小只"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1809": {
+      "aliases": [
+        "秋乃&咲恋",
+        "アキノ&サレン",
+        "Akino&Saren",
+        "AkiSaren",
+        "咲哈哈",
+        "哈哈电",
+        "哈哈咲",
+        "哈电",
+        "电哈",
+        "光焰",
+        "笑哈哈"
+      ],
+      "attribute": "FIRE"
+    },
+    "1810": {
+      "aliases": [
+        "安&古蕾娅",
+        "アン&グレア",
+        "An&Gurea",
+        "Anne&Grea",
+        "安&古蕾雅",
+        "双姬",
+        "古安",
+        "龙安"
+      ],
+      "attribute": "FIRE"
+    },
+    "1811": {
+      "aliases": [
+        "静流&璃乃",
+        "シズル&リノ",
+        "Shizuru&Rino",
+        "ShizuRino",
+        "流璃",
+        "琉璃",
+        "姐妹弓",
+        "姐&妹"
+      ],
+      "attribute": "LIGHT"
+    },
+    "1812": {
+      "aliases": [
+        "雪菲(公主)",
+        "シェフィ(プリンセス)",
+        "Shephy(Princess)",
+        "Shefi(Princess)",
+        "Sheffy(Princess)",
+        "PSheffy",
+        "公主雪菲",
+        "公冰",
+        "公雪",
+        "公主冰龙",
+        "公菲",
+        "白菲"
+      ],
+      "attribute": "WATER"
+    }
+  },
+  "extraCharacters": {
+    "1000": {
+      "name": "未知角色",
+      "officialName": "",
+      "aliases": [
+        "未知キャラ",
+        "Unknown"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1072": {
+      "name": "可萝爹",
+      "officialName": "",
+      "aliases": [
+        "長老",
+        "Chourou",
+        "岳父",
+        "爷爷"
+      ],
+      "attribute": null,
+      "available": false
+    },
+    "1073": {
+      "name": "拉基拉基",
+      "officialName": "",
+      "aliases": [
+        "ラジニカーント",
+        "Rajinigaanto",
+        "跳跃王",
+        "Rajiraji",
+        "Lajilaji",
+        "垃圾垃圾",
+        "教授"
+      ],
+      "attribute": null,
+      "available": false
+    },
+    "1102": {
+      "name": "美咲(夏日)",
+      "officialName": "美咲（夏日）",
+      "aliases": [
+        "ミサキ(サマー)",
+        "Misaki(Summer)",
+        "水美咲",
+        "水大眼",
+        "泳装大眼"
+      ],
+      "attribute": null,
+      "available": false
+    },
+    "1183": {
+      "name": "初音(初音&栞)",
+      "officialName": "初音（初音＆栞）",
+      "aliases": [
+        "ハツネ(ハツネ&シオリ)",
+        "Hatsune(Hatsune&Shiori)",
+        "星弓星",
+        "星栞星"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1184": {
+      "name": "栞(初音&栞)",
+      "officialName": "栞（初音＆栞）",
+      "aliases": [
+        "シオリ(ハツネ&シオリ)",
+        "Shiori(Hatsune&Shiori)",
+        "星弓栞",
+        "星弓弓",
+        "星栞栞",
+        "星栞弓"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1204": {
+      "name": "美美(小小甜心)",
+      "officialName": "美美（小小甜心）",
+      "aliases": [
+        "ミミ(リトルリリカル)",
+        "Mimi(LittleLyrical)"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1205": {
+      "name": "禊(小小甜心)",
+      "officialName": "未奏希（小小甜心）",
+      "aliases": [
+        "ミソギ(リトルリリカル)",
+        "Misogi(LittleLyrical)",
+        "未奏希(小小甜心)"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1206": {
+      "name": "镜华(小小甜心)",
+      "officialName": "镜华（小小甜心）",
+      "aliases": [
+        "キョウカ(リトルリリカル)",
+        "Kyouka(LittleLyrical)"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1217": {
+      "name": "秋乃(秋乃&咲恋)",
+      "officialName": "秋乃（秋乃＆咲恋）",
+      "aliases": [
+        "アキノ(アキノ&サレン)",
+        "Akino(Akino&Saren)"
+      ],
+      "attribute": "FIRE",
+      "available": false
+    },
+    "1218": {
+      "name": "咲恋(秋乃&咲恋)",
+      "officialName": "咲恋（秋乃＆咲恋）",
+      "aliases": [
+        "サレン(アキノ&サレン)",
+        "Saren(Akino&Saren)"
+      ],
+      "attribute": "FIRE",
+      "available": false
+    },
+    "1234": {
+      "name": "纯(露营)",
+      "officialName": "纯（露营）",
+      "aliases": [
+        "ジュン(キャンプ)",
+        "Jun(Camp)"
+      ],
+      "attribute": null,
+      "available": false
+    },
+    "1243": {
+      "name": "安(安&古蕾娅)",
+      "officialName": "安（安＆古蕾雅）",
+      "aliases": [
+        "アン(アン&グレア)",
+        "An(An&Gurea)",
+        "安(安&古蕾雅)"
+      ],
+      "attribute": "FIRE",
+      "available": false
+    },
+    "1244": {
+      "name": "古蕾娅(安&古蕾娅)",
+      "officialName": "古蕾雅（安＆古蕾雅）",
+      "aliases": [
+        "グレア(アン&グレア)",
+        "Gurea(An&Gurea)",
+        "古蕾雅(安&古蕾雅)"
+      ],
+      "attribute": "FIRE",
+      "available": false
+    },
+    "1281": {
+      "name": "静流(静流&璃乃)",
+      "officialName": "静流（静流&璃乃）",
+      "aliases": [
+        "シズル(シズル&リノ)",
+        "Shizuru(Shizuru&Rino)"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1282": {
+      "name": "璃乃(静流&璃乃)",
+      "officialName": "璃乃（静流&璃乃）",
+      "aliases": [
+        "リノ(シズル&リノ)",
+        "Rino(Shizuru&Rino)"
+      ],
+      "attribute": "LIGHT",
+      "available": false
+    },
+    "1365": {
+      "name": "静流(新年)",
+      "officialName": "",
+      "aliases": [
+        "シズル(ニューイヤー)",
+        "Shizuru(NewYear)",
+        "NYShizuru",
+        "春姐"
+      ],
+      "attribute": "WIND",
+      "available": true
+    },
+    "1369": {
+      "name": "璐璐伊",
+      "officialName": "",
+      "aliases": [
+        "ルルィ",
+        "Rurui",
+        "章鱼妹",
+        "章鱼",
+        "露露伊"
+      ],
+      "attribute": "WATER",
+      "available": true
+    },
+    "1376": {
+      "name": "可可萝(向导幼君)",
+      "officialName": "",
+      "aliases": [
+        "コッコロ(嚮導幼君)",
+        "Kokkoro(Little Guidance)",
+        "LGKokkoro",
+        "导可",
+        "大可",
+        "导妈"
+      ],
+      "attribute": "WIND",
+      "available": true
+    },
+    "1379": {
+      "name": "璃乃(新年)",
+      "officialName": "璃乃（新年）",
+      "aliases": [
+        "リノ(ニューイヤー)",
+        "Rino(NewYear)",
+        "NYRino",
+        "春弓",
+        "春妹弓"
+      ],
+      "attribute": "LIGHT",
+      "available": true
+    },
+    "1380": {
+      "name": "薇欧莉特(黄泉鲸命)",
+      "officialName": "",
+      "aliases": [
+        "ヴァイオレット(イサナミ)",
+        "Violet(Isanami)",
+        "IViolet",
+        "薇欧莉特(伊邪那美)",
+        "薇奥莉特(伊邪那美)",
+        "水紫罗兰",
+        "水紫"
+      ],
+      "attribute": "WATER",
+      "available": true
+    },
+    "1381": {
+      "name": "莱拉耶尔(完美帕菲)",
+      "officialName": "",
+      "aliases": [
+        "ライラエル(パルフェクト)",
+        "Lyrael(Perfect)",
+        "PLyrael",
+        "莱拉耶尔(完美)",
+        "完莱",
+        "风莱"
+      ],
+      "attribute": "WIND",
+      "available": true
+    },
+    "1382": {
+      "name": "涅妃‧涅罗(鬼面佛心)",
+      "officialName": "",
+      "aliases": [
+        "ネフィ＝ネラ(鬼面仏心)",
+        "Nephi=Nella(Buddha)",
+        "Nephi Nela(Buddha)",
+        "BNefi",
+        "BNefi=Nera",
+        "涅妃＝涅菈(鬼面佛心)",
+        "鬼妃",
+        "佛妃",
+        "鬼涅",
+        "佛涅"
+      ],
+      "attribute": "LIGHT",
+      "available": true
+    },
+    "1383": {
+      "name": "贪吃佩可(阿斯特赖亚)",
+      "officialName": "",
+      "aliases": [
+        "ペコリーヌ(アストライア)",
+        "Pecorine(Astrea)",
+        "佩可莉姆(阿斯特莱亚)",
+        "阿吃",
+        "火吃",
+        "神吃",
+        "王吃"
+      ],
+      "attribute": "FIRE",
+      "available": true
+    },
+    "1387": {
+      "name": "若菜(冬日)",
+      "officialName": "",
+      "aliases": [
+        "ワカナ(ウィンター)",
+        "Wakana(Winter)",
+        "水若菜"
+      ],
+      "attribute": "DARK",
+      "available": true
+    },
+    "1388": {
+      "name": "栞(冬日)",
+      "officialName": "",
+      "aliases": [
+        "シオリ(ウィンター)",
+        "Shiori(Winter)",
+        "水栞"
+      ],
+      "attribute": "WATER",
+      "available": true
+    },
+    "1389": {
+      "name": "格蕾斯(兔女郎)",
+      "officialName": "",
+      "aliases": [
+        "グレイス(バニー)",
+        "Grace(Bunny)",
+        "BGrace",
+        "格蕾丝(兔女郎)",
+        "兔蕾丝",
+        "兔蕾斯",
+        "兔格"
+      ],
+      "attribute": "WATER",
+      "available": true
+    },
+    "1390": {
+      "name": "镜华(哥德)",
+      "officialName": "",
+      "aliases": [
+        "キョウカ(ゴシック)",
+        "Kyouka(Gothic)",
+        "GKyouka",
+        "镜华(哥特)",
+        "哥唯",
+        "哥特唯",
+        "暗唯",
+        "黑唯",
+        "gcw",
+        "暗cw",
+        "哥cw"
+      ],
+      "attribute": "DARK",
+      "available": true
+    },
+    "1391": {
+      "name": "凯留(霸瞳天星)",
+      "officialName": "",
+      "aliases": [
+        "キャル(霸瞳天星)",
+        "Kyaru(Hadou Tensei)",
+        "KKyaru",
+        "凯露(霸瞳天星)",
+        "霸猫",
+        "天星猫"
+      ],
+      "attribute": "DARK",
+      "available": true
+    },
+    "1392": {
+      "name": "美穗(少女与战车)",
+      "officialName": "",
+      "aliases": [
+        "ミホ(ガルパン)",
+        "Miho(Garupan)",
+        "GPMiho",
+        "美穗",
+        "西住军神",
+        "军神"
+      ],
+      "attribute": "FIRE",
+      "available": true
+    },
+    "1393": {
+      "name": "真穗(少女与战车)",
+      "officialName": "",
+      "aliases": [
+        "マホ(ガルパン)",
+        "Maho(Garupan)",
+        "GPMaho",
+        "真穗",
+        "西住姐"
+      ],
+      "attribute": "FIRE",
+      "available": true
+    },
+    "1394": {
+      "name": "艾丽卡(少女与战车)",
+      "officialName": "",
+      "aliases": [
+        "エリカ(ガルパン)",
+        "Erika(Garupan)",
+        "GPErika",
+        "艾丽卡"
+      ],
+      "attribute": "WIND",
+      "available": true
+    },
+    "1395": {
+      "name": "莉莉(女武神)",
+      "officialName": "",
+      "aliases": [
+        "リリ(ヴァルキュリア)",
+        "Riri(Valkyrie)",
+        "VRiri",
+        "武莉莉",
+        "武莉",
+        "神莉莉"
+      ],
+      "attribute": "LIGHT",
+      "available": true
+    },
+    "1396": {
+      "name": "可璃亚(女武神)",
+      "officialName": "",
+      "aliases": [
+        "クリア(ヴァルキュリア)",
+        "Qulia(Valkyrie)",
+        "VQulia",
+        "VQuria",
+        "武璃亚",
+        "武可",
+        "武盾妹",
+        "神盾妹"
+      ],
+      "attribute": "LIGHT",
+      "available": true
+    },
+    "1397": {
+      "name": "普蕾西亚(女武神)",
+      "officialName": "",
+      "aliases": [
+        "プレシア(ヴァルキュリア)",
+        "Precia(Valkyrie)",
+        "VPrecia",
+        "普雷西娅(女武神)",
+        "武猪妹",
+        "神猪妹"
+      ],
+      "attribute": "LIGHT",
+      "available": true
+    },
+    "1398": {
+      "name": "雪菲(真龙)",
+      "officialName": "",
+      "aliases": [
+        "シェフィ(ヴァードラッヘ)",
+        "Sheffy(Wahrer Drache)",
+        "WDSheffy",
+        "龙菲",
+        "龙雪",
+        "龙雪菲",
+        "王雪菲",
+        "暗雪菲"
+      ],
+      "attribute": "DARK",
+      "available": true
+    },
+    "1399": {
+      "name": "露易丝玛莉(夏日)",
+      "officialName": "",
+      "aliases": [
+        "ルイズマリー(サマー)",
+        "Louise-Marie(Summer)",
+        "露易丝玛丽(夏日)",
+        "水鹿",
+        "水鹿妹"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1400": {
+      "name": "克蕾琪塔(夏日)",
+      "officialName": "",
+      "aliases": [
+        "クレジッタ(サマー)",
+        "Creditta(Summer)",
+        "SCreditta",
+        "水富婆",
+        "水婆"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1401": {
+      "name": "布武机(夏日)",
+      "officialName": "",
+      "aliases": [
+        "フブキ(サマー)",
+        "Fubuki(Summer)",
+        "SFubuki",
+        "吹雪(夏日)",
+        "水吹雪",
+        "水小鬼"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1402": {
+      "name": "斑比(夏日)",
+      "officialName": "",
+      "aliases": [
+        "ヴァンピィ(サマー)",
+        "Vampy(Summer)",
+        "SVampy",
+        "水斑比"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1907": {
+      "name": "大古",
+      "officialName": "",
+      "aliases": [
+        "タイゴ",
+        "Taigo",
+        "大吾",
+        "鬼道大吾"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1909": {
+      "name": "涅比亚",
+      "officialName": "",
+      "aliases": [
+        "ネビア",
+        "Nevia",
+        "Nebia"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1910": {
+      "name": "真崎",
+      "officialName": "",
+      "aliases": [
+        "マサキ",
+        "Masaki"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1911": {
+      "name": "米涅尔β",
+      "officialName": "",
+      "aliases": [
+        "ミネルβ",
+        "MineruBeta",
+        "米涅尔",
+        "ミネル",
+        "Mineru"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1913": {
+      "name": "和正",
+      "officialName": "一正",
+      "aliases": [
+        "カズマサ",
+        "Kazumasa"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1914": {
+      "name": "豪绅",
+      "officialName": "豪绅",
+      "aliases": [
+        "ゴウシン",
+        "Goushin"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1916": {
+      "name": "基洛",
+      "officialName": "基洛",
+      "aliases": [
+        "キイロ",
+        "Kiiro"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1917": {
+      "name": "赞恩",
+      "officialName": "赞恩",
+      "aliases": [
+        "ゼーン",
+        "Seen",
+        "大舅哥",
+        "Zane"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "1919": {
+      "name": "阿佐尔德",
+      "officialName": "",
+      "aliases": [
+        "アンゾールド",
+        "Anzoorudo",
+        "猪哥",
+        "Azold"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "4031": {
+      "name": "骷髅",
+      "officialName": "骷髅",
+      "aliases": [
+        "髑髏",
+        "Dokuro",
+        "骷髅老爹",
+        "老爹"
+      ],
+      "attribute": null,
+      "available": true
+    },
+    "9000": {
+      "name": "祐树",
+      "officialName": "主角",
+      "aliases": [
+        "ユウキ",
+        "Yuuki",
+        "骑士",
+        "骑士君"
+      ],
+      "attribute": null,
+      "available": true
+    }
+  }
+}

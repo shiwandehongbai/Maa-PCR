@@ -375,7 +375,7 @@ public sealed class PcrGuideReviewView : UserControl
             throw new InvalidOperationException("缺少当前账号的本机快照；请在账号页复用或读取资料。");
         input.SnapshotConfirmed = true;
         if (input.Identity?.Reviewable() != true) throw new InvalidOperationException("请先载入这份作业的原图并对上五人。");
-        if (input.Identity.Members.Any(m => !File.Exists(Path.Combine(PcrAlphaOwner.Repository, "assets", "labyrinth", "character-pack", "icons", "characters", $"icon_unit_{m.IconUnitId}.png"))))
+        if (input.Identity.Members.Any(m => !File.Exists(Path.Combine(PcrAlphaOwner.Repository, "assets", "character-pack", "icons", "characters", $"icon_unit_{m.IconUnitId}.png"))))
             throw new InvalidOperationException("角色目录头像缺失，暂不能确认五人。");
         var ids = input.Identity.Members.Select(m => m.UnitId).Order().ToArray();
         input.OpeningSets ??= PcrGuideTrial.SuggestedSets(input);
@@ -631,7 +631,7 @@ public sealed class PcrGuideReviewView : UserControl
             pair.Children.Add(new Border { Width = 60, Height = 60, Background = new ImageBrush(original)
                 { SourceRect = new RelativeRect(50 + index * 50, 3, 50, 50, RelativeUnit.Absolute), Stretch = Stretch.Fill } });
             pair.Children.Add(Note("→"));
-            var iconPath = Path.Combine(PcrAlphaOwner.Repository, "assets", "labyrinth", "character-pack", "icons", "characters", $"icon_unit_{member.IconUnitId}.png");
+            var iconPath = Path.Combine(PcrAlphaOwner.Repository, "assets", "character-pack", "icons", "characters", $"icon_unit_{member.IconUnitId}.png");
             if (File.Exists(iconPath))
             {
                 var icon = new Bitmap(iconPath); identityImages.Add(icon);

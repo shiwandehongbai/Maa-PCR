@@ -24,6 +24,10 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements-dev.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Initialize Character Data
+        run: |
+          python -X utf8 -B scripts/init-character-data.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Public Tests
         run: |
           New-Item -ItemType Directory -Force .runtime/ci | Out-Null

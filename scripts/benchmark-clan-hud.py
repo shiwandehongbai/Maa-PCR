@@ -81,7 +81,7 @@ def fingerprint():
               'labyrinth/character_recognition.py')]
     paths += list((ROOT/'assets/resource/image/guide-trial').glob('battle-*.png'))
     paths += [ROOT/'assets/resource/model/ocr'/name for name in ('det.onnx', 'rec.onnx', 'keys.txt')]
-    paths += [ROOT/'assets/labyrinth/character-pack'/name for name in ('icons.json', 'characters.landosolroster.json')]
+    paths += [ROOT/'assets/character-pack'/name for name in ('icons.json', 'characters.json')]
     return {str(path.relative_to(ROOT)).replace('\\', '/'): digest(path) for path in paths}
 
 

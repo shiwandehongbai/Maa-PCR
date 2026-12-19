@@ -197,7 +197,7 @@ def test_synced_new_guild_defaults_belong_to_each_guild_roster():
     rosters = {guild['id']: {unit for person in guild['persons'] for unit in person['units']}
                for guild in payload['guilds']}
     catalog = {character['id']: character for character in json.loads(
-        (ROOT / 'assets/labyrinth/character-pack/characters.landosolroster.json')
+        (ROOT / 'assets/character-pack/characters.json')
         .read_text(encoding='utf-8'))['characters']}
     for guild, slots in SYNCED_NEW_GUILD_DEFAULTS.items():
         for row in slots:

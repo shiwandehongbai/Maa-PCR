@@ -142,6 +142,29 @@ def test_the_companion_builder_accepts_every_listed_path(inventory):
     assert builder.GUI_REQUIRED_FILES <= set(names)
 
 
+def test_inventory_includes_character_runtime_files(listed):
+    assert {
+        'scripts/init-character-data.py',
+        'src/pcr_maa/character/dataset.py',
+        'src/pcr_maa/character/overrides.json',
+    } <= set(listed)
+
+
+def test_builders_review_character_runtime_files():
+    builder = _builder()
+    assert builder._gui_source_path('src/pcr_maa/character/overrides.json').as_posix() == (
+        'src/pcr_maa/character/overrides.json')
+    assert {
+        'src/pcr_maa/character/dataset.py',
+        'src/pcr_maa/character/overrides.json',
+    } <= builder.GUI_REQUIRED_FILES
+    assert {
+        'scripts/init-character-data.py',
+        'src/pcr_maa/character/dataset.py',
+        'src/pcr_maa/character/overrides.json',
+    } <= set(builder.PUBLIC_FILES)
+
+
 def test_acceptance_harness_projects_stay_excluded(inventory, listed):
     assert [name for name in listed if '/PcrProfileSwitch.Tests/' in name] == []
     assert any('*.Tests' in note for note in inventory['notes']), (

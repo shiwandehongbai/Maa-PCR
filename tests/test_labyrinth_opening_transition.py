@@ -227,7 +227,7 @@ def test_grant_with_unreadable_name_requires_same_character_at_close(tmp_path, m
         frame[97:134, 570:710] = art(scene / 'joined_header_standard.png')
         frame[560:600, 600:680] = art(scene / 'joined_close_standard.png')
         for slot, role in enumerate(roles):
-            icon = native.ROOT / f'assets/labyrinth/character-pack/icons/characters/icon_unit_{role}11.png'
+            icon = native.ROOT / f'assets/character-pack/icons/characters/icon_unit_{role}11.png'
             y = 233 + 94 * slot
             frame[y:y+60, 353:413] = cv2.resize(art(icon), (60, 60), interpolation=cv2.INTER_AREA)
         return frame

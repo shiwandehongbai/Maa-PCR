@@ -227,6 +227,23 @@ public partial class App : Application
 
                 desktop.MainWindow = window;
                 if (window != null) Pcr.PcrFormalPreflight.Attach(window);
+                if (window != null && OperatingSystem.IsWindows())
+                {
+                    Pcr.PcrCharacterDataOwner.PrepareStartup(window);
+                    var characterDataCheckQueued = false;
+                    void QueueCharacterDataCheck()
+                    {
+                        if (characterDataCheckQueued) return;
+                        characterDataCheckQueued = true;
+                        Dispatcher.UIThread.Post(
+                            async () => await Pcr.PcrCharacterDataOwner.EnsureAtStartupAsync(window),
+                            DispatcherPriority.Normal);
+                    }
+                    // Freeze a missing pack before the main window becomes visible;
+                    // a complete pack stays interactive until an update really starts.
+                    window.Opened += (_, _) => QueueCharacterDataCheck();
+                    if (window.IsVisible) QueueCharacterDataCheck();
+                }
 
                 TrayIconManager.InitializeTrayIcon(this, Instances.RootView, Instances.RootViewModel);
 

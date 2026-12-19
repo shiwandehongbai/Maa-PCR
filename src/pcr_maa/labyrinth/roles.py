@@ -452,28 +452,49 @@ class Optimizer:
         rankings.sort(key=lambda v:(v['score'],z(self.profiles[v['character_id']].rating)),reverse=True)
         return tuple(rankings)
 
+def _catalog_identities():
+    """Catalog facts the scorer consumes, without knowing the pack layout."""
+    from ..character.catalog import BatchStopped, load_character_catalog
+    try:
+        people = load_character_catalog()
+    except BatchStopped as error:
+        if error.args != ('character_data_missing',):
+            raise
+        return ()
+    return tuple((person['id'], person.get('officialName') or person['name'], person.get('attribute'))
+                 for person in people)
+
+
 @lru_cache(maxsize=1)
-def load_optimizer():
+def _load_optimizer(catalog_identities):
     raw=json.loads((DATA/'labyrinth-role-decision.json').read_text(encoding='utf-8'))
     defaults=json.loads((DATA/'scoring-defaults.json').read_text(encoding='utf-8'));defaults.update(raw['scoring'])
     profiles={r['characterId']:Profile(r) for r in raw['characters']}
     # Upstream withKnownRoleIdentities: a catalog identity can participate with
     # only existing facts. It never acquires a synthetic attribute/position/T.
-    catalog=DATA/'character-pack/characters.landosolroster.json'
-    if catalog.is_file():
-        people=json.loads(catalog.read_text(encoding='utf-8'))['characters']
-        for person in people:
-            key=person['id']
-            if key not in profiles and key!='1000':
-                profiles[key]=Profile(dict(characterId=key,displayName=person.get('officialName') or person['name']))
-        # The elemental attribute is a game fact and lives on the character.  The
-        # scoring table predates that move and still carries a copy; the catalog
-        # wins so there is one source, and the table only fills unknown ids.
-        for person in people:
-            profile=profiles.get(person['id'])
-            if profile is not None and person.get('attribute'):
-                profile.data['attribute']=person['attribute']
+    for key, display_name, _ in catalog_identities:
+        if key not in profiles and key!='1000':
+            profiles[key]=Profile(dict(characterId=key,displayName=display_name))
+    # The elemental attribute is a game fact and lives on the character.  The
+    # scoring table predates that move and still carries a copy; the catalog
+    # wins so there is one source, and the table only fills unknown ids.
+    for key, _, attribute in catalog_identities:
+        profile=profiles.get(key)
+        if profile is not None and attribute:
+            profile.data['attribute']=attribute
     return Optimizer(profiles,defaults)
+
+
+def load_optimizer():
+    """Scoring profiles for the active catalog revision.
+
+    The cached argument is the catalog's identity/attribute tuple, so replacing
+    the runtime character pack also replaces identities derived from it.
+    """
+    return _load_optimizer(_catalog_identities())
+
+
+load_optimizer.cache_clear = _load_optimizer.cache_clear
 
 
 def strategy_value(strategy,key,default=None):
@@ -523,7 +544,7 @@ def configured_optimizer(strategy=None):
     planning, events and both reward kinds now reuse the same scored teams.
     Invalid configuration still raises on first use and is never cached.
     """
-    key=(_strategy_fingerprint(strategy),_database_fingerprint())
+    key=(_strategy_fingerprint(strategy),_database_fingerprint(),_catalog_identities())
     optimizer=_CONFIGURED_OPTIMIZERS.get(key)
     if optimizer is not None:
         _CONFIGURED_OPTIMIZERS.move_to_end(key)

@@ -28,6 +28,7 @@ dependencies = [
     "strenum==0.4.15",
     "typing-extensions==4.16.0",
     "urllib3==2.2.3",
+    "pcr-data @ https://github.com/cofedream/pcr-data/releases/download/v0.2.0/pcr_data-0.2.0-py3-none-any.whl",
 ]
 
 [project.scripts]

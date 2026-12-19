@@ -105,9 +105,31 @@ def main(argv=None):
                                  help="明确起点：主页或已打开的日程表（顶/中/底）")
     schedule_parser.add_argument("--input-display", required=True, type=int, choices=[2])
     schedule_parser.add_argument("--screenshot-display", required=True)
+    character_parser = sub.add_parser('character-data', help='初始化/查看角色数据包（来自官方国服库与客户端图标）')
+    character_parser.add_argument('action', choices=['init', 'status'])
+    character_parser.add_argument('--root', help='检出或安装根目录（默认仓库根）')
+    character_parser.add_argument('--data-dir', help='pcr-data 缓存目录（默认 PCR_DATA_DIR 或 ~/.pcr_data）')
+    character_parser.add_argument('--update', action='store_true', help='检查线上最新官方库版本')
+    character_parser.add_argument('--force', action='store_true', help='重建已有角色数据包')
     args = parser.parse_args(argv)
     if not args.command:
         parser.print_help()
+        return 0
+    if args.command == 'character-data':
+        from .character.dataset import CharacterDataError, initialize_pack_sync, pack_status
+        if args.action == 'status':
+            print(json.dumps(pack_status(args.root), ensure_ascii=False, indent=2))
+            return 0
+        def report(stage, done, total):
+            print(('完成' if stage == 'done' else '[' + stage + ']') + f' {done}/{total}', flush=True)
+        try:
+            result = initialize_pack_sync(args.root, data_dir=args.data_dir, update=args.update,
+                                          force=args.force, progress=report)
+        except CharacterDataError as exc:
+            print(json.dumps({'outcome': 'failed', 'reason': exc.reason, 'detail': exc.detail}, ensure_ascii=False),
+                  file=sys.stderr)
+            return 1
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     if args.command == 'analyze-native-timeline':
         from .native_timeline import analyze_native_timeline

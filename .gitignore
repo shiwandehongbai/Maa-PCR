@@ -23,3 +23,6 @@ mise.toml
 data/auth/
 data/master-cn/
 data/labyrinth/master-cn/
+assets/character-pack/
+assets/.character-pack-*/
+assets/character-pack.old-*/

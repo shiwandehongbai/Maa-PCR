@@ -157,7 +157,7 @@ class ClanGuideSourceTest(unittest.TestCase):
             evidence = dict(source_url='https://www.bilibili.com/video/BV1Rbh86XEsq/?p=2',
                             bvid='BV1Rbh86XEsq', page=2, cid=22, part='D', title='2026.9月纯auto')
             frame = np.zeros((720,1280,3), np.uint8)
-            with patch('pcr_maa.labyrinth.character_recognition.load_character_pack', return_value=([],[],{})), \
+            with patch('pcr_maa.character.catalog.load_character_pack', return_value=([],[],{})), \
                  patch('pcr_maa.clan_guide_source.table_candidates', return_value=[table, table2]), \
                  patch('pcr_maa.clan_guide_source.identify_members', side_effect=lambda *a:[dict(m) for m in members]):
                 jobs, records = build_page_jobs([(30,path,frame),(32,path,frame)], evidence, '2026-09', recognize)
@@ -189,7 +189,7 @@ class ClanGuideSourceTest(unittest.TestCase):
                     for m in people: m['set'] = bool(second) if changed=='set' else True
                     return '手动UB触发' if changed=='unsupported' else f'{80-second if changed=="switches" else 80} AUTO 开'
                 frames = [(30+i,path,np.full((720,1280,3),i,np.uint8)) for i in range(2)]
-                with patch('pcr_maa.labyrinth.character_recognition.load_character_pack',return_value=([],[],{})), \
+                with patch('pcr_maa.character.catalog.load_character_pack',return_value=([],[],{})), \
                      patch('pcr_maa.clan_guide_source.table_candidates',return_value=[table]), \
                      patch('pcr_maa.clan_guide_source.identify_members',side_effect=lambda *a:[dict(m) for m in members]), \
                      patch('pcr_maa.clan_guide_source.table_details',side_effect=details):

@@ -54,10 +54,16 @@ They are not a claim that historical build outputs reproduce bit for bit.
 The earlier daily-template removal does not describe all labyrinth assets.
 R39 retains the labyrinth integration, including its upstream CC BY-NC-SA code,
 GPL-derived catalog and game-image provenance in `docs/LABYRINTH_SOURCES.json`,
-`licenses/labyrinth/`, `assets/labyrinth/character-pack/PROVENANCE.json`,
-`assets/labyrinth/boss-pack/PROVENANCE.json` and
+`licenses/labyrinth/`, `assets/labyrinth/boss-pack/PROVENANCE.json` and
 `assets/labyrinth/relic-pack/PROVENANCE.json` (Boss and relic icons: game
-imagery rights retained; no distribution permission inferred).
+imagery rights retained; no distribution permission inferred). The character
+catalog and portrait pack are no longer distributed with the release: the
+client builds `assets/character-pack` at runtime from the official CN master and
+`unit_icon_unit_*` bundles through the pinned `pcr-data` dependency (AGPL-3.0,
+installed into the runtime site-packages with its LICENSE and NOTICE); the small curated
+`src/pcr_maa/character/overrides.json` keeps aliases and element attributes
+from the previously reviewed LandosolRoster-derived catalog. The derived
+overrides retain GPL-3.0; see `licenses/labyrinth/GPL-3.0.txt`.
 Original component terms and unresolved provenance statements are retained;
 the root MIT license applies only to original project source, not this entire
 aggregate. No maintainer settings, private game frames, journals, sessions or

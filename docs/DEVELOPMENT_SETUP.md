@@ -96,6 +96,8 @@ dotnet restore gui\MFAAvalonia\PcrLabyrinthRatings.Tests\PcrLabyrinthRatings.Tes
 
 ## 4. 验证
 
+首次运行公开回归前，先执行 `python -X utf8 -B scripts\init-character-data.py` 生成角色数据包；需要联网，或复用已有的 `%USERPROFILE%\.pcr_data` 缓存。
+
 ```powershell
 cd <仓库>
 python -X utf8 -B scripts\verify.py gui      # GUI 契约，几分钟

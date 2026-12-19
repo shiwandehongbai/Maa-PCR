@@ -190,6 +190,17 @@ def test_runtime_copy_excludes_only_the_local_guide_handoff(tmp_path, monkeypatc
     assert private.read_bytes() == original
 
 
+def test_release_copy_ignores_character_pack_scratch(tmp_path):
+    assets = tmp_path / 'assets'
+    (assets / 'character-pack.old-123').mkdir(parents=True)
+    (assets / 'character-pack.old-123' / 'old').write_bytes(b'old')
+    (assets / '.character-pack-crash').mkdir()
+    (assets / '.character-pack-crash' / 'partial').write_bytes(b'partial')
+    (assets / 'keep.txt').write_bytes(b'keep')
+    copied = builder.copy_tree(assets, tmp_path / 'target')
+    assert set(copied) == {'keep.txt'}
+
+
 @pytest.mark.parametrize('name', ['../outside', '/outside', 'A\\B', 'CON.txt', '.runtime/secret'])
 def test_dependency_zip_rejects_unsafe_paths(tmp_path, name):
     archive = tmp_path / 'bad.zip'
@@ -609,3 +620,24 @@ def test_public_manifest_is_exact_pinned_release_baseline(revision, version):
     assert manifest['update']['revision'] == revision
     assert manifest['update']['version'] == version
     assert manifest['distribution_ready'] is True
+
+
+def test_offline_wheelhouse_accepts_direct_url_wheel_lock(tmp_path):
+    wheel = tmp_path / 'pcr_data-0.2.0-py3-none-any.whl'
+    wheel.write_bytes(b'wheel fixture')
+    lock = tmp_path / 'requirements.lock'
+    lock.write_text(
+        'pcr-data @ https://example.invalid/pcr_data-0.2.0-py3-none-any.whl --hash=sha256:'
+        + hashlib.sha256(wheel.read_bytes()).hexdigest() + '\n', encoding='utf-8')
+    output = tmp_path / 'output'
+    builder.copy_locked_wheels(tmp_path, lock, output)
+    assert (output / wheel.name).read_bytes() == wheel.read_bytes()
+
+
+def test_runtime_lock_pins_pcr_data_release_wheel():
+    lock = (ROOT / 'requirements-runtime.lock').read_text(encoding='utf-8')
+    assert (
+        'pcr-data @ https://github.com/cofedream/pcr-data/releases/download/v0.2.0/'
+        'pcr_data-0.2.0-py3-none-any.whl --hash=sha256:'
+        'fa940c563a72d044262ad7127f0dd9a91ee35cb23141a4644c186ca36f622945'
+    ) in lock

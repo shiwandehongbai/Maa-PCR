@@ -44,8 +44,9 @@ PAYLOAD_SCRIPTS = ('pcr.py', 'validate-alpha-config.py', 'start-alpha-agent.py',
                    'player-maintenance.py', 'player-update.py', 'recover-player-update.ps1',
                    'ocr_benchmark.py', 'ocr_inventory.py',
                    'read-guide-snapshot.py', 'prepare-clan-guide.py', 'read-clan-trial-proofs.py',
-                   'check-labyrinth-network.py', 'install_labyrinth_decision.py')
-IGNORED = {'__pycache__', '.git', '.runtime', '.venv', 'bin', 'obj', 'tests'}
+                   'check-labyrinth-network.py', 'install_labyrinth_decision.py',
+                   'init-character-data.py')
+IGNORED = {'__pycache__', '.git', '.runtime', '.venv', 'bin', 'obj', 'tests', 'character-pack'}
 CRT_FILES = ('concrt140.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll',
              'msvcp140_atomic_wait.dll', 'msvcp140_codecvt_ids.dll', 'vccorlib140.dll',
              'vcruntime140.dll', 'vcruntime140_1.dll', 'vcruntime140_threads.dll')
@@ -152,7 +153,9 @@ def copy_tree(source, target, *, ignore=IGNORED):
         relative = path.relative_to(source)
         if path.is_relative_to(ROOT) and path.relative_to(ROOT).as_posix() in LOCAL_ONLY_FILES:
             continue
-        if any(part in ignore for part in relative.parts) or path.suffix in ('.pyc', '.pdb'):
+        if (any(part in ignore or part.startswith('.character-pack-')
+                or part.startswith('character-pack.old-') for part in relative.parts)
+                or path.suffix in ('.pyc', '.pdb')):
             continue
         if path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400:
             raise ValueError('nonregular_build_input')
@@ -242,7 +245,9 @@ def copy_locked_wheels(wheelhouse, lock, output):
             continue
         if line.strip() in ('--index-url https://pypi.org/simple', '--only-binary=:all:', '--require-hashes'):
             continue
-        match = re.fullmatch(r'[A-Za-z0-9_.-]+==[A-Za-z0-9_.+-]+ --hash=sha256:([0-9a-f]{64})', line.strip())
+        match = re.fullmatch(
+            r'(?:[A-Za-z0-9_.-]+==[A-Za-z0-9_.+-]+|.+?\s*@\s*\S+)\s+--hash=sha256:([0-9a-f]{64})',
+            line.strip())
         if match is None or match[1] in hashes:
             raise ValueError('invalid_runtime_wheel_lock')
         hashes.add(match[1])
@@ -285,9 +290,14 @@ def require_payload(player, metadata):
         'assets/labyrinth/protocol-version.json', 'assets/labyrinth/event-recognition.json',
         'assets/labyrinth/labyrinth-event-ocr.json', 'assets/labyrinth/labyrinth-role-decision.json',
         'assets/labyrinth/scoring-defaults.json', 'assets/labyrinth/labyrinth-bosses.json',
-        'assets/labyrinth/boss-pack/PROVENANCE.json', 'assets/labyrinth/character-pack/icons.json',
+        'assets/labyrinth/boss-pack/PROVENANCE.json',
         'assets/labyrinth/labyrinth-relics.json', 'assets/labyrinth/relic-pack/PROVENANCE.json',
-        'assets/labyrinth/character-pack/characters.landosolroster.json',
+        'src/pcr_maa/character/dataset.py', 'src/pcr_maa/character/overrides.json',
+        'licenses/labyrinth/GPL-3.0.txt',
+        'runtime/python/Lib/site-packages/pcr_data/__init__.py',
+        'runtime/python/Lib/site-packages/pcr_data-0.2.0.dist-info/METADATA',
+        'runtime/python/Lib/site-packages/pcr_data-0.2.0.dist-info/licenses/LICENSE',
+        'runtime/python/Lib/site-packages/pcr_data-0.2.0.dist-info/licenses/NOTICE',
         'docs/RELEASE_STATUS.md', 'docs/SOURCE_AND_LICENSES.md', 'docs/LABYRINTH_INTEGRATION.md',
         'docs/LABYRINTH_SOURCES.json',
         'assets/resource/pipeline/alpha_entry.json', 'assets/resource/model/ocr/det.onnx',
@@ -299,12 +309,6 @@ def require_payload(player, metadata):
     missing = sorted(name for name in required if not (player / name).is_file())
     if missing:
         raise ValueError('release_payload_missing: ' + ', '.join(missing))
-    source_icons = ROOT / 'assets/labyrinth/character-pack/icons'
-    for path in source_icons.rglob('*'):
-        if path.is_file():
-            copied = player / path.relative_to(ROOT)
-            if not copied.is_file() or digest(copied) != digest(path):
-                raise ValueError('labyrinth_character_icon_missing_or_changed')
 
 
 def require_boss_payload(player):
@@ -597,7 +601,8 @@ def main(argv=None):
                         help='fail instead of omitting the native MuMu frame helper without MSVC')
     parser.add_argument('--nuget-source', type=Path, help='optional official package cache/feed for offline builds')
     parser.add_argument('--nuget-cache', type=Path, help='optional isolated NuGet global package directory')
-    parser.add_argument('--wheelhouse', type=Path, help='optional directory of hash-locked official wheels')
+    parser.add_argument('--wheelhouse', type=Path,
+                        help='optional directory of hash-locked official wheels')
     baseline = parser.add_mutually_exclusive_group()
     baseline.add_argument('--base', type=Path, help='immutable exact manifest-bound patch baseline')
     baseline.add_argument('--base-manifest', type=Path, help='exact pinned public baseline manifest')

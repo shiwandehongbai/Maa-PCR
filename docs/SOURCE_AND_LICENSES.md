@@ -46,3 +46,5 @@ CPython 的原始许可证汇编保留在 `runtime/python/LICENSE.txt`，第三�
 公会战试刀调用国服兼容的 PCRCalculator v2.11.0。黎明界识屏候选调用 Lanly109 的 PCR Labyrinth Decision System。两者作为本机独立程序运行。计算器采用 MZQ 非商业与源码共享许可证，决策器采用 AGPL-3.0。固定版本源码、原始许可证和校验值见[独立组件清单](../licenses/local-services/SOURCES.json)。适配器源码随 Maa-PCR 相同版本的源码包提供。各上游所用模型和游戏素材沿用各自的许可与来源说明。
 
 上游 `wbero/limingjie-assistant` 固定版本与逐文件关联见 `docs/LABYRINTH_SOURCES.json`。其移植代码保留 CC BY-NC-SA 4.0；协议客户端、Maa、角色数据与各资源保留各自条款，不统一改授 MIT。当前集成供本机候选验证，许可文本与来源记录不推定整体公共分发授权。
+
+角色图鉴与角色头像不再随源码包或运行包分发：客户端通过 `pyproject.toml` 声明、`requirements-runtime.lock` 哈希锁定的 `pcr-data` 依赖（上游 `cofedream/pcr-data` `v0.2.0` release 附件 `pcr_data-0.2.0-py3-none-any.whl`，AGPL-3.0-only；构建运行包时安装到运行时 site-packages，许可与 NOTICE 随该包分发，传递依赖同样以哈希锁定 wheel 提供）在运行时从官方国服数据库与客户端资源包初始化 `assets/character-pack`，该缓存不进入交付包。`src/pcr_maa/character/overrides.json` 仅保留官方库没有的别名与元素属性，字段取自此前已核对的 LandosolRoster 派生图鉴；该派生数据沿用 GPL-3.0，许可文本见 `licenses/labyrinth/GPL-3.0.txt`。

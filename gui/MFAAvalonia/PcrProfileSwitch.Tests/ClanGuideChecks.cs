@@ -416,7 +416,7 @@ internal static class ClanGuideChecks
         finally { host.Close(); }
         Require(File.ReadAllBytes(legacy).SequenceEqual(originalLegacy) && File.ReadAllBytes(snapshotPath).SequenceEqual(originalSnapshot), "ui_keeps_shared_private_files");
         var displayOnlyRoot = Path.Combine(root, "display-roster-only"); var displayOnlyConfig = Path.Combine(displayOnlyRoot, "config");
-        var sharedRoster = Path.Combine(displayOnlyRoot, "assets", "labyrinth", "character-pack", "characters.landosolroster.json"); Directory.CreateDirectory(Path.GetDirectoryName(sharedRoster)!);
+        var sharedRoster = Path.Combine(displayOnlyRoot, "assets", "character-pack", "characters.json"); Directory.CreateDirectory(Path.GetDirectoryName(sharedRoster)!);
         File.WriteAllText(sharedRoster, new JObject { ["schemaVersion"] = 1, ["characters"] = new JArray(catalog.Units.Select(u => new JObject { ["id"] = (u.UnitId / 100).ToString(), ["name"] = u.Name, ["officialName"] = u.Name })) }.ToString(), new UTF8Encoding(false));
         var freshView = new PcrClanGuideView(displayOnlyRoot, Path.Combine(displayOnlyConfig, "agent-guide-review.json"), displayOnlyConfig); freshView.LoadBundle(bundlePath);
         Require(freshView.Capture().Job["unit_ids"]!.Values<int>().SequenceEqual(ids) && !freshView.HasCurrentConfirmation, "fresh_profile_shares_roster_for_display_only");

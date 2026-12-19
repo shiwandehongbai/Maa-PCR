@@ -110,6 +110,7 @@ internal static class PcrLabyrinthOwner
         "screen_no_tickets"=>"黎明界通行证已用完。",
         "screen_external_clear"=>"接手的黎明界进度已通关。画面未显示所属公会，已单独记录，本批公会目标次数保持原值。",
         "runtime_components_missing"=>"黎明界运行组件或依赖缺失，请核对完整候选包。",
+        "character_data_missing"=>"角色图鉴与头像尚未初始化。请联网后重新打开程序完成自动初始化，或运行 scripts/init-character-data.py，完成后重新开始。",
         "runtime_resources_timeout"=>"本地识别资源加载超时，本次已停止。请核对完整程序包与本机资源占用。",
         "runtime_ocr_preparation_failed"=>"本地文字识别初始化未通过，本次未开始游戏任务。请导出黎明界诊断记录。",
         "channel_window_dump_timeout"=>"读取渠道服窗口树超时，请检查游戏启动画面。",

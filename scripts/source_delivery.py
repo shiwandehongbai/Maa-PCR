@@ -25,6 +25,8 @@ OLD_GUI_IMAGES = frozenset((
     'gui/MFAAvalonia/docs/images/preview.png',
 ))
 LOCAL_ONLY_FILES = frozenset(('docs/GUIDE_CHECK.md',))
+LOCAL_ONLY_PREFIXES = (
+    'assets/character-pack/', 'assets/.character-pack-', 'assets/character-pack.old-')
 EXCLUDED_PARTS = frozenset((
     '.runtime', '.git', '.vs', '.idea', '.cache', 'bin', 'obj', '__pycache__',
     '.pytest_cache', '.mypy_cache', '.ruff_cache', 'node_modules',
@@ -138,7 +140,7 @@ def privacy_scan(path, name):
 
 
 def source_allowed(name):
-    if name in LOCAL_ONLY_FILES:
+    if name in LOCAL_ONLY_FILES or any(name.startswith(prefix) for prefix in LOCAL_ONLY_PREFIXES):
         return False
     parts = PurePosixPath(name).parts
     return ((len(parts) == 1 and name in ROOT_FILES)

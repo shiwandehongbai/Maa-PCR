@@ -99,7 +99,7 @@ public sealed class PcrGuideIdentity
             || Members.Any(m => m.UnitId <= 0 || string.IsNullOrWhiteSpace(m.Name) || m.Name.Length > 100 || m.Attribute != "FIRE"
                 || m.IconUnitId / 100 != m.UnitId / 100 || !double.IsFinite(m.Score) || m.Score < 0 || m.Score > 1
                 || !double.IsFinite(m.Margin) || m.Margin < 0 || m.Margin > 1
-                || !File.Exists(Path.Combine(PcrAlphaOwner.Repository,"assets","labyrinth","character-pack","icons","characters",$"icon_unit_{m.IconUnitId}.png")))) return false;
+                || !File.Exists(Path.Combine(PcrAlphaOwner.Repository,"assets","character-pack","icons","characters",$"icon_unit_{m.IconUnitId}.png")))) return false;
         try
         {
             var bytes = Convert.FromBase64String(ImageBase64);

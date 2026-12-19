@@ -174,6 +174,8 @@ def crt_build_inputs(tmp_path, monkeypatch):
     for name in ('scripts/pcr.py', 'scripts/validate-alpha-config.py',
                  'scripts/start-alpha-agent.py', 'scripts/start-alpha-owned-agent.py', 'scripts/player-maintenance.py',
                  'scripts/start-labyrinth-owned-agent.py', 'scripts/read-guide-snapshot.py',
+                 'scripts/init-character-data.py', 'src/pcr_maa/character/dataset.py',
+                 'src/pcr_maa/character/overrides.json',
                  'scripts/prepare-clan-guide.py', 'scripts/read-clan-trial-proofs.py',
                  'scripts/install_labyrinth_decision.py',
                  'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/REUSE.md',
@@ -457,3 +459,11 @@ print(json.dumps(dict(maa_version=version,executable=sys.executable,loaded=loade
                                     'vcruntime140.dll', 'vcruntime140_1.dll'}
     assert all(Path(path).resolve() == package/'runtime/python'/name
                for name, path in proof['loaded'].items()), proof['loaded']
+
+def test_candidate_requires_character_runtime_dependencies():
+    assert 'pcr-data' in candidate.REQUIRED_PACKAGES
+    assert {
+        'scripts/init-character-data.py',
+        'src/pcr_maa/character/dataset.py',
+        'src/pcr_maa/character/overrides.json',
+    } <= candidate.REQUIRED_PLAYER_FILES

@@ -14,10 +14,18 @@ from pcr_maa.character.catalog import (BatchStopped, canonical_id, game_unit_id,
     load_character_pack, resolve_character_name)
 
 
-def test_all_original_icons_hashed_and_variants_retained():
+def test_initialized_pack_icons_are_hashed_and_variants_retained():
+    import json
+    from pcr_maa.character.dataset import ICON_INDEX_FILE, pack_ready
+    from pcr_maa.character.catalog import PACK
+    assert pack_ready(PACK), 'character pack is not initialized; run scripts/init-character-data.py'
     entries,images,names=load_character_pack()
-    assert len(entries)==800 and images.shape==(800,128,128,3)
-    assert len({e['unit_icon_id'] for e in entries})==800
+    indexed=json.loads((PACK/ICON_INDEX_FILE).read_text(encoding='utf-8'))['characterIcons']
+    assert len(entries)==len(indexed)>0 and images.shape==(len(entries),128,128,3)
+    assert len({e['unit_icon_id'] for e in entries})==len(entries)
+    owners={}
+    for row in indexed:owners.setdefault(row['sha256'],set()).add(row['ownerId'])
+    assert all(len(ids)==1 for ids in owners.values())
     assert all(len(e['unit_icon_id'])==6 for e in entries)
     assert {e['variant'] for e in entries if e['character_id']=='1001'}>={'11','31','61'}
     assert '1807' in names and canonical_id('100101')=='100101'
@@ -42,9 +50,9 @@ def test_portrait_decode_keeps_order_and_never_caches_partial_pack(tmp_path, mon
         (tmp_path / name).write_bytes(raw)
         icons.append(dict(ownerId=key, variant='11', file=name, width=128, height=128,
                           sha256=hashlib.sha256(raw).hexdigest()))
-    (tmp_path / 'characters.landosolroster.json').write_text(
+    (tmp_path / catalog.CATALOG_FILE).write_text(
         json.dumps(dict(characters=people)), encoding='utf-8')
-    catalog_path = tmp_path / 'icons.json'
+    catalog_path = tmp_path / catalog.ICON_INDEX_FILE
     bad = [*icons[:-1], dict(icons[-1], **({'sha256': '0' * 64} if failure == 'digest' else {'width': 1}))]
     catalog_path.write_text(json.dumps(dict(characterIcons=bad)), encoding='utf-8')
     load_character_pack.cache_clear()
@@ -78,7 +86,7 @@ def test_name_index_tracks_catalog_replacement_and_profile_names(tmp_path, monke
 
     # PACK is patched where catalog reads it.
     monkeypatch.setattr(catalog, 'PACK', tmp_path)
-    path = tmp_path / 'characters.landosolroster.json'
+    path = tmp_path / catalog.CATALOG_FILE
     people = [
         {'id': '1183', 'name': 'Pair A', 'aliases': ['Combined', 'Collides']},
         {'id': '1184', 'name': 'Pair B', 'aliases': ['Combined']},

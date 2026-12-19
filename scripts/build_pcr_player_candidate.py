@@ -18,7 +18,7 @@ from packaging.utils import canonicalize_name
 ROOT = Path(__file__).resolve().parents[1]
 SDK = Path(os.environ.get('DOTNET_ROOT') or Path(shutil.which('dotnet') or 'dotnet').absolute().parent)
 RUNTIME_VERSION = '10.0.1'
-REQUIRED_PACKAGES = ('maafw', 'numpy', 'opencv-python-headless', 'pillow', 'jsonschema')
+REQUIRED_PACKAGES = ('maafw', 'numpy', 'opencv-python-headless', 'pillow', 'jsonschema', 'pcr-data')
 PRIVATE_PAYLOAD_PARTS = {'.runtime', '.venv', '.git', 'pcr-alpha-v1', '.pcr-alpha-v1',
     'ledger', 'ledgers', 'evidence', 'screenshot', 'screenshots'}
 VC_CRT_FILES = ('concrt140.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll',
@@ -38,6 +38,8 @@ REQUIRED_PLAYER_FILES = frozenset({
     'MFAAvalonia.deps.json', 'MFAAvalonia.runtimeconfig.json',
     'scripts/validate-alpha-config.py', 'scripts/start-alpha-owned-agent.py',
     'scripts/player-maintenance.py', 'src/pcr_maa/player_maintenance.py',
+    'scripts/init-character-data.py', 'src/pcr_maa/character/dataset.py',
+    'src/pcr_maa/character/overrides.json',
     'src/pcr_maa/agent_entry.py', 'assets/resource/pipeline/alpha_entry.json',
     'assets/resource/model/ocr/det.onnx', 'assets/resource/model/ocr/rec.onnx',
     'assets/resource/model/ocr/keys.txt',
@@ -366,6 +368,7 @@ def build(app, output, *, bind_checkout=False, vc_redist=None, revision=None, pl
     tree(ROOT/'src/pcr_maa', 'src/pcr_maa', exclude=('__pycache__',))
     for name in ('pcr.py', 'validate-alpha-config.py', 'start-alpha-agent.py', 'start-alpha-owned-agent.py',
                  'player-maintenance.py', 'start-labyrinth-owned-agent.py', 'read-guide-snapshot.py',
+                 'init-character-data.py',
                  'prepare-clan-guide.py', 'read-clan-trial-proofs.py', 'install_labyrinth_decision.py'):
         add(ROOT/'scripts'/name, 'scripts/'+name)
     # Private resources stay in a local-only candidate. Publication is a separate gate.

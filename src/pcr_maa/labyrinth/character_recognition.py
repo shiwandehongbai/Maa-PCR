@@ -6,7 +6,8 @@ Adapted from wbero LabyrinthCharacterIconMatcher/CharacterGridDetector/
 
 BattleTeamRecognition in the pinned upstream snapshot, CC BY-NC-SA 4.0.
 
-Resources and separate catalog/game-image terms: character-pack/PROVENANCE.json.
+Resources are initialized at runtime by pcr_maa.character.dataset; sources are
+recorded in docs/LABYRINTH_SOURCES.json and docs/LABYRINTH_UPSTREAM_PARITY.md.
 
 No private captures or per-card learned templates are needed.
 
