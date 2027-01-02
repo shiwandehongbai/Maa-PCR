@@ -20,13 +20,15 @@ try
 {
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 if (args.Length == 4 && args[3] == "--alpha-owner-only") { AlphaOwnerChecks.Run(); return 0; }
-if (args.Length != 3 && !(args.Length == 4 && args[3] is "--guide-only" or "--guide-owner" or "--clan-only" or "--clan-daily-only" or "--clan-workflow-only" or "--clan-workflow-window" or "--clan-package-fixture" or "--clan-formal-only" or "--clan-formal-start-only" or "--clan-postsave-only" or "--clan-calibration-only" or "--profile-registration-only" or "--agent-shutdown-only" or "--channel-config-only" or "--window-lifecycle-only" or "--runbar-only" or "--clan-performance-only" or "--clan-performance-synthetic" or "--shutdown-only" or "--axis-only"))
-    throw new ArgumentException("Usage: PcrProfileSwitch.Tests <source-root> <isolated-fixture-directory> <development-python> [--guide-only|--guide-owner|--clan-only|--clan-daily-only|--clan-workflow-only|--clan-workflow-window|--clan-package-fixture|--clan-formal-only|--clan-formal-start-only|--clan-postsave-only|--clan-calibration-only|--profile-registration-only|--agent-shutdown-only|--channel-config-only|--window-lifecycle-only|--runbar-only|--clan-performance-only|--clan-performance-synthetic|--shutdown-only|--axis-only]");
+if (args.Length != 3 && !(args.Length == 4 && args[3] is "--guide-only" or "--guide-owner" or "--clan-only" or "--clan-daily-only" or "--clan-workflow-only" or "--clan-workflow-window" or "--clan-package-fixture" or "--clan-formal-only" or "--clan-formal-start-only" or "--clan-postsave-only" or "--clan-calibration-only" or "--profile-registration-only" or "--agent-shutdown-only" or "--channel-config-only" or "--window-lifecycle-only" or "--runbar-only" or "--clan-performance-only" or "--clan-performance-synthetic" or "--shutdown-only" or "--settings-only" or "--axis-only"))
+    throw new ArgumentException("Usage: PcrProfileSwitch.Tests <source-root> <isolated-fixture-directory> <development-python> [--guide-only|--guide-owner|--clan-only|--clan-daily-only|--clan-workflow-only|--clan-workflow-window|--clan-package-fixture|--clan-formal-only|--clan-formal-start-only|--clan-postsave-only|--clan-calibration-only|--profile-registration-only|--agent-shutdown-only|--channel-config-only|--window-lifecycle-only|--runbar-only|--clan-performance-only|--clan-performance-synthetic|--shutdown-only|--settings-only|--axis-only]");
+if (args.Length == 4 && args[3] == "--settings-only") { SettingsCleanupChecks.Run(args[0]); SettingsCleanupChecks.RunSharedSettings(args[1]); return 0; }
 // Initialize rendering services for log themes without creating a window or the product App.
 AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
 Application.Current!.Styles.Add(new Avalonia.Themes.Fluent.FluentTheme());
 Application.Current!.Styles.Add(new SukiUI.SukiTheme());
 if (args.Length == 3 || args[3] == "--clan-daily-only") ClanTrialCalculatorChecks.Run(args[0], args[1]);
+SettingsCleanupChecks.Run(args[0]);
 CaptchaOverlayChecks.Run();
 PcrCharacterDataStartupChecks.Run();
 if (args.Length == 3) LabyrinthModelSetupChecks.Run(args[1], args[2]);

@@ -1721,7 +1721,7 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
         if (_restoringPcrAdbSelection) return;
         try
         {
-            Processor.InstanceConfiguration.SetValueAndPersist(ConfigurationKeys.AdbDevice, device);
+            SharedSettings.SetValueAndPersist(ConfigurationKeys.AdbDevice, device);
             if (PcrDiscoveryStatus.StartsWith("设备选择保存失败：", StringComparison.Ordinal))
                 PcrDiscoveryStatus = "设备选择已保存。";
         }
@@ -4354,10 +4354,13 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     /// </summary>
     [ObservableProperty] private double _liveViewRefreshRate = 30.0;
 
+    private bool _syncingSharedSettings;
+
     partial void OnEnableLiveViewChanged(bool value)
     {
         OnPropertyChanged(nameof(IsLiveViewVisible));
-        Processor.InstanceConfiguration.SetValue(ConfigurationKeys.EnableLiveView, value);
+        if (!_syncingSharedSettings)
+            SharedSettings.SetValue(ConfigurationKeys.EnableLiveView, value);
     }
 
     partial void OnLiveViewRefreshRateChanged(double value)
@@ -4374,11 +4377,33 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        Processor.InstanceConfiguration.SetValue(ConfigurationKeys.LiveViewRefreshRate, value);
+        if (!_syncingSharedSettings)
+            SharedSettings.SetValue(ConfigurationKeys.LiveViewRefreshRate, value);
         // 将 FPS 转换为间隔（秒）并触发事件
         UpdateLiveViewTimerInterval();
         var interval = 1.0 / value;
         LiveViewRefreshRateChanged?.Invoke(interval);
+    }
+
+    /// <summary>
+    /// 共享设置由四个功能档案共用，切换档案后把内存中的实时预览与设备选择同步到磁盘上的统一值。
+    /// </summary>
+    internal void SyncSharedSettingsFromConfiguration()
+    {
+        var config = Processor.InstanceConfiguration;
+        _syncingSharedSettings = true;
+        try
+        {
+            var enabled = config.GetValue(ConfigurationKeys.EnableLiveView, true);
+            if (EnableLiveView != enabled) EnableLiveView = enabled;
+            var rate = config.GetValue(ConfigurationKeys.LiveViewRefreshRate, 30.0);
+            if (Math.Abs(LiveViewRefreshRate - rate) > 0.001) LiveViewRefreshRate = rate;
+        }
+        finally
+        {
+            _syncingSharedSettings = false;
+        }
+        if (PcrAlphaPolicy.Enabled) RestorePcrAdbSelection();
     }
 
     /// <summary>

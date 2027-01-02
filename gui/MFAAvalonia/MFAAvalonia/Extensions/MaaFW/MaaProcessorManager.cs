@@ -844,8 +844,9 @@ public sealed class MaaProcessorManager
                 var sourcePath = _instances["pcr-alpha-v1"].InstanceConfiguration.GetConfigFilePath();
                 var source = File.Exists(sourcePath) ? JObject.Parse(File.ReadAllText(sourcePath)) : new JObject();
                 var to = _instances[id].InstanceConfiguration;
-                foreach (var key in new[] { ConfigurationKeys.AdbDevice, ConfigurationKeys.CurrentController, ConfigurationKeys.CurrentControllerName, ConfigurationKeys.Resource,
-                    "PcrPlayerSettingsV1" }) {
+                var copyKeys = new[] { ConfigurationKeys.AdbDevice, ConfigurationKeys.CurrentController, ConfigurationKeys.CurrentControllerName, ConfigurationKeys.Resource,
+                    "PcrPlayerSettingsV1" }.Concat(SharedSettings.Keys).Distinct().ToArray();
+                foreach (var key in copyKeys) {
                     if (id == "pcr-labyrinth-v1" && key == "PcrPlayerSettingsV1") continue;
                     object? value = source[key]?.DeepClone();
                     if (key == "PcrPlayerSettingsV1" && value != null) {

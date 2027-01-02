@@ -18,86 +18,8 @@
         <settings:GameSettingsUserControlModel />
     </Design.DataContext>
     <StackPanel Spacing="15">
-        <StackPanel
-            HorizontalAlignment="Center"
-            IsVisible="{calcBinding:Binding 'Tabs.Count > 1',
-                                            Source={x:Static helper:Instances.InstanceTabBarViewModel}}"
-            Orientation="Horizontal">
-            <TextBlock
-                FontWeight="SemiBold"
-                Text="{markup:I18n {x:Static helper:LangKeys.InstanceConfigTip}}" />
-            <TextBlock
-                FontWeight="SemiBold"
-                Text="{Binding ActiveTab.Name, Source={x:Static helper:Instances.InstanceTabBarViewModel}}" />
-        </StackPanel>
-        <suki:GlassCard Padding="25,15,25,15">
-            <StackPanel Spacing="15">
-                <DockPanel>
-                    <TextBox
-                        DockPanel.Dock="Right"
-                        HorizontalAlignment="Center"
-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
-                        Text="{Binding Prescript}"
-                        Watermark="e.g. &quot;C:\1.cmd&quot; -minimized"
-                        Width="215"
-                        extensions:DragDropExtensions.EnableFileDragDrop="True" />
-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="{markup:I18n {x:Static helper:LangKeys.Prescript}}"
-                            VerticalAlignment="Center" />
-                    </StackPanel>
-                </DockPanel>
-                <DockPanel>
-                    <TextBox
-                        DockPanel.Dock="Right"
-                        HorizontalAlignment="Center"
-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
-                        Text="{Binding PostScript}"
-                        Watermark="e.g. &quot;C:\1.cmd&quot; -minimized"
-                        Width="215"
-                        extensions:DragDropExtensions.EnableFileDragDrop="True" />
-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="{markup:I18n {x:Static helper:LangKeys.Postscript}}"
-                            VerticalAlignment="Center" />
-                    </StackPanel>
-                </DockPanel>
-            </StackPanel>
-        </suki:GlassCard>
         <suki:GlassCard Padding="25">
             <StackPanel Spacing="15">
-                <DockPanel>
-                    <ToggleSwitch
-                        Classes="Switch"
-                        DockPanel.Dock="Right"
-                        IsChecked="{Binding ContinueRunningWhenError}"
-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
-                        VerticalAlignment="Top" />
-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="{markup:I18n {x:Static helper:LangKeys.ContinueRunningWhenError}}" />
-                    </StackPanel>
-                </DockPanel>
-                <DockPanel IsVisible="False">
-                    <ToggleSwitch
-                        Classes="Switch"
-                        DockPanel.Dock="Right"
-                        IsChecked="{Binding EnableRecording}"
-                        IsEnabled="{Binding Idle, Source={x:Static helper:Instances.RootViewModel}}"
-                        VerticalAlignment="Top" />
-                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="{markup:I18n {x:Static helper:LangKeys.EnableRecording}}" />
-                    </StackPanel>
-                </DockPanel>
                 <DockPanel>
                     <ToggleSwitch
                         Classes="Switch"

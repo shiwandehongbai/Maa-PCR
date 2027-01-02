@@ -4963,7 +4963,7 @@ public class MaaProcessor
                 shutdownSystem();
                 break;
             case "ShutDownOnce":
-                InstanceConfiguration.SetValueAndPersist(ConfigurationKeys.AfterTask, "None");
+                SharedSettings.SetValueAndPersist(ConfigurationKeys.AfterTask, "None");
                 shutdownSystem();
                 break;
             case "CloseEmulatorAndRestartMFA":

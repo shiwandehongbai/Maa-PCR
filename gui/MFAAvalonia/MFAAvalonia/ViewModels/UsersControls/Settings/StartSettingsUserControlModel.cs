@@ -74,10 +74,6 @@ public partial class StartSettingsUserControlModel : ViewModelBase
             RefreshGlobalStartInstances();
     }
 
-    [ObservableProperty] private bool _autoMinimize = ConfigurationManager.Current.GetValue(ConfigurationKeys.AutoMinimize, false);
-
-    [ObservableProperty] private bool _autoHide = ConfigurationManager.Current.GetValue(ConfigurationKeys.AutoHide, false);
-
     [ObservableProperty] private string _softwarePath = ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.SoftwarePath, string.Empty);
 
     [ObservableProperty] private string _emulatorConfig = ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.EmulatorConfig, string.Empty);
@@ -85,34 +81,24 @@ public partial class StartSettingsUserControlModel : ViewModelBase
     [ObservableProperty] private double _waitSoftwareTime = ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.WaitSoftwareTime, 60.0);
 
 
-    partial void OnAutoMinimizeChanged(bool value)
-    {
-        ConfigurationManager.Current.SetValue(ConfigurationKeys.AutoMinimize, value);
-    }
-
-    partial void OnAutoHideChanged(bool value)
-    {
-        ConfigurationManager.Current.SetValue(ConfigurationKeys.AutoHide, value);
-    }
-
     partial void OnSoftwarePathChanged(string value)
     {
         if (_isSynchronizingStartupSettings) return;
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.SoftwarePath, value);
+        SharedSettings.SetValue(ConfigurationKeys.SoftwarePath, value);
         SyncCurrentGlobalEntry(entry => entry.SoftwarePath = value);
     }
 
     partial void OnEmulatorConfigChanged(string value)
     {
         if (_isSynchronizingStartupSettings) return;
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.EmulatorConfig, value);
+        SharedSettings.SetValue(ConfigurationKeys.EmulatorConfig, value);
         SyncCurrentGlobalEntry(entry => entry.EmulatorConfig = value);
     }
 
     partial void OnWaitSoftwareTimeChanged(double value)
     {
         if (_isSynchronizingStartupSettings) return;
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.WaitSoftwareTime, value);
+        SharedSettings.SetValue(ConfigurationKeys.WaitSoftwareTime, value);
         SyncCurrentGlobalEntry(entry => entry.WaitSoftwareTime = value);
     }
 
@@ -171,7 +157,7 @@ public partial class StartSettingsUserControlModel : ViewModelBase
     partial void OnBeforeTaskChanged(string? value)
     {
         if (_isSynchronizingStartupSettings) return;
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.BeforeTask, value);
+        SharedSettings.SetValue(ConfigurationKeys.BeforeTask, value);
         SyncCurrentGlobalEntry(entry => entry.BeforeTask = value);
     }
 
@@ -179,7 +165,7 @@ public partial class StartSettingsUserControlModel : ViewModelBase
 
     partial void OnAfterTaskChanged(string? value)
     {
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.AfterTask, value);
+        SharedSettings.SetValue(ConfigurationKeys.AfterTask, value);
     }
 
     [RelayCommand]

@@ -89,6 +89,8 @@ public partial class RootView : SukiWindow
         };
         if (AppRuntime.IsNewInstance)
         {
+            // 旧版本把设置页里的通用项分别保存在四个档案里；启动时先收敛成一份。
+            SharedSettings.MigrateLegacyProfiles(AppPaths.InstancesDirectory);
             MaaProcessorManager.Instance.LoadInstanceConfig();
             // 启动懒加载（LoadInstanceConfig 已加载 ActiveTab 实例）
             _ = MaaProcessorManager.Instance.StartLazyLoadingAsync();

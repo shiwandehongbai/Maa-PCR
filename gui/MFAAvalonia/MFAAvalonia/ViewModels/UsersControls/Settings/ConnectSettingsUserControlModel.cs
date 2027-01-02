@@ -81,7 +81,7 @@ public partial class ConnectSettingsUserControlModel : ViewModelBase
     partial void OnRememberAdbChanged(bool value)
     {
         if (IsSyncing) return;
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.RememberAdb, value);
+        SharedSettings.SetValue(ConfigurationKeys.RememberAdb, value);
     }
 
     [ObservableProperty] private bool _useFingerprintMatching = ConfigurationManager.CurrentInstance.GetValue(ConfigurationKeys.UseFingerprintMatching, true);
@@ -89,7 +89,7 @@ public partial class ConnectSettingsUserControlModel : ViewModelBase
     partial void OnUseFingerprintMatchingChanged(bool value)
     {
         if (IsSyncing) return;
-        ConfigurationManager.CurrentInstance.SetValue(ConfigurationKeys.UseFingerprintMatching, value);
+        SharedSettings.SetValue(ConfigurationKeys.UseFingerprintMatching, value);
     }
 
     public static ObservableCollection<LocalizationViewModel> AdbControlScreenCapTypes =>

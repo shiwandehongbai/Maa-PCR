@@ -430,6 +430,7 @@ public partial class InstanceTabBarViewModel : ViewModelBase
                     return;
                 }
 
+                taskViewModel.SyncSharedSettingsFromConfiguration();
                 taskViewModel.InitializeControllerOptions();
                 taskViewModel.UpdateResourcesForController(taskViewModel.CurrentResource);
             });

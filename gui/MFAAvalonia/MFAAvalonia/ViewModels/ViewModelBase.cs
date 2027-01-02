@@ -35,6 +35,12 @@ public class ViewModelBase : ObservableObject
 
     private static void SetConfigValue(string configKey, object? value)
     {
+        if (MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled && SharedSettings.IsShared(configKey))
+        {
+            SharedSettings.SetValue(configKey, value);
+            return;
+        }
+
         if (ConfigurationKeys.IsInstanceScoped(configKey))
         {
             ConfigurationManager.CurrentInstance.SetValue(configKey, value);

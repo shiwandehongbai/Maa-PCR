@@ -176,6 +176,7 @@
     "gui/MFAAvalonia/MFAAvalonia/Configuration/GlobalConfiguration.cs",
     "gui/MFAAvalonia/MFAAvalonia/Configuration/InstanceConfiguration.cs",
     "gui/MFAAvalonia/MFAAvalonia/Configuration/MFAConfiguration.cs",
+    "gui/MFAAvalonia/MFAAvalonia/Configuration/SharedSettings.cs",
     "gui/MFAAvalonia/MFAAvalonia/Controls/DragTabItem.cs",
     "gui/MFAAvalonia/MFAAvalonia/Controls/Events/DragTabDragCompletedEventArgs.cs",
     "gui/MFAAvalonia/MFAAvalonia/Controls/Events/DragTabDragDeltaEventArgs.cs",
