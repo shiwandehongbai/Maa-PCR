@@ -418,6 +418,7 @@
     "gui/MFAAvalonia/MFAAvalonia/Pcr/PcrSoftwareUpdateService.cs",
     "gui/MFAAvalonia/MFAAvalonia/Pcr/PcrStartConsent.cs",
     "gui/MFAAvalonia/MFAAvalonia/Pcr/PcrStartupActions.cs",
+    "gui/MFAAvalonia/MFAAvalonia/Pcr/PcrTaskNotice.cs",
     "gui/MFAAvalonia/MFAAvalonia/Pcr/PcrTaskResult.cs",
     "gui/MFAAvalonia/MFAAvalonia/Pcr/PcrWindowsChild.cs",
     "gui/MFAAvalonia/MFAAvalonia/Pcr/channels.json",

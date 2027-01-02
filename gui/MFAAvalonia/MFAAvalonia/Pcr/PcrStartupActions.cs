@@ -67,10 +67,12 @@ internal static class PcrStartupActions
         }
         catch (Exception ex)
         {
+            var feedbackRun = vm.BeginPcrRunFeedback();
+            var noticeRun = vm.CurrentPcrNoticeRun;
             var message = "启动后操作未完成：" + ex.Message;
-            vm.ShowPcrStartError(vm.BeginPcrRunFeedback(), message);
+            vm.ShowPcrStartError(feedbackRun, message);
             vm.Processor.AddLog(message, useMarkdown: false);
-            vm.FinishPlayerLog("not_started");
+            vm.FinishPlayerLogWithSummary("not_started", message, noticeRun);
         }
         finally
         {

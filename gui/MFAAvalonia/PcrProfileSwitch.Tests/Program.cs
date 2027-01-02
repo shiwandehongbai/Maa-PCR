@@ -26,6 +26,8 @@ if (args.Length != 3 && !(args.Length == 4 && args[3] is "--guide-only" or "--gu
 AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
 Application.Current!.Styles.Add(new Avalonia.Themes.Fluent.FluentTheme());
 Application.Current!.Styles.Add(new SukiUI.SukiTheme());
+// Fixtures are not about notifications: keep every run off the real toast and sound paths.
+using var noticeScope = NoticeNoopScope.Install();
 if (args.Length == 3 || args[3] == "--clan-daily-only") ClanTrialCalculatorChecks.Run(args[0], args[1]);
 CaptchaOverlayChecks.Run();
 PcrCharacterDataStartupChecks.Run();
@@ -208,6 +210,8 @@ try
         LiveViewChecks.Run();
         PreviewConnectionChecks.Run(manager, args[1]);
         RunFeedbackChecks.Run();
+        TaskNoticeChecks.Run();
+        TaskNoticeIntegrationChecks.Run();
     }
     Console.WriteLine($"PCR profile switch checks passed: {count}; final ActiveTab notifications={notifications}; controller/agent/grant starts=0");
     return 0;
@@ -235,4 +239,46 @@ catch (Exception error)
 {
     Console.Error.WriteLine("PCR profile switch fixture failed: " + error);
     return 1;
+}
+
+// Keeps every fixture off the real toast/sound helpers; restores any prior seams.
+internal sealed class NoticeNoopScope : IDisposable
+{
+    private const BindingFlags Hidden = BindingFlags.Static | BindingFlags.NonPublic;
+    private readonly FieldInfo showField;
+    private readonly FieldInfo soundField;
+    private readonly MethodInfo reset;
+    private readonly object? previousShow;
+    private readonly object? previousSound;
+
+    private NoticeNoopScope(FieldInfo showField, FieldInfo soundField, MethodInfo reset,
+        object? previousShow, object? previousSound)
+    {
+        this.showField = showField;
+        this.soundField = soundField;
+        this.reset = reset;
+        this.previousShow = previousShow;
+        this.previousSound = previousSound;
+    }
+
+    internal static NoticeNoopScope Install()
+    {
+        var type = typeof(PcrAlphaOwner).Assembly.GetType("MFAAvalonia.Pcr.PcrTaskNotice", true)!;
+        var showField = type.GetField("ShowSink", Hidden)!;
+        var soundField = type.GetField("SoundSink", Hidden)!;
+        var reset = type.GetMethod("Reset", Hidden)!;
+        var previousShow = showField.GetValue(null);
+        var previousSound = soundField.GetValue(null);
+        reset.Invoke(null, null);
+        showField.SetValue(null, (Action<string, string, string, int>)((_, _, _, _) => { }));
+        soundField.SetValue(null, (Action)(() => { }));
+        return new NoticeNoopScope(showField, soundField, reset, previousShow, previousSound);
+    }
+
+    public void Dispose()
+    {
+        reset.Invoke(null, null);
+        showField.SetValue(null, previousShow);
+        soundField.SetValue(null, previousSound);
+    }
 }

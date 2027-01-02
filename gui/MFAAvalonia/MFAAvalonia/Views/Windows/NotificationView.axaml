@@ -34,9 +34,20 @@
                            Converter={StaticResource Converter}}" />
 
             </Grid.RowDefinitions>
+            <!-- 级别颜色标识：仅 HasAccent 为 true 时显示在卡片左缘，不参与布局，也不遮挡文字 -->
+            <Border
+                Grid.RowSpan="3"
+                Width="4"
+                Margin="0,2,0,2"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Stretch"
+                CornerRadius="2"
+                IsHitTestVisible="False"
+                Background="{Binding AccentBrush, RelativeSource={RelativeSource AncestorType=settings:NotificationView}}"
+                IsVisible="{Binding HasAccent, RelativeSource={RelativeSource AncestorType=settings:NotificationView}}" />
             <TextBlock Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Left" TextAlignment="Left"
                        FontWeight="Medium" Margin="7 0 0 0 "
-                       Text="{markupExtensions:I18n {x:Static helper:LangKeys.Notification}}" />
+                       Text="{Binding BadgeText, RelativeSource={RelativeSource AncestorType=settings:NotificationView}}" />
 
             <Button
                 Grid.Row="0"

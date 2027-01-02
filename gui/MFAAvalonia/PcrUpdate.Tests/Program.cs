@@ -47,6 +47,8 @@ if (args.Length is not (1 or 2 or 3) || !Path.IsPathFullyQualified(args[0])
     Console.Error.WriteLine("PCR GUI update checks: an absolute evidence directory is required.");
     return 2;
 }
+// Any finish path reached by these checks stays display-only: no real toast or sound.
+using var noticeScope = PlayerLogChecks.SilenceTaskNotice();
 try
 {
 if (args.Length == 2 && args[1] == "--accelerate-only")

@@ -38,6 +38,9 @@ internal static class PreviewConnectionChecks
 
     internal static void Run(MaaProcessorManager manager, string fixtureDirectory)
     {
+        // Finishing a connection or task run now routes through the shared PCR task
+        // notice; keep this headless fixture free of real toasts and sound.
+        using var noticeSeams = TaskNoticeSeams.Silence();
         var directory = Path.Combine(fixtureDirectory, "preview-connection");
         Directory.CreateDirectory(directory);
         adbPath = Path.Combine(directory, "adb.exe");
@@ -146,10 +149,11 @@ internal static class PreviewConnectionChecks
             Require(!File.ReadAllText(Path.Combine(nextPath, "events.log")).Contains("底层连接未成功"),
                 profile + "_reconnect_does_not_export_previous_failure");
             VmType.GetMethod("BeginPcrRunFeedback", Hidden)!.Invoke(fixture.Vm, null);
+            var noticeRun = (long)VmType.GetProperty("CurrentPcrNoticeRun", Hidden)!.GetValue(fixture.Vm)!;
             Dispatcher.UIThread.RunJobs();
             Require(!ReferenceEquals(nextLog, VmType.GetProperty("PlayerLog", Hidden)!.GetValue(fixture.Vm)),
                 profile + "_task_start_uses_separate_record");
-            VmType.GetMethod("FinishPlayerLog", Hidden)!.Invoke(fixture.Vm, ["not_started"]);
+            VmType.GetMethod("FinishPlayerLog", Hidden)!.Invoke(fixture.Vm, ["not_started", noticeRun]);
             Require(native.Inputs == 0 && replacement.Inputs == 0, profile + "_feedback_does_not_send_device_input");
         }
         finally
@@ -241,7 +245,9 @@ internal static class PreviewConnectionChecks
             var target = (AdbDeviceInfo)vm.CurrentDevice!;
             var reply = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             vm.PcrAxisAdbOnlineProbe = _ => reply.Task;
-            var refresh = vm.RefreshAxisAdbStatusAsync(vm.BeginPcrRunFeedback(), target);
+            var feedbackRun = vm.BeginPcrRunFeedback();
+            var noticeRun = vm.CurrentPcrNoticeRun;
+            var refresh = vm.RefreshAxisAdbStatusAsync(feedbackRun, target);
             Require(!refresh.IsCompleted && !vm.IsDeviceConnected, "axis_waits_for_real_probe_" + change);
             switch (change)
             {
@@ -256,7 +262,7 @@ internal static class PreviewConnectionChecks
                     Require(ReferenceEquals(vm.CurrentDevice, target), "axis_target_reselected");
                     break;
                 case "profile": vm.InvalidateAxisAdbStatus(); break;
-                case "new_run": vm.BeginPcrRunFeedback(); break;
+                case "new_run": vm.BeginPcrRunFeedback(); noticeRun = vm.CurrentPcrNoticeRun; break;
                 case "reconnect":
                     var failed = new PreviewController("failed");
                     fixture.Factory(failed);
@@ -273,7 +279,7 @@ internal static class PreviewConnectionChecks
             refresh.GetAwaiter().GetResult();
             Require(!vm.IsDeviceConnected && !vm.IsConnected && vm.PcrDiscoveryStatus == message,
                 "axis_late_probe_cannot_restore_green_" + change);
-            vm.FinishPlayerLog("stopped");
+            vm.FinishPlayerLog("stopped", noticeRun);
         }
     }
 

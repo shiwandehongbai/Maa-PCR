@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Media;
 using Avalonia.Platform;
 using MFAAvalonia.Configuration;
 using MFAAvalonia.Views.Windows;
@@ -88,6 +89,88 @@ public class ToastNotification
             });
         });
         PlayNotificationSound(sound);
+    }
+
+    /// <summary>
+    /// 以独立桌面浮窗展示任务级通知（成功/失败等），不读取通知开关、不播放声音。
+    /// 开关与声音由调用方统一决定；可从任意线程调用，内部投递到 UI 线程。
+    /// </summary>
+    internal static void ShowIndependentNotice(string level, string badge, string title, string content, int durationSeconds)
+    {
+        try
+        {
+            if (OperatingSystem.IsAndroid())
+            {
+                var shown = false;
+                try
+                {
+                    if (PlatformShowNotification is { } platform)
+                    {
+                        platform(title, content);
+                        shown = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LoggerHelper.Warning($"独立通知平台显示失败：{ex.Message}");
+                }
+
+                if (!shown)
+                {
+                    try
+                    {
+                        ToastHelper.Info(title, content, durationSeconds > 0 ? Math.Max(1, durationSeconds) : 60);
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggerHelper.Warning($"独立通知提示显示失败：{ex.Message}");
+                    }
+                }
+                return;
+            }
+
+            // durationSeconds <= 0：持续显示，直到用户点击关闭。
+            var durationMilliseconds = durationSeconds > 0 ? durationSeconds * 1000L : 0L;
+            DispatcherHelper.PostOnMainThread(() =>
+            {
+                try
+                {
+                    Instance.AddToast(new NotificationView(durationMilliseconds)
+                    {
+                        BadgeText = badge,
+                        TitleText = title,
+                        MessageText = content,
+                        HasAccent = true,
+                        AccentBrush = CreateNoticeAccentBrush(level),
+                        CloseOnClick = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    LoggerHelper.Warning($"独立通知显示失败：{ex.Message}");
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            LoggerHelper.Warning($"独立通知显示失败：{ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 任务级通知的级别强调色（在 UI 线程调用以匹配浮窗控件线程）。
+    /// </summary>
+    private static IBrush CreateNoticeAccentBrush(string? level)
+    {
+        var color = level?.Trim().ToLowerInvariant() switch
+        {
+            "success" => Color.Parse("#2E7D32"),
+            "warn" => Color.Parse("#EF6C00"),
+            "error" => Color.Parse("#C62828"),
+            "info" => Color.Parse("#607D8B"),
+            _ => Color.Parse("#607D8B")
+        };
+        return new SolidColorBrush(color);
     }
 
     /// <summary>

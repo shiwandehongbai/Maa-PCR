@@ -26,6 +26,10 @@ internal static class PlayerLogChecks
     private const BindingFlags Hidden = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly Type Store = typeof(PcrAlphaOwner).Assembly.GetType("MFAAvalonia.Pcr.PcrPlayerRunLog", true)!;
     private static int count;
+    // Finish paths now also raise the shared PCR task notice. These checks keep
+    // that display-only and avoid the real toast/sound or blocking on the UI thread.
+    internal static IDisposable SilenceTaskNotice() => TaskNoticeSeams.Silence();
+    internal static IDisposable CaptureTaskNotice(Action<string, string, string, int> show) => TaskNoticeSeams.Capture(show);
     private static void Check(bool value, string name) { if (!value) throw new InvalidOperationException("player_log:" + name); count++; }
     private static object? Call(object? target, string name, params object?[] args) =>
         (target?.GetType() ?? Store).GetMethod(name, Hidden)!.Invoke(target, args);
@@ -47,6 +51,7 @@ internal static class PlayerLogChecks
     }
     internal static void Run(string directory, Func<string, TaskQueueViewModel> owner)
     {
+        using var taskNotice = SilenceTaskNotice();
         var root = Path.Combine(directory, "player-logs"); Directory.CreateDirectory(root);
         CheckConnectionNativeLog(root);
         CheckActiveQuota(Path.Combine(root, "active-quota"));
@@ -443,7 +448,7 @@ internal static class PlayerLogChecks
             {
                 using (var zip = ZipFile.OpenRead(target))
                     Check((string?)JObject.Parse(ReadEntry(zip, "manifest.json"))["outcome"] == "running", "initial_export_during_run:"+id);
-                Call(vm, "FinishPlayerLog", "failed");
+                Call(vm, "FinishPlayerLog", "failed", Property(vm, "CurrentPcrNoticeRun"));
                 vm.IsRunning=false;
                 OpenMail();
                 using var finishedZip = ZipFile.OpenRead(target);
@@ -527,7 +532,7 @@ internal static class PlayerLogChecks
             finally
             {
                 vm.PropertyChanged-=unlocked;Set(processor,"_isTaskRunActive",0);vm.IsRunning=false;vm.PcrCleanupPending=false;
-                Call(vm,"FinishPlayerLog","stopped");Dispatcher.UIThread.RunJobs();
+                Call(vm,"FinishPlayerLog","stopped",Property(vm,"CurrentPcrNoticeRun"));Dispatcher.UIThread.RunJobs();
             }
         }
     }
@@ -617,4 +622,48 @@ public class PlayerLogStorageProxy : DispatchProxy
         "Dispose"=>null,
         _=>throw new NotSupportedException(method.Name)
     };
+}
+
+internal sealed class TaskNoticeSeams : IDisposable
+{
+    private const BindingFlags Hidden = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
+    private static readonly Type Notice = typeof(PcrAlphaOwner).Assembly.GetType("MFAAvalonia.Pcr.PcrTaskNotice", true)!;
+    private readonly object? show, sound, enabled;
+
+    private TaskNoticeSeams(object? show, object? sound, object? enabled)
+    {
+        this.show = show;
+        this.sound = sound;
+        this.enabled = enabled;
+    }
+
+    internal static TaskNoticeSeams Silence()
+    {
+        var seams = new TaskNoticeSeams(Notice.GetField("ShowSink", Hidden)!.GetValue(null),
+            Notice.GetField("SoundSink", Hidden)!.GetValue(null), Notice.GetField("EnabledSink", Hidden)!.GetValue(null));
+        Notice.GetMethod("Reset", Hidden)!.Invoke(null, null);
+        Notice.GetField("ShowSink", Hidden)!.SetValue(null, (Action<string, string, string, int>)((_, _, _, _) => { }));
+        Notice.GetField("SoundSink", Hidden)!.SetValue(null, (Action)(() => { }));
+        Notice.GetField("EnabledSink", Hidden)!.SetValue(null, (Func<bool>)(() => true));
+        return seams;
+    }
+
+    internal static TaskNoticeSeams Capture(Action<string, string, string, int> show)
+    {
+        var seams = new TaskNoticeSeams(Notice.GetField("ShowSink", Hidden)!.GetValue(null),
+            Notice.GetField("SoundSink", Hidden)!.GetValue(null), Notice.GetField("EnabledSink", Hidden)!.GetValue(null));
+        Notice.GetMethod("Reset", Hidden)!.Invoke(null, null);
+        Notice.GetField("ShowSink", Hidden)!.SetValue(null, show);
+        Notice.GetField("SoundSink", Hidden)!.SetValue(null, (Action)(() => { }));
+        Notice.GetField("EnabledSink", Hidden)!.SetValue(null, (Func<bool>)(() => true));
+        return seams;
+    }
+
+    public void Dispose()
+    {
+        Notice.GetField("ShowSink", Hidden)!.SetValue(null, show);
+        Notice.GetField("SoundSink", Hidden)!.SetValue(null, sound);
+        Notice.GetField("EnabledSink", Hidden)!.SetValue(null, enabled);
+        try { Notice.GetMethod("Reset", Hidden)!.Invoke(null, null); } catch { }
+    }
 }

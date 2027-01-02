@@ -68,6 +68,9 @@ internal static class StartupActionsChecks
 
     internal static void Run(string directory, bool restartChild = false, string? repositoryRoot = null)
     {
+        // Completion/startup failures now finish through the shared PCR task notice;
+        // keep this process headless without real toasts or notification sound.
+        using var taskNotice = PlayerLogChecks.SilenceTaskNotice();
         // The labyrinth settings page loads data catalogs from the checkout, exactly like
         // the PcrLabyrinth test projects. Without the source root it can only report a
         // missing Boss catalog, which would mask the start-validation path under test.
@@ -212,6 +215,7 @@ internal static class StartupActionsChecks
         CheckUnreadableGlobalRestart(Owner(manager, "pcr-alpha-v1"));
         CheckUpdateProxySettings(root);
         CheckUpdateAccelerateSettings(root);
+        checks += NoticeViewChecks.Run();
         Console.WriteLine($"PCR startup/completion actions checks passed: {checks}; two fresh processes, real harmless launch marker; game inputs=0; OS shutdowns=0");
     }
 
@@ -648,7 +652,7 @@ internal static class StartupActionsChecks
         var previous = processField.GetValue(null);
         try
         {
-            foreach (var outcome in new[] { "complete", "stopped", "defeated", "malformed", "missing-outcome", "worker-no-result", "cancelled", "controller_connection_failed" })
+            foreach (var outcome in new[] { "complete", "legacy_idle_confirmed", "stopped", "defeated", "malformed", "missing-outcome", "worker-no-result", "cancelled", "controller_connection_failed" })
             {
                 var cpuOnly = outcome is "complete" or "worker-no-result";
                 Instances.PerformanceUserControlModel.GpuOption = cpuOnly
@@ -683,13 +687,30 @@ internal static class StartupActionsChecks
                 vm.PropertyChanged += ObserveConnection;
                 try
                 {
+                    var notices = new List<(string Kind, string Title, string Body, int Duration)>();
+                    using var noticeCapture = PlayerLogChecks.CaptureTaskNotice(
+                        (kind, title, body, duration) => notices.Add((kind, title, body, duration)));
                     var request = (Task)typeof(PcrAlphaOwner).Assembly.GetType("MFAAvalonia.Pcr.PcrLabyrinthOwner", true)!
                         .GetMethod("RequestStartAsync", Hidden)!.Invoke(null, [vm])!;
                     if (outcome == "cancelled") vm.StopTask();
                     Complete(request);
+                    var (expectedKind, expectedTitle) = outcome switch
+                    {
+                        "complete" or "legacy_idle_confirmed" => ("success", "黎明界 · 任务完成"),
+                        "stopped" or "cancelled" => ("info", "黎明界 · 任务已停止"),
+                        _ => ("error", "黎明界 · 任务异常中断")
+                    };
+                    Require(notices.Count == 1 && notices[0].Kind == expectedKind && notices[0].Title == expectedTitle,
+                        "labyrinth_notice_kind_title:" + outcome + ":"
+                        + (notices.Count == 0 ? "none" : notices[0].Kind + "/" + notices[0].Title));
+                    if (outcome == "complete")
+                        Require(notices[0].Body.StartsWith("目标次数已全部完成。", StringComparison.Ordinal),
+                            "labyrinth_complete_notice_body:" + notices[0].Body);
+                    if (outcome == "legacy_idle_confirmed")
+                        Require(notices[0].Body == "旧局核对结束。", "labyrinth_legacy_notice_body:" + notices[0].Body);
                     if (outcome == "complete") PlayerLogChecks.CheckLabyrinthStartupExport(vm, root, "complete");
                     if (outcome == "worker-no-result") PlayerLogChecks.CheckMissingResult(vm);
-                    if (outcome is "complete" or "defeated" or "controller_connection_failed")
+                    if (outcome is "complete" or "legacy_idle_confirmed" or "defeated" or "controller_connection_failed")
                         Require(helper.WaitForExit(3000), "labyrinth_completion_closes_only_owned_helper:" + outcome + ":" + vm.LabyrinthSettings.Status);
                     else Require(!helper.HasExited, "labyrinth_stop_or_invalid_result_keeps_helper:" + outcome);
                     Require(!vm.IsRunning && vm.CanEditPcrTarget, "labyrinth_cleanup_finishes_before_after_action:" + outcome);
@@ -744,6 +765,9 @@ internal static class StartupActionsChecks
 
     private static void CheckLabyrinthStartupInterrupt(TaskQueueViewModel vm, string root, string script, bool timedOut)
     {
+        var notices = new List<(string Kind, string Title, string Body, int Duration)>();
+        using var noticeCapture = PlayerLogChecks.CaptureTaskNotice(
+            (kind, title, body, duration) => notices.Add((kind, title, body, duration)));
         var marker = Path.Combine(root, $"animation-probe-{(timedOut ? "timeout" : "stop")}-{Guid.NewGuid():N}.txt");
         File.WriteAllText(script, $$"""
             import json, pathlib, sys
@@ -775,6 +799,12 @@ internal static class StartupActionsChecks
         }
         Require(File.ReadAllText(marker) == "stopped" && !vm.IsRunning && vm.CanEditPcrTarget,
             "animation_probe_worker_stopped_and_target_released");
+        Require(notices.Count == 1 && notices[0].Kind == (timedOut ? "warn" : "info")
+            && notices[0].Title == (timedOut ? "黎明界 · 未能开始" : "黎明界 · 任务已停止"),
+            "labyrinth_interrupt_notice:" + (timedOut ? "timeout" : "stop") + ":"
+            + (notices.Count == 0 ? "none" : notices[0].Kind + "/" + notices[0].Title));
+        if (timedOut)
+            Require(notices[0].Body.Contains("等待超时，本次已停止。"), "labyrinth_startup_timeout_notice_body:" + notices[0].Body);
         PlayerLogChecks.CheckLabyrinthStartupExport(vm, root, timedOut ? "startup_timeout" : "stopped");
     }
 

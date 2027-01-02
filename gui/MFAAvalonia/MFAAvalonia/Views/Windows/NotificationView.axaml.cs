@@ -1,8 +1,11 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using MFAAvalonia.Extensions;
 using MFAAvalonia.Helper;
 using SukiUI.Controls;
 using SukiUI.Extensions;
@@ -82,6 +85,42 @@ public partial class NotificationView : SukiWindow
         set => SetValue(ActionButtonContentProperty, value);
     }
 
+    public static readonly StyledProperty<string?> BadgeTextProperty =
+        AvaloniaProperty.Register<NotificationView, string?>(nameof(BadgeText));
+
+    public string? BadgeText
+    {
+        get => GetValue(BadgeTextProperty);
+        set => SetValue(BadgeTextProperty, value);
+    }
+
+    public static readonly StyledProperty<IBrush?> AccentBrushProperty =
+        AvaloniaProperty.Register<NotificationView, IBrush?>(nameof(AccentBrush));
+
+    public IBrush? AccentBrush
+    {
+        get => GetValue(AccentBrushProperty);
+        set => SetValue(AccentBrushProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> HasAccentProperty =
+        AvaloniaProperty.Register<NotificationView, bool>(nameof(HasAccent), false);
+
+    public bool HasAccent
+    {
+        get => GetValue(HasAccentProperty);
+        set => SetValue(HasAccentProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> CloseOnClickProperty =
+        AvaloniaProperty.Register<NotificationView, bool>(nameof(CloseOnClick), false);
+
+    public bool CloseOnClick
+    {
+        get => GetValue(CloseOnClickProperty);
+        set => SetValue(CloseOnClickProperty, value);
+    }
+
     private Timer? _autoCloseTimer;
     private readonly TimeSpan _timeout;
     private bool _isClosed;
@@ -94,7 +133,12 @@ public partial class NotificationView : SukiWindow
     {
         DataContext = this;
         InitializeComponent();
-        _timeout = TimeSpan.FromMilliseconds(duration);
+        // 未指定默认标题时保留原有“通知”标题，既有调用方外观不变。
+        BadgeText = LangKeys.Notification.ToLocalization();
+        // duration <= 0 表示持续显示，直到用户手动关闭。
+        _timeout = duration > 0 ? TimeSpan.FromMilliseconds(duration) : TimeSpan.Zero;
+        // 隧道阶段处理，确保标题/正文/按钮等任意位置的点击都能被捕获。
+        AddHandler(PointerPressedEvent, OnWindowPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         Opened += OnOpened;
         LayoutUpdated += OnLayoutUpdated;
         ActionButton.Click += OnActionButtonClick;
@@ -278,6 +322,13 @@ public partial class NotificationView : SukiWindow
         _ = CloseWithAnimation();
     }
 
+    private void OnWindowPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!CloseOnClick) return;
+        StopAutoCloseTimer();
+        _ = CloseWithAnimation();
+    }
+
     async private Task CloseWithAnimation()
     {
         if (_isClosing || _isClosed) return;
@@ -324,6 +375,9 @@ public partial class NotificationView : SukiWindow
 
     private void StartAutoCloseTimer()
     {
+        if (_isClosed || _isClosing) return;
+        if (_timeout <= TimeSpan.Zero) return;
+        StopAutoCloseTimer();
         _autoCloseTimer = new Timer(o =>
         {
             DispatcherHelper.PostOnMainThread(() => _ = CloseWithAnimation());

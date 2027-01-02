@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Media;
 using MaaFramework.Binding;
@@ -4671,6 +4671,8 @@ public class MaaProcessor
             {
                 if (ViewModel != null) { ViewModel.ToggleEnable = false; ViewModel.PcrCleanupPending = true; }
             });
+            // This stop belongs to the run that was current when it was requested.
+            var noticeRun = ViewModel?.CurrentPcrNoticeRun ?? 0;
             try
             {
                 var isUpdateRelated = TaskQueue.Any(task => task.IsUpdateRelated);
@@ -4718,6 +4720,9 @@ public class MaaProcessor
             }
             catch (Exception ex)
             {
+                if (MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled && ViewModel != null)
+                    ViewModel.FinishPlayerLogWithSummary("cleanup_unconfirmed",
+                        "执行资源退出尚未确认，请重启 Maa-PCR 后继续。原记录已保留。", noticeRun);
                 DispatcherHelper.PostOnMainThread(() =>
                 {
                     if (ViewModel != null)
@@ -4754,6 +4759,7 @@ public class MaaProcessor
 
     private async Task ExecuteStopCore(bool finished, Func<Task> stopAction)
     {
+        var noticeRun = ViewModel?.CurrentPcrNoticeRun ?? 0;
         try
         {
             if (!finished) DispatcherHelper.PostOnMainThread(() => AddLogByKey(LangKeys.Stopping, (IBrush?)null));
@@ -4763,7 +4769,7 @@ public class MaaProcessor
         catch (Exception ex)
         {
             var message = "执行资源退出尚未确认，请重启 Maa-PCR 后继续。原记录已保留。";
-            ViewModel?.FinishPlayerLogWithSummary("cleanup_unconfirmed", message);
+            ViewModel?.FinishPlayerLogWithSummary("cleanup_unconfirmed", message, noticeRun);
             DispatcherHelper.PostOnMainThread(() =>
             {
                 if (ViewModel is { } vm)
@@ -4782,6 +4788,9 @@ public class MaaProcessor
     {
         var viewModel = ViewModel;
         var feedbackRun = viewModel?.CurrentPcrFeedbackRun ?? 0;
+        // Capture the notice token before any cleanup await: a new run may begin while
+        // this cleanup is still pending, and this finish belongs to the old run only.
+        var noticeRun = viewModel?.CurrentPcrNoticeRun ?? 0;
         var completedAxisDevice = status == MFATask.MFATaskStatus.SUCCEEDED
             && viewModel is { IsConnected: true, IsAxisProfile: true, CurrentDevice: AdbDeviceInfo target }
             ? target : null;
@@ -4792,12 +4801,15 @@ public class MaaProcessor
             await Task.Run(() => SetTasker(requireAllStopped: true));
         }
         const string failureMessage = "本次任务未完成，请查看本次实时日志。";
-        var needsFailureMessage = status == MFATask.MFATaskStatus.FAILED && viewModel is { PcrHasStartError: false };
+        // Read the authoritative result instead of the queued UI fields: cleanup runs
+        // on this background path before the dispatcher may have published them.
+        var businessSummary = viewModel?.PcrBusinessSummary(null, noticeRun);
+        var needsFailureMessage = status == MFATask.MFATaskStatus.FAILED && string.IsNullOrWhiteSpace(businessSummary);
         if (needsFailureMessage && viewModel != null)
             DispatcherHelper.PostOnMainThread(() => viewModel.ShowPcrStartError(feedbackRun, failureMessage));
         viewModel?.FinishPlayerLogWithSummary(status == MFATask.MFATaskStatus.SUCCEEDED ? "complete"
             : status == MFATask.MFATaskStatus.FAILED ? "failed" : "stopped",
-            needsFailureMessage && string.IsNullOrWhiteSpace(viewModel?.PcrRunSummary) ? failureMessage : null);
+            needsFailureMessage ? failureMessage : null, noticeRun);
         // Finish this run's diagnostics before another run can replace the log.
         EndTaskRun(feedbackRun, completedAxisDevice);
     }
@@ -4826,7 +4838,8 @@ public class MaaProcessor
         }
         else
         {
-            ToastHelper.Error(LangKeys.StoppingFailed.ToLocalization());
+            if (!MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled)
+                ToastHelper.Error(LangKeys.StoppingFailed.ToLocalization());
         }
         if (isUpdateRelated)
         {
@@ -4850,7 +4863,10 @@ public class MaaProcessor
             var failureMessage = MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled
                 ? "运行未完成，已停止。请查看上方 PCR 结果摘要。"
                 : LangKeys.TaskFailed.ToLocalization();
-            ToastHelper.Info(failureMessage);
+            // In PCR mode the unified task notice owns the popup; the log, external
+            // notification and after-task action keep their behavior.
+            if (!MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled)
+                ToastHelper.Info(failureMessage);
             AddLog(failureMessage, (IBrush?)null, useMarkdown: false);
             ExternalNotificationHelper.ExternalNotificationAsync(Instances.ExternalNotificationSettingsUserControlModel.EnabledCustom
                 ? Instances.ExternalNotificationSettingsUserControlModel.CustomFailureText
@@ -4866,7 +4882,8 @@ public class MaaProcessor
                 Task.Delay(400).ContinueWith(_ =>
                 {
 
-                    ToastHelper.Info(LangKeys.TaskStopped.ToLocalization());
+                    if (!MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled)
+                        ToastHelper.Info(LangKeys.TaskStopped.ToLocalization());
                     AddLogByKey(LangKeys.TaskAbandoned, (IBrush?)null);
                 });
             });
@@ -4878,15 +4895,18 @@ public class MaaProcessor
                 var list = _tempTasks.Count > 0 ? _tempTasks : ViewModel?.TaskItemViewModels.ToList() ?? new List<DragItemViewModel>();
                 list.Where(t => t.IsCheckedWithNull == null && !t.IsTaskSupported).ToList().ForEach(d => d.IsCheckedWithNull = false);
 
-                if (_startTime != null)
+                if (!MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled)
                 {
-                    var elapsedTime = DateTime.Now - (DateTime)_startTime;
-                    ToastNotification.Show(LangKeys.TaskCompleted.ToLocalization(), LangKeys.TaskAllCompletedWithTime.ToLocalizationFormatted(false, ((int)elapsedTime.TotalHours).ToString(),
-                        ((int)elapsedTime.TotalMinutes % 60).ToString(), ((int)elapsedTime.TotalSeconds % 60).ToString()));
-                }
-                else
-                {
-                    ToastNotification.Show(LangKeys.TaskCompleted.ToLocalization());
+                    if (_startTime != null)
+                    {
+                        var elapsedTime = DateTime.Now - (DateTime)_startTime;
+                        ToastNotification.Show(LangKeys.TaskCompleted.ToLocalization(), LangKeys.TaskAllCompletedWithTime.ToLocalizationFormatted(false, ((int)elapsedTime.TotalHours).ToString(),
+                            ((int)elapsedTime.TotalMinutes % 60).ToString(), ((int)elapsedTime.TotalSeconds % 60).ToString()));
+                    }
+                    else
+                    {
+                        ToastNotification.Show(LangKeys.TaskCompleted.ToLocalization());
+                    }
                 }
             }
 
@@ -5010,7 +5030,8 @@ public class MaaProcessor
     private void HandleStopException(Exception ex)
     {
         LoggerHelper.Error($"停止操作失败：{ex.Message}");
-        ToastHelper.Error(LangKeys.StoppingFailed.ToLocalization());
+        if (!MFAAvalonia.Pcr.PcrAlphaPolicy.Enabled)
+            ToastHelper.Error(LangKeys.StoppingFailed.ToLocalization());
     }
 
     #endregion

@@ -174,7 +174,9 @@ public static partial class PcrAlphaOwner
             pendingStart = attempt = new PendingStart(vm.Processor);
         }
         var feedbackRun = vm.BeginPcrRunFeedback();
+        var noticeRun = vm.CurrentPcrNoticeRun;
         var handedToProcessor = false;
+        var stopped = false;
         try
         {
             // The axis profile ships one confirmed five-unit plan. This pre-check only
@@ -359,6 +361,9 @@ public static partial class PcrAlphaOwner
         {
             PcrFormalPreflight.Trace("owner_refused", new JObject { ["error"] = ex.Message });
             var canceled = ex is OperationCanceledException && attempt.Cancel.IsCancellationRequested;
+            // A user stop while startup is validating is a manual stop, not a refusal;
+            // read the cancellation before Revoke cancels this pending attempt itself.
+            stopped = canceled || attempt.Cancel.IsCancellationRequested;
             Revoke();
             var message = "PCR Alpha 拒绝启动：" + ex.Message;
             if (canceled)
@@ -377,7 +382,7 @@ public static partial class PcrAlphaOwner
         finally
         {
             lock (Gate) { pendingStart = null; prompting = 0; }
-            if (!handedToProcessor) { vm.IsRunning = false; vm.FinishPlayerLog("not_started"); }
+            if (!handedToProcessor) { vm.IsRunning = false; vm.FinishPlayerLog(stopped ? "stopped" : "not_started", noticeRun); }
             attempt.Cancel.Dispose();
             PcrFormalPreflight.Trace("owner_finally");
         }

@@ -697,9 +697,11 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
             catch (Exception ex)
             {
                 var feedbackRun = BeginPcrRunFeedback();
+                var noticeRun = CurrentPcrNoticeRun;
                 var message = (IsAxisProfile ? "打轴器拒绝启动：" : "PCR Agent 拒绝启动：") + ex.Message;
                 ShowPcrStartError(feedbackRun, message);
                 Processor.AddLog(message, (Avalonia.Media.IBrush?)null);
+                FinishPlayerLogWithSummary("not_started", message, noticeRun);
                 return;
             }
         }
@@ -740,10 +742,12 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
                 // A pending Owner Start owns its cleanup: rethrow so its failure path can
                 // revoke the attempt instead of leaving a half-created owner behind.
                 if (MFAAvalonia.Pcr.PcrAlphaOwner.HasActivePlanningBoundary) throw;
+                var feedbackRun = BeginPcrRunFeedback();
+                var noticeRun = CurrentPcrNoticeRun;
                 var message = "打轴器拒绝启动：" + ex.Message;
-                PcrStartError = message;
-                ToastHelper.Warn(LangKeys.CannotStart.ToLocalization(), message);
+                ShowPcrStartError(feedbackRun, message);
                 Processor.AddLog(message, (Avalonia.Media.IBrush?)null);
+                FinishPlayerLogWithSummary("not_started", message, noticeRun);
                 return;
             }
         }
@@ -1534,6 +1538,16 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     internal void HideLabyrinthCredentials() => _labyrinthSettings?.HideCredentials();
 
     private long _pcrFeedbackRun;
+    // Notice tokens are globally unique so two views never share the static notice
+    // slot; the per-view feedback run still scopes the queued UI updates.
+    private static long s_pcrNoticeRun;
+    private long _pcrNoticeRun;
+    // Authoritative child result, written when the output is parsed rather than when
+    // the queued UI update runs. It is keyed by the notice token of its own run so a
+    // late finish can never consume a newer run's token or read its summary.
+    private sealed record PcrResultSnapshot(string Summary, long NoticeRun);
+    private static readonly object PcrResultGate = new();
+    private PcrResultSnapshot? _pcrResultSnapshot;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PcrHasRunSummary), nameof(PcrHasDetails))]
     private string _pcrRunSummary = "";
@@ -1550,8 +1564,12 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
     {
         InvalidateAxisAdbStatus();
         var run = Interlocked.Increment(ref _pcrFeedbackRun);
+        var noticeRun = Interlocked.Increment(ref s_pcrNoticeRun);
+        Volatile.Write(ref _pcrNoticeRun, noticeRun);
+        lock (PcrResultGate) _pcrResultSnapshot = null;
         PcrRunSummary = "";
         PcrStartError = "";
+        PcrTaskNotice.Arm(noticeRun, PlayerLogFunction);
         if (CurrentDevice is AdbDeviceInfo) PcrDiscoveryStatus = PcrAdbSelectedStatus;
         BeginPlayerLog();
         return run;
@@ -1578,6 +1596,15 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
         }
         catch (JsonException) { return; }
         if (string.IsNullOrWhiteSpace(summary)) return;
+        // Publish the child result before queueing the UI update so a background
+        // completion still sees the summary of its own run.
+        if (run != Interlocked.Read(ref _pcrFeedbackRun) || Volatile.Read(ref _isDisposed) != 0) return;
+        var noticeRun = Volatile.Read(ref _pcrNoticeRun);
+        lock (PcrResultGate)
+        {
+            if (Interlocked.Read(ref _pcrFeedbackRun) != run || Volatile.Read(ref _pcrNoticeRun) != noticeRun) return;
+            _pcrResultSnapshot = new(summary, noticeRun);
+        }
         // A previous child's queued UI update must not replace a newer run's result.
         Dispatcher.UIThread.Post(() => {
             if (run == Interlocked.Read(ref _pcrFeedbackRun) && Volatile.Read(ref _isDisposed) == 0)

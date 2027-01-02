@@ -15,6 +15,7 @@ public partial class TaskQueueViewModel
     private bool pcrCleanupPending;
     private PcrPlayerRunLog? playerLog;
     internal long CurrentPcrFeedbackRun => Interlocked.Read(ref _pcrFeedbackRun);
+    internal long CurrentPcrNoticeRun => Volatile.Read(ref _pcrNoticeRun);
     internal string PlayerLogFunction => IsLabyrinthProfile ? "labyrinth" : IsAgentProfile ? "clan" : IsAxisProfile ? "axis" : "daily";
     internal PcrPlayerRunLog? PlayerLog
     {
@@ -29,6 +30,9 @@ public partial class TaskQueueViewModel
     public bool CanExportPlayerLog => !PcrTargetBusy && !PcrCleanupPending && (!IsRunning || PcrHasStartError) && PlayerLog != null;
     internal void BeginPlayerLog(string message = "已请求开始，正在校验当前功能和运行资源…", string source = "task")
     {
+        // Connection diagnostics also increment the feedback run without starting a
+        // task; they must not keep a previous run's authoritative result.
+        lock (PcrResultGate) _pcrResultSnapshot = null;
         try
         {
             if (playerLog is { IsFinished: false }) playerLog.Finish("stopped");
@@ -62,11 +66,11 @@ public partial class TaskQueueViewModel
         try
         {
             // The axis runner paused the battle and left it to the player. Keep the
-            // reason in the log panel and raise one non-blocking toast for it.
+            // reason in the log panel and hand it to the unified field notice.
             if (playerLog.ReceiveNotice(message) is { } notice)
             {
                 AddPlayerLogRow(notice.Text, run);
-                ShowPlayerNoticeToast(notice.Level, notice.Text);
+                PcrTaskNotice.Field(Volatile.Read(ref _pcrNoticeRun), notice.Level, notice.Text);
                 return;
             }
             var text = playerLog.Receive(message);
@@ -74,39 +78,46 @@ public partial class TaskQueueViewModel
         }
         catch { /* Keep the execution protocol independent of logging. */ }
     }
-    // SukiUI toasts need the live application; checks replace this sink to prove the
-    // notice decision without a window. Display-only: a toast failure is swallowed.
-    private static Action<string, string>? playerNoticeToast = null;
-    private static void ShowPlayerNoticeToast(string level, string text)
-    {
-        try
-        {
-            if (playerNoticeToast is { } toast)
-            {
-                toast(level, text);
-                return;
-            }
-            // A paused battle needs a dismissal, not a toast that fades after 3 seconds.
-            switch (level)
-            {
-                case "error": ToastHelper.Error("打轴器通知", text, -1); break;
-                case "info": ToastHelper.Info("打轴器通知", text, -1); break;
-                default: ToastHelper.Warn("打轴器通知", text, -1); break;
-            }
-        }
-        catch { /* Display-only: a toast failure never changes execution. */ }
-    }
-    internal void FinishPlayerLog(string outcome) => FinishPlayerLogWithSummary(outcome, null);
+    internal void FinishPlayerLog(string outcome, long? noticeRun = null) => FinishPlayerLogWithSummary(outcome, null, noticeRun);
 
-    internal void FinishPlayerLogWithSummary(string outcome, string? summary)
+    // The text the user sees in the notice and that the exported record keeps.
+    // The child result is written when output is parsed, so a run finished on a
+    // background thread still reads its own summary instead of waiting for the UI.
+    internal string? PcrBusinessSummary(string? explicitSummary, long? noticeRun = null)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitSummary)) return explicitSummary;
+        var current = Volatile.Read(ref _pcrNoticeRun);
+        var token = noticeRun ?? current;
+        if (token == current)
+        {
+            var startError = PcrStartError;
+            // A new run may have started while the field was being read.
+            if (!string.IsNullOrWhiteSpace(startError) && Volatile.Read(ref _pcrNoticeRun) == token) return startError;
+        }
+        lock (PcrResultGate)
+        {
+            if (_pcrResultSnapshot is { } snapshot && snapshot.NoticeRun == token
+                && !string.IsNullOrWhiteSpace(snapshot.Summary)) return snapshot.Summary;
+        }
+        if (token == current)
+        {
+            var runSummary = PcrRunSummary;
+            if (!string.IsNullOrWhiteSpace(runSummary) && Volatile.Read(ref _pcrNoticeRun) == token) return runSummary;
+        }
+        return null;
+    }
+
+    internal void FinishPlayerLogWithSummary(string outcome, string? summary, long? noticeRun = null)
     {
         var endMessage = outcome switch { "complete" => "本次任务已结束，执行资源已释放。",
             "cleanup_unconfirmed" => "执行资源退出尚未确认，原记录已保留。",
             "not_started" => "本次没有进入任务执行，请查看校验或启动原因。",
             _ => "本次任务已停止，执行资源已释放。" };
+        var token = noticeRun ?? Volatile.Read(ref _pcrNoticeRun);
+        var businessSummary = PcrBusinessSummary(summary, token);
         AddPcrLiveLog(endMessage);
-        if (string.IsNullOrWhiteSpace(summary)) summary = string.IsNullOrWhiteSpace(PcrStartError) ? PcrRunSummary : PcrStartError;
-        try { playerLog?.Finish(outcome, string.IsNullOrWhiteSpace(summary) ? endMessage : summary); } catch { }
+        try { PcrTaskNotice.Finish(token, PlayerLogFunction, outcome, businessSummary); } catch { }
+        try { playerLog?.Finish(outcome, string.IsNullOrWhiteSpace(businessSummary) ? endMessage : businessSummary); } catch { }
     }
     partial void OnPcrStartErrorChanged(string value)
     {

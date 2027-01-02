@@ -245,9 +245,11 @@ internal static class PcrLabyrinthOwner
         Run run;
         JObject request;
         long feedbackRun;
+        long noticeRun;
         lock (PcrProfileRunGate.StartGate) {
             if (PcrProfileRunGate.Busy || !vm.CanEditPcrTarget) return;
             feedbackRun=vm.BeginPcrRunFeedback();
+            noticeRun=vm.CurrentPcrNoticeRun;
             // 从点击开始就记：启动阶段失败也要在面板上有据可查。
             Trace(vm,$"—— 本次开始 {DateTime.Now:MM-dd HH:mm} ——");
             Trace(vm,"已请求开始，正在校验黎明界配置与运行资源…");
@@ -271,7 +273,7 @@ internal static class PcrLabyrinthOwner
             } catch (Exception ex) {
                 vm.LabyrinthSettings.Status=ex.Message;
                 vm.ShowPcrStartError(feedbackRun,"本次未能开始："+ex.Message);
-                vm.FinishPlayerLog("not_started");
+                vm.FinishPlayerLog("not_started", noticeRun);
                 vm.Processor.AddLog(ex.Message,(IBrush?)null);
                 return;
             }
@@ -282,8 +284,10 @@ internal static class PcrLabyrinthOwner
             : "使用账号密码登录并读取完整地图。");
         var cancelled=false;
         var startupTimedOut=false;
+        var runTimedOut=false;
         var finished=false;
         var terminalOutcome="stopped";
+        string? terminalSummary=null;
         using var timeout=new CancellationTokenSource(TimeSpan.FromHours(24));
         using var startup=new CancellationTokenSource(TimeSpan.FromSeconds(30));
         using var cancel=CancellationTokenSource.CreateLinkedTokenSource(run.Cancel.Token,timeout.Token,startup.Token);
@@ -485,11 +489,17 @@ internal static class PcrLabyrinthOwner
                     var reason=smartHint is null ? StatusFor(outcome) : $"{smartHint}（原因代码：{outcome}）";
                     if (outcome is "complete" or "legacy_idle_confirmed" or "legacy_no_pending") Trace(vm,reason);
                     else vm.ShowPcrStartError(feedbackRun,reason);
+                    terminalSummary = outcome switch {
+                        "complete" => lastLogged,
+                        "legacy_idle_confirmed" or "legacy_no_pending" => "旧局核对结束。",
+                        "stopped" => null,
+                        _ => reason };
                     break; // Terminal receipt; the owned Job closes descendant pipes in finally.
                 }
             }
         } catch (OperationCanceledException) {
             startupTimedOut=startup.IsCancellationRequested && !run.Cancel.IsCancellationRequested;
+            runTimedOut=timeout.IsCancellationRequested && !run.Cancel.IsCancellationRequested && !startup.IsCancellationRequested;
             if (startupTimedOut) RecordStartupFailure("startup_timeout");
             TrackStartup(null);
             cancelled=true;
@@ -497,8 +507,12 @@ internal static class PcrLabyrinthOwner
             var waiting=vm.LabyrinthSettings.Progress.TrimEnd('…');
             vm.LabyrinthSettings.Progress="已请求停止；正在回收执行组件…";
             Trace(vm,vm.LabyrinthSettings.Progress);
-            vm.LabyrinthSettings.Status=startupTimedOut ? waiting+"等待超时，本次已停止。" : "已停止本次任务。";
-            if (startupTimedOut) vm.ShowPcrStartError(feedbackRun,vm.LabyrinthSettings.Status);
+            vm.LabyrinthSettings.Status=startupTimedOut ? waiting+"等待超时，本次已停止。"
+                : runTimedOut ? "本次任务运行超过 24 小时上限，已停止。" : "已停止本次任务。";
+            if (startupTimedOut || runTimedOut) {
+                vm.ShowPcrStartError(feedbackRun,vm.LabyrinthSettings.Status);
+                terminalSummary=vm.LabyrinthSettings.Status;
+            }
             else Trace(vm,vm.LabyrinthSettings.Status);
             if (run.Child is { Exited: false }) {
                 try {
@@ -514,10 +528,16 @@ internal static class PcrLabyrinthOwner
                 } catch { /* The private Job enforces final exit below. */ }
             }
         } catch (Exception ex) {
+            // Only a user stop is an explicit stop; an unexpected exception, invalid
+            // message or missing result is an interrupted run with its reason. An
+            // exception also overrides a receipt that already claimed success.
+            if (terminalOutcome is "stopped" or "complete" or "legacy_idle_confirmed" or "legacy_no_pending")
+                terminalOutcome="failed";
             // Local construction failures contain no credentials. The child's
             // network errors are intentionally never interpolated into UI logs.
             vm.LabyrinthSettings.Status=ex is IOException ? "黎明界组件通信失败，请核对运行记录。" : ex.Message;
             vm.ShowPcrStartError(feedbackRun,vm.LabyrinthSettings.Status);
+            terminalSummary=vm.LabyrinthSettings.Status;
         } finally {
             try {
             TrackStartup(null);
@@ -532,6 +552,7 @@ internal static class PcrLabyrinthOwner
             } catch {
                 vm.LabyrinthSettings.Status="执行组件退出尚未确认，请退出 Maa PCR 后重新打开。原记录会保留，下次开始时会核对旧局状态。";
                 vm.ShowPcrStartError(feedbackRun,vm.LabyrinthSettings.Status);
+                terminalSummary=vm.LabyrinthSettings.Status;
             }
             if (released) {
                 if (cancelled) vm.LabyrinthSettings.Progress="本次任务已停止。";
@@ -547,8 +568,9 @@ internal static class PcrLabyrinthOwner
             }
             vm.Processor.AddLog(vm.LabyrinthSettings.Status,(IBrush?)null);
             vm.PcrCleanupPending=false;
-            vm.FinishPlayerLog(!released ? "cleanup_unconfirmed" : startupTimedOut ? "startup_timeout"
-                : cancelled ? "stopped" : terminalOutcome);
+            vm.FinishPlayerLogWithSummary(!released ? "cleanup_unconfirmed" : startupTimedOut ? "startup_timeout"
+                : runTimedOut ? "failed"
+                : cancelled ? "stopped" : terminalOutcome, terminalSummary, noticeRun);
             } finally { run.Completion.TrySetResult(); }
         }
         if (released && finished && !cancelled)
