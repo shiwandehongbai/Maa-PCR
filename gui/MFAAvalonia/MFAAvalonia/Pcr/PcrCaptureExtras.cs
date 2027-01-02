@@ -4,7 +4,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 
@@ -161,23 +165,128 @@ internal static class PcrCaptureExtras
     {
         // Do not launch a binary from an unrelated shell/ directory. A new
         // manager build needs a valid signature from the same NetEase publisher.
+        // Both checks run in-process: no PowerShell child process is started, so
+        // verification is not subject to PowerShell start-up/module-loading time
+        // or a fixed child-process timeout.
         const string pinned = "E327B464CCE9E4D3378FD311211C4F894A8C29CA99AF69F8EABD9AD6852BA1A1";
         const string failure = "无法验证 MuMuManager.exe 的发布者，请检查 MuMu 安装或选择 ADB 截图。";
         using var stream = File.OpenRead(manager);
         if (stream.Length > 128 * 1024 * 1024) throw new InvalidOperationException(failure);
         var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
         if (hash == pinned) return;
-        const string check = """
-            $env:PSModulePath = "$PSHOME\Modules"
-            $s = Get-AuthenticodeSignature -LiteralPath $env:PCR_MUMU_COMPONENT
-            if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "(?:^|, )SERIALNUMBER=91330000788831167A(?:,|$)") { exit 1 }
-            (Get-FileHash -LiteralPath $env:PCR_MUMU_COMPONENT -Algorithm SHA256).Hash
-            """;
-        var powershell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
-        var output = ReadManagerOutput(powershell, ["-NoProfile", "-NonInteractive", "-Command", check],
-            Encoding.UTF8, failure, failure, failure, manager);
-        if (!string.Equals(hash, output.Trim(), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException(failure);
+        if (!IsTrustedNetEaseAuthenticode(manager)) throw new InvalidOperationException(failure);
+    }
+
+    private const string PublisherSerialNumber = "91330000788831167A";
+
+    private static readonly Regex PublisherSubject = new(
+        @"(?:^|, )SERIALNUMBER=" + PublisherSerialNumber + @"(?:,|$)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private const uint WinTrustUiNone = 2;
+    private const uint WinTrustChoiceFile = 1;
+    private const uint WinTrustStateActionVerify = 1;
+    private const uint WinTrustStateActionClose = 2;
+    // WTD_REVOKE_NONE | WTD_CACHE_ONLY_URL_RETRIEVAL | WTD_DISABLE_MD2_MD4:
+    // verify offline so start-up never blocks on network revocation retrieval.
+    private const uint WinTrustProvFlags = 0x10 | 0x1000 | 0x2000;
+    private static readonly Guid WinTrustActionGenericVerifyV2 = new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WinTrustFileInfo
+    {
+        public uint cbStruct;
+        public IntPtr pcwszFilePath;
+        public IntPtr hFile;
+        public IntPtr pgKnownSubject;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WinTrustData
+    {
+        public uint cbStruct;
+        public IntPtr pPolicyCallbackData;
+        public IntPtr pSIPClientData;
+        public uint dwUIChoice;
+        public uint fdwRevocationChecks;
+        public uint dwUnionChoice;
+        public IntPtr pFile;
+        public uint dwStateAction;
+        public IntPtr hWVTStateData;
+        public IntPtr pwszURLReference;
+        public uint dwProvFlags;
+        public uint dwUIContext;
+        public IntPtr pSignatureSettings;
+    }
+
+    [DllImport("wintrust.dll", ExactSpelling = true, CharSet = CharSet.Unicode, PreserveSig = true)]
+    private static extern int WinVerifyTrust(IntPtr hwnd, [MarshalAs(UnmanagedType.LPStruct)] Guid pgActionID,
+        ref WinTrustData pWVTData);
+
+    // Verify the Authenticode signature and signer in-process. WinVerifyTrust
+    // checks the signature and certificate chain; the signer certificate must
+    // then carry NetEase's organization serial number.
+    internal static bool IsTrustedNetEaseAuthenticode(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            if (!VerifyAuthenticodeSignature(path)) return false;
+#pragma warning disable SYSLIB0057 // No X509CertificateLoader API extracts the signer of a signed PE file.
+            var certificate = X509Certificate.CreateFromSignedFile(path);
+#pragma warning restore SYSLIB0057
+            return PublisherSubject.IsMatch(certificate.Subject ?? string.Empty);
+        }
+        catch (Exception ex) when (ex is CryptographicException or IOException or UnauthorizedAccessException
+            or PlatformNotSupportedException or DllNotFoundException or EntryPointNotFoundException)
+        {
+            return false;
+        }
+    }
+
+    private static bool VerifyAuthenticodeSignature(string path)
+    {
+        var action = WinTrustActionGenericVerifyV2;
+        IntPtr pathPointer = IntPtr.Zero;
+        IntPtr fileInfoPointer = IntPtr.Zero;
+        var data = new WinTrustData();
+        var verifyStarted = false;
+        try
+        {
+            pathPointer = Marshal.StringToHGlobalUni(path);
+            fileInfoPointer = Marshal.AllocHGlobal(Marshal.SizeOf<WinTrustFileInfo>());
+            var fileInfo = new WinTrustFileInfo
+            {
+                cbStruct = (uint)Marshal.SizeOf<WinTrustFileInfo>(),
+                pcwszFilePath = pathPointer,
+                hFile = IntPtr.Zero,
+                pgKnownSubject = IntPtr.Zero
+            };
+            Marshal.StructureToPtr(fileInfo, fileInfoPointer, false);
+            data = new WinTrustData
+            {
+                cbStruct = (uint)Marshal.SizeOf<WinTrustData>(),
+                dwUIChoice = WinTrustUiNone,
+                fdwRevocationChecks = 0,
+                dwUnionChoice = WinTrustChoiceFile,
+                pFile = fileInfoPointer,
+                dwStateAction = WinTrustStateActionVerify,
+                dwProvFlags = WinTrustProvFlags
+            };
+            verifyStarted = true;
+            return WinVerifyTrust(IntPtr.Zero, action, ref data) == 0;
+        }
+        finally
+        {
+            if (verifyStarted)
+            {
+                data.dwStateAction = WinTrustStateActionClose;
+                try { WinVerifyTrust(IntPtr.Zero, action, ref data); }
+                catch { }
+            }
+            if (fileInfoPointer != IntPtr.Zero) Marshal.FreeHGlobal(fileInfoPointer);
+            if (pathPointer != IntPtr.Zero) Marshal.FreeHGlobal(pathPointer);
+        }
     }
 
     private static JObject MuMuInventory(string manager)
@@ -202,8 +311,7 @@ internal static class PcrCaptureExtras
     // awaited, so a child that keeps its pipes open (or hangs) is killed when the
     // bound expires. The GUI owner waits for this work off the UI thread.
     private static string ReadManagerOutput(string executable, IReadOnlyList<string> arguments,
-        Encoding? stdoutEncoding, string startFailureMessage, string timeoutMessage, string resultFailureMessage,
-        string? component = null)
+        Encoding? stdoutEncoding, string startFailureMessage, string timeoutMessage, string resultFailureMessage)
     {
         var info = new ProcessStartInfo(executable)
         {
@@ -211,7 +319,6 @@ internal static class PcrCaptureExtras
             CreateNoWindow = true, StandardOutputEncoding = stdoutEncoding ?? Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8
         };
-        if (component != null) info.Environment["PCR_MUMU_COMPONENT"] = component;
         foreach (var argument in arguments) info.ArgumentList.Add(argument);
         using var process = Process.Start(info)
             ?? throw new InvalidOperationException(startFailureMessage);

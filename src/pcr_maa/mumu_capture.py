@@ -5,9 +5,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
+import uuid
 
 
 _MANAGER = 'e327b464cce9e4d3378fd311211c4f894a8c29ca99af69f8eabd9ad6852ba1a1'
@@ -141,6 +143,163 @@ def probe(request):
 
 
 _PRIMARY_RENDERER = '5ca4b973003675de880f9bb8fc16a5568697ed8068718835267a15a8c2f8e977'
+_PUBLISHER_PATTERN = r'(?:^|, )SERIALNUMBER=91330000788831167A(?:,|$)'
+
+
+class _CryptDataBlob(ct.Structure):
+    _fields_ = [('cbData', ct.c_uint32), ('pbData', ct.c_void_p)]
+
+
+class _CertAlgorithmIdentifier(ct.Structure):
+    _fields_ = [('pszObjId', ct.c_char_p), ('Parameters', _CryptDataBlob)]
+
+
+class _FileTime(ct.Structure):
+    _fields_ = [('dwLowDateTime', ct.c_uint32), ('dwHighDateTime', ct.c_uint32)]
+
+
+class _CertInfoPrefix(ct.Structure):
+    _fields_ = [
+        ('dwVersion', ct.c_uint32),
+        ('SerialNumber', _CryptDataBlob),
+        ('SignatureAlgorithm', _CertAlgorithmIdentifier),
+        ('Issuer', _CryptDataBlob),
+        ('NotBefore', _FileTime),
+        ('NotAfter', _FileTime),
+        ('Subject', _CryptDataBlob),
+    ]
+
+
+class _CertContext(ct.Structure):
+    _fields_ = [
+        ('dwCertEncodingType', ct.c_uint32),
+        ('pbCertEncoded', ct.c_void_p),
+        ('cbCertEncoded', ct.c_uint32),
+        ('pCertInfo', ct.POINTER(_CertInfoPrefix)),
+        ('hCertStore', ct.c_void_p),
+    ]
+
+
+class _WinTrustFileInfo(ct.Structure):
+    _fields_ = [
+        ('cbStruct', ct.c_uint32),
+        ('pcwszFilePath', ct.c_wchar_p),
+        ('hFile', ct.c_void_p),
+        ('pgKnownSubject', ct.c_void_p),
+    ]
+
+
+class _WinTrustData(ct.Structure):
+    _fields_ = [
+        ('cbStruct', ct.c_uint32),
+        ('pPolicyCallbackData', ct.c_void_p),
+        ('pSIPClientData', ct.c_void_p),
+        ('dwUIChoice', ct.c_uint32),
+        ('fdwRevocationChecks', ct.c_uint32),
+        ('dwUnionChoice', ct.c_uint32),
+        ('pFile', ct.c_void_p),
+        ('dwStateAction', ct.c_uint32),
+        ('hWVTStateData', ct.c_void_p),
+        ('pwszURLReference', ct.c_wchar_p),
+        ('dwProvFlags', ct.c_uint32),
+        ('dwUIContext', ct.c_uint32),
+        ('pSignatureSettings', ct.c_void_p),
+    ]
+
+
+def _authenticode_signer(path):
+    """Return the Authenticode signer Subject of a Windows PE file, or raise ValueError.
+
+    Verification is in-process: no PowerShell child process, module loading,
+    environment or timeout is involved. WinVerifyTrust checks the signature and
+    chain with cache-only retrieval (no network revocation lookup), then
+    CMSG_SIGNER_ONLY_FLAG returns the actual signer certificate without a
+    second verification so the publisher serial is checked on that certificate.
+    """
+    if sys.platform != 'win32' or ct.sizeof(ct.c_void_p) != 8:
+        raise ValueError('Unknown MuMu binary')
+    try:
+        wintrust = ct.WinDLL('wintrust', use_last_error=True)
+        crypt32 = ct.WinDLL('crypt32', use_last_error=True)
+    except OSError:
+        raise ValueError('Unknown MuMu binary') from None
+    wintrust.WinVerifyTrust.argtypes = (ct.c_void_p, ct.c_void_p, ct.POINTER(_WinTrustData))
+    wintrust.WinVerifyTrust.restype = ct.c_long
+    crypt32.CryptQueryObject.argtypes = (
+        ct.c_uint32, ct.c_wchar_p, ct.c_uint32, ct.c_uint32, ct.c_uint32,
+        ct.POINTER(ct.c_uint32), ct.POINTER(ct.c_uint32), ct.POINTER(ct.c_uint32),
+        ct.POINTER(ct.c_void_p), ct.POINTER(ct.c_void_p), ct.POINTER(ct.c_void_p))
+    crypt32.CryptQueryObject.restype = ct.c_int
+    crypt32.CryptMsgGetAndVerifySigner.argtypes = (
+        ct.c_void_p, ct.c_uint32, ct.c_void_p, ct.c_uint32,
+        ct.POINTER(ct.c_void_p), ct.POINTER(ct.c_uint32))
+    crypt32.CryptMsgGetAndVerifySigner.restype = ct.c_int
+    crypt32.CryptMsgClose.argtypes = (ct.c_void_p,)
+    crypt32.CertCloseStore.argtypes = (ct.c_void_p, ct.c_uint32)
+    crypt32.CertFreeCertificateContext.argtypes = (ct.c_void_p,)
+    crypt32.CertNameToStrW.argtypes = (
+        ct.c_uint32, ct.POINTER(_CryptDataBlob), ct.c_uint32, ct.c_wchar_p, ct.c_uint32)
+    crypt32.CertNameToStrW.restype = ct.c_uint32
+
+    action = (ct.c_ubyte * 16).from_buffer_copy(
+        uuid.UUID('00AAC56B-CD44-11d0-8CC2-00C04FC295EE').bytes_le)
+    file_info = _WinTrustFileInfo()
+    file_info.cbStruct = ct.sizeof(_WinTrustFileInfo)
+    file_info.pcwszFilePath = str(path)
+    data = _WinTrustData()
+    data.cbStruct = ct.sizeof(_WinTrustData)
+    data.dwUIChoice = 2           # WTD_UI_NONE
+    data.fdwRevocationChecks = 0  # WTD_REVOKE_NONE
+    data.dwUnionChoice = 1        # WTD_CHOICE_FILE
+    data.pFile = ct.addressof(file_info)
+    data.dwStateAction = 1        # WTD_STATEACTION_VERIFY
+    data.dwProvFlags = 0x10 | 0x1000 | 0x2000  # WTD_REVOKE_NONE | CACHE_ONLY_URL_RETRIEVAL | DISABLE_MD2_MD4
+    try:
+        status = wintrust.WinVerifyTrust(None, ct.byref(action), ct.byref(data))
+    finally:
+        data.dwStateAction = 2    # WTD_STATEACTION_CLOSE
+        try:
+            wintrust.WinVerifyTrust(None, ct.byref(action), ct.byref(data))
+        except OSError:
+            pass
+    if status != 0:
+        raise ValueError('Unknown MuMu binary')
+
+    encoding = ct.c_uint32()
+    content_type = ct.c_uint32()
+    format_type = ct.c_uint32()
+    store = ct.c_void_p()
+    message = ct.c_void_p()
+    try:
+        if not crypt32.CryptQueryObject(
+                1, str(path), 0x400, 0x2, 0,  # CERT_QUERY_OBJECT_FILE, PKCS7_SIGNED_EMBED, BINARY
+                ct.byref(encoding), ct.byref(content_type), ct.byref(format_type),
+                ct.byref(store), ct.byref(message), None):
+            raise ValueError('Unknown MuMu binary')
+        signer = ct.c_void_p()
+        signer_index = ct.c_uint32(0)
+        if not crypt32.CryptMsgGetAndVerifySigner(
+                message, 0, None, 0x2, ct.byref(signer), ct.byref(signer_index)) or not signer.value:
+            raise ValueError('Unknown MuMu binary')
+        try:
+            context = ct.cast(signer, ct.POINTER(_CertContext)).contents
+            subject_blob = context.pCertInfo.contents.Subject
+            length = crypt32.CertNameToStrW(0x10001, ct.byref(subject_blob), 3, None, 0)
+            if length <= 1:
+                raise ValueError('Unknown MuMu binary')
+            buffer = ct.create_unicode_buffer(length)
+            written = crypt32.CertNameToStrW(0x10001, ct.byref(subject_blob), 3, buffer, length)
+            if written <= 1 or not buffer.value:
+                raise ValueError('Unknown MuMu binary')
+            return buffer.value
+        finally:
+            if signer.value:
+                crypt32.CertFreeCertificateContext(signer)
+    finally:
+        if message.value:
+            crypt32.CryptMsgClose(message)
+        if store.value:
+            crypt32.CertCloseStore(store, 0)
 
 
 def _trusted_component(path, known_digests):
@@ -152,23 +311,13 @@ def _trusted_component(path, known_digests):
         digest = hashlib.file_digest(source, 'sha256').hexdigest()
     if digest in known_digests:
         return path
-    # Pass the path as data. Do not execute a manager, or load a DLL, on name alone.
-    system = ct.create_unicode_buffer(260)
-    size = ct.windll.kernel32.GetSystemDirectoryW(system, len(system))
-    if not 0 < size < len(system):
-        raise ValueError('Windows system directory unavailable')
-    powershell = Path(system.value) / 'WindowsPowerShell/v1.0/powershell.exe'
-    verification = (
-        r'$env:PSModulePath = "$PSHOME\Modules"; '
-        '$s = Get-AuthenticodeSignature -LiteralPath $env:PCR_MUMU_COMPONENT; '
-        'if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch '
-        '"(?:^|, )SERIALNUMBER=91330000788831167A(?:,|$)") { exit 1 }; '
-        '(Get-FileHash -LiteralPath $env:PCR_MUMU_COMPONENT -Algorithm SHA256).Hash')
-    result = subprocess.run(
-        [str(powershell), '-NoProfile', '-NonInteractive', '-Command', verification],
-        env={**os.environ, 'PCR_MUMU_COMPONENT': str(path)}, stdin=subprocess.DEVNULL,
-        timeout=6, check=True, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-    if result.stdout.strip().lower() != digest.encode('ascii') or result.stderr:
+    # Do not execute a manager, or load a DLL, on name alone. Verification runs
+    # in-process so slow PowerShell start-up can never exhaust a child timeout.
+    try:
+        subject = _authenticode_signer(path)
+    except (OSError, ValueError, ct.ArgumentError):
+        raise ValueError('Unknown MuMu binary') from None
+    if not re.search(_PUBLISHER_PATTERN, subject, re.IGNORECASE):
         raise ValueError('Unknown MuMu binary')
     return path
 

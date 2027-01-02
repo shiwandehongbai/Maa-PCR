@@ -1,4 +1,4 @@
-"""No emulator, subprocess or native library is used by these contract tests."""
+"""No emulator or subprocess is used by these contract tests."""
 from ctypes import c_ubyte
 import hashlib
 import json
@@ -137,46 +137,50 @@ def test_other_adb_or_probe_error_preserves_adb(local, monkeypatch):
 
 
 @pytest.mark.skipif(capture.sys.platform != 'win32', reason='Windows component verification')
-def test_publisher_check_uses_system_modules_only_in_its_child(tmp_path, monkeypatch):
-    directory = tmp_path.resolve() / 'system'
+def test_publisher_check_uses_native_authenticode_not_a_powershell_child(tmp_path, monkeypatch):
     component = tmp_path.resolve() / "模拟器 [1] $name's.dll"
     component.write_bytes(b'version not on the built-in list')
-    expected = hashlib.sha256(component.read_bytes()).hexdigest().encode('ascii')
+    expected = hashlib.sha256(component.read_bytes()).hexdigest()
     inherited = str(tmp_path / 'PowerShell7' / 'Modules')
     monkeypatch.setenv('PSModulePath', inherited)
+    monkeypatch.setattr(capture.subprocess, 'run',
+                        lambda *a, **kw: pytest.fail('publisher check must not spawn a child process'))
+    seen = []
 
-    def get_system_directory(buffer, size):
-        buffer.value = str(directory)
-        return len(buffer.value)
+    def signer(path):
+        seen.append(path)
+        return ('CN="NetEase (Hangzhou) Network Co., Ltd", L=杭州市, C=CN, '
+                'SERIALNUMBER=91330000788831167A, O="NetEase (Hangzhou) Network Co., Ltd"')
 
-    kernel = SimpleNamespace(GetSystemDirectoryW=get_system_directory)
-    monkeypatch.setattr(capture.ct, 'windll', SimpleNamespace(kernel32=kernel))
-    requests = []
-
-    def verify(command, **kwargs):
-        requests.append(command)
-        shell = directory / 'WindowsPowerShell/v1.0/powershell.exe'
-        assert command[:-1] == [str(shell), '-NoProfile', '-NonInteractive', '-Command']
-        script = command[-1]
-        assert script.startswith(r'$env:PSModulePath = "$PSHOME\Modules"; ')
-        assert 'Get-AuthenticodeSignature -LiteralPath $env:PCR_MUMU_COMPONENT' in script
-        assert 'Get-FileHash -LiteralPath $env:PCR_MUMU_COMPONENT' in script
-        assert str(component) not in script
-        assert kwargs['env']['PCR_MUMU_COMPONENT'] == str(component)
-        assert kwargs['check'] and kwargs['timeout'] == 6
-        return reply
-
-    monkeypatch.setattr(capture.subprocess, 'run', verify)
-    assert capture._trusted_component(component, (expected.decode('ascii'),)) == component
-    assert not requests
-    reply = SimpleNamespace(stdout=expected.upper() + b'\r\n', stderr=b'')
+    monkeypatch.setattr(capture, '_authenticode_signer', signer)
+    assert capture._trusted_component(component, (expected,)) == component
+    assert not seen  # a reviewed digest still takes the fast path without signature work
     assert capture._trusted_component(component, ()) == component
-    for reply in (SimpleNamespace(stdout=b'0' * 64, stderr=b''),
-                  SimpleNamespace(stdout=expected, stderr=b'unavailable')):
+    assert seen == [component]
+    for subject in ('CN="Other Publisher", SERIALNUMBER=91330000788831167A_SUFFIX',
+                    'CN="Other Publisher", SERIALNUMBER=91330000788831167B',
+                    'CN="Other Publisher"', ''):
+        monkeypatch.setattr(capture, '_authenticode_signer', lambda path, value=subject: value)
         with pytest.raises(ValueError, match='Unknown MuMu binary'):
             capture._trusted_component(component, ())
-    assert len(requests) == 3
+
+    def unavailable(path):
+        raise ValueError('unsigned')
+
+    monkeypatch.setattr(capture, '_authenticode_signer', unavailable)
+    with pytest.raises(ValueError, match='Unknown MuMu binary'):
+        capture._trusted_component(component, ())
     assert capture.os.environ['PSModulePath'] == inherited
+
+
+@pytest.mark.skipif(capture.sys.platform != 'win32', reason='Windows Authenticode verification')
+def test_native_authenticode_rejects_unsigned_binary(tmp_path):
+    component = tmp_path.resolve() / 'unsigned.dll'
+    component.write_bytes(b'not signed')
+    with pytest.raises(ValueError, match='Unknown MuMu binary'):
+        capture._authenticode_signer(component)
+    with pytest.raises(ValueError, match='Unknown MuMu binary'):
+        capture._trusted_component(component, ())
 
 
 def test_unverified_library_refused(tmp_path):

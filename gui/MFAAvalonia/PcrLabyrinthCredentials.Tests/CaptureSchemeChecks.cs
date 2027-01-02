@@ -172,6 +172,22 @@ internal static class CaptureSchemeChecks
             File.WriteAllBytes(mumuAdb, []);
             require(ResolveRefused(Binding(mumuAdb, "192.168.1.20:16384"), "只支持本机 MuMu"),
                 "mumu_lan_address_rejected_before_reading_the_instance_inventory");
+
+            // Publisher trust is verified in-process (Authenticode); an unsigned
+            // or non-NetEase manager must fail closed before any manager command.
+            var requireTrusted = extrasType.GetMethod("RequireTrustedManager", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var trustedAuthenticode = extrasType.GetMethod("IsTrustedNetEaseAuthenticode", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var unsignedManager = Path.Combine(fixtureRoot, "未签名 [1] $name's", "MuMuManager.exe");
+            Directory.CreateDirectory(Path.GetDirectoryName(unsignedManager)!);
+            File.WriteAllBytes(unsignedManager, [1, 2, 3]);
+            require(trustedAuthenticode.Invoke(null, [unsignedManager]) is false,
+                "unsigned_manager_is_not_trusted_authenticode");
+            var untrustedRefused = false;
+            try { requireTrusted.Invoke(null, [unsignedManager]); }
+            catch (TargetInvocationException ex) when (ex.InnerException is InvalidOperationException inner
+                && inner.Message == "无法验证 MuMuManager.exe 的发布者，请检查 MuMu 安装或选择 ADB 截图。")
+            { untrustedRefused = true; }
+            require(untrustedRefused, "untrusted_manager_fails_closed_before_start");
         }
         finally { try { Directory.Delete(fixtureRoot, true); } catch { } }
     }
