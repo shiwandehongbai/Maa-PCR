@@ -45,10 +45,13 @@ public partial class PcrPlayerSettings : ObservableObject
     [ObservableProperty] private string cloneIndex = "";
     [ObservableProperty] private string deepSlot = "";
     [ObservableProperty] private string? deepCount = "0";
+    [ObservableProperty] private bool deepSweepToLimit;
     [ObservableProperty] private string veryHardSlot = "";
     [ObservableProperty] private string? veryHardCount = "0";
+    [ObservableProperty] private bool veryHardSweepToLimit;
     [ObservableProperty] private string hardSlot = "";
     [ObservableProperty] private string? hardCount = "0";
+    [ObservableProperty] private bool hardSweepToLimit;
     [ObservableProperty] private string normalSlot = "";
     [ObservableProperty] private string? normalCount = "0";
     [ObservableProperty] private string? sanctumStage = "1";
@@ -150,9 +153,9 @@ public partial class PcrPlayerSettings : ObservableObject
     }
     private JObject Payload() => new() {
         ["mumuPath"] = MumuPath, ["sdkPath"] = SdkPath, ["index"] = InstanceIndex, ["clone"] = CloneIndex,
-        ["deepSlot"] = DeepSlot, ["deepCount"] = DeepCount,
-        ["veryHardSlot"] = VeryHardSlot, ["veryHardCount"] = VeryHardCount,
-        ["hardSlot"] = HardSlot, ["hardCount"] = HardCount,
+        ["deepSlot"] = DeepSlot, ["deepCount"] = DeepCount, ["deepSweepToLimit"] = DeepSweepToLimit,
+        ["veryHardSlot"] = VeryHardSlot, ["veryHardCount"] = VeryHardCount, ["veryHardSweepToLimit"] = VeryHardSweepToLimit,
+        ["hardSlot"] = HardSlot, ["hardCount"] = HardCount, ["hardSweepToLimit"] = HardSweepToLimit,
         ["normalSlot"] = NormalSlot, ["normalCount"] = NormalCount,
         ["sanctumStage"] = SanctumStage, ["sanctumDailyTarget"] = SanctumDailyTarget,
         ["templeStage"] = TempleStage, ["templeDailyTarget"] = TempleDailyTarget,
@@ -171,8 +174,11 @@ public partial class PcrPlayerSettings : ObservableObject
         MumuPath = (string?)p["mumuPath"] ?? ""; SdkPath = (string?)p["sdkPath"] ?? "";
         InstanceIndex = (string?)p["index"] ?? ""; CloneIndex = (string?)p["clone"] ?? "";
         DeepSlot = (string?)p["deepSlot"] ?? ""; DeepCount = (string?)p["deepCount"];
+        DeepSweepToLimit = ReadSweepToLimit(p, "deepSweepToLimit");
         VeryHardSlot = (string?)p["veryHardSlot"] ?? ""; VeryHardCount = (string?)p["veryHardCount"];
+        VeryHardSweepToLimit = ReadSweepToLimit(p, "veryHardSweepToLimit");
         HardSlot = (string?)p["hardSlot"] ?? ""; HardCount = (string?)p["hardCount"];
+        HardSweepToLimit = ReadSweepToLimit(p, "hardSweepToLimit");
         NormalSlot = (string?)p["normalSlot"] ?? ""; NormalCount = (string?)p["normalCount"];
         SanctumStage = p.ContainsKey("sanctumStage") ? (string?)p["sanctumStage"] : "1";
         SanctumDailyTarget = p.ContainsKey("sanctumDailyTarget") ? (string?)p["sanctumDailyTarget"] : "0";
@@ -199,13 +205,25 @@ public partial class PcrPlayerSettings : ObservableObject
         connection = (JObject?)p["connection"]?.DeepClone() ?? new();
         foreach (var c in Schedule) c.Enabled = p["schedule"]?.Values<string>().Contains(c.Id) == true;
     }
+    private static bool ReadSweepToLimit(JToken row, string key = "sweep_to_limit") =>
+        row[key] == null ? false : row[key]!.Type == JTokenType.Boolean ? row[key]!.Value<bool>()
+        : throw new InvalidOperationException("按当日上限扫满设置必须为布尔值");
+    private bool SweepToLimit(string module) => module switch
+    {
+        "deep" => DeepSweepToLimit,
+        "very_hard" => VeryHardSweepToLimit,
+        "hard" => HardSweepToLimit,
+        _ => false
+    };
     private static bool ReadGiftStamina(JObject value, string key) => value[key] == null ? false
         : value[key]!.Type == JTokenType.Boolean ? value[key]!.Value<bool>()
         : throw new InvalidOperationException("领取礼物箱体力设置必须为布尔值");
     private static int Number(string? text, int min, int max, string field) =>
         int.TryParse(text, out var n) && n >= min && n <= max ? n : throw new InvalidOperationException(field + "未设置或超出范围");
     public string Summary => string.Join("；", new[] {
-        $"深域每日目标 {DeepCount}", $"高难每日目标 {VeryHardCount}", $"困难每日目标 {HardCount}",
+        DeepSweepToLimit ? "深域按当日上限扫满" : $"深域每日目标 {DeepCount}",
+        VeryHardSweepToLimit ? "高难按当日上限扫满" : $"高难每日目标 {VeryHardCount}",
+        HardSweepToLimit ? "困难按当日上限扫满" : $"困难每日目标 {HardCount}",
         $"普通本次 {NormalCount}" }.Select(x => x.EndsWith(" 0") ? x + "（本次跳过）" : x));
 
     // The editor can contain partial input. Describe it without exporting a plan or changing the draft.
@@ -223,15 +241,18 @@ public partial class PcrPlayerSettings : ObservableObject
         {
             var (otherSlot, otherCount) = Preset(other);
             return other != id && int.TryParse(otherSlot, out var n) && n == slot
-                && int.TryParse(otherCount, out var count) && count is > 0 and <= 999;
+                && (SweepToLimit(other) || int.TryParse(otherCount, out var count) && count is > 0 and <= 999);
         }
         string Sweep()
         {
             var (slotText, countText) = Preset(id);
-            if (!int.TryParse(countText, out var count) || count is < 0 or > 999) return "请填写次数（0–999）";
-            if (count == 0) return "0 次 · 本次跳过";
+            var full = SweepToLimit(id);
+            var count = 0;
+            if (!full && (!int.TryParse(countText, out count) || count is < 0 or > 999)) return "请填写次数（0–999）";
+            if (!full && count == 0) return "0 次 · 本次跳过";
             if (!int.TryParse(slotText, out var slot) || slot is < 1 or > 7) return "请选择预设槽位";
             if (selected.Any(other => SharesSlot(other, slot))) return $"槽位 {slot} 重复，请更换";
+            if (full) return $"槽 {slot} · 按当日上限扫满";
             return id == "normal" ? $"槽 {slot} · 每关本次 {count} 次" : $"槽 {slot} · 每关每日 {count} 次";
         }
         static string Survey(string? stageText, string? targetText)
@@ -271,11 +292,16 @@ public partial class PcrPlayerSettings : ObservableObject
         {
             if (selected != null && !selected.Contains(kind))
                 return new JObject { ["kind"] = kind, ["slot"] = null, ["label"] = "", ["target_per_stage"] = 0 };
-            var target = Number(count, 0, 999, label + (kind == "normal" ? "每关本次次数（0..999）" : "每关每日目标（0..999）"));
-            return new JObject {
-                ["kind"] = kind, ["slot"] = target == 0 ? null : Number(slot, 1, 7, label + "预设槽位 1..7"),
+            var full = SweepToLimit(kind);
+            // Keep the fixed target in the draft when its editor is hidden.
+            var target = full && (!int.TryParse(count, out var savedCount) || savedCount is < 0 or > 999)
+                ? 0 : Number(count, 0, 999, label + (kind == "normal" ? "每关本次次数（0..999）" : "每关每日目标（0..999）"));
+            var row = new JObject {
+                ["kind"] = kind, ["slot"] = !full && target == 0 ? null : Number(slot, 1, 7, label + "预设槽位 1..7"),
                 ["label"] = string.IsNullOrWhiteSpace(slot) ? "" : "预设" + slot,
                 ["target_per_stage"] = target };
+            if (full) row["sweep_to_limit"] = true;
+            return row;
         }
         var presets = new JArray(Preset("deep", "深域", DeepSlot, DeepCount), Preset("very_hard", "高难", VeryHardSlot, VeryHardCount), Preset("hard", "困难", HardSlot, HardCount), Preset("normal", "普通", NormalSlot, NormalCount));
         var slots = presets.Select(x => (int?)x["slot"]).Where(x => x.HasValue).ToArray();
@@ -402,9 +428,9 @@ public partial class PcrPlayerSettings : ObservableObject
         bool sweep = modules.Contains("event") || modules.Contains("abyss") || modules.Contains("tower_cloister") ||
             modules.Contains("sanctum_survey") && Number(SanctumDailyTarget, 0, 999, "圣迹调查次数") > 0 ||
             modules.Contains("temple_survey") && Number(TempleDailyTarget, 0, 999, "神殿调查次数") > 0 ||
-            modules.Contains("deep") && Number(DeepCount, 0, 999, "深域次数") > 0 ||
-            modules.Contains("very_hard") && Number(VeryHardCount, 0, 999, "高难次数") > 0 ||
-            modules.Contains("hard") && Number(HardCount, 0, 999, "困难次数") > 0;
+            modules.Contains("deep") && (DeepSweepToLimit || Number(DeepCount, 0, 999, "深域次数") > 0) ||
+            modules.Contains("very_hard") && (VeryHardSweepToLimit || Number(VeryHardCount, 0, 999, "高难次数") > 0) ||
+            modules.Contains("hard") && (HardSweepToLimit || Number(HardCount, 0, 999, "困难次数") > 0);
         // Selecting Schedule and pressing Start expresses this run's intent.
         // Legacy saved per-item choices remain data and do not limit that intent.
         return new("", schedule || sweep ? "gui-current-state" : "",
@@ -425,12 +451,14 @@ public partial class PcrPlayerSettings : ObservableObject
             if (row is not JObject || !new[] { "deep", "very_hard", "hard", "normal" }.Contains((string?)row["kind"]))
                 throw new InvalidOperationException("导入 presets.kind 无效。");
             var count = Number(row["target_per_stage"]?.ToString() ?? "", 0, 999, row["kind"] + "次数");
-            if (count > 0 || row["slot"]?.Type != JTokenType.Null) _ = Number(row["slot"]?.ToString() ?? "", 1, 7, row["kind"] + "槽位");
+            var full = ReadSweepToLimit(row);
+            if (full && (string?)row["kind"] == "normal") throw new InvalidOperationException("普通关卡不支持按当日上限扫满。");
+            if (full || count > 0 || row["slot"]?.Type != JTokenType.Null) _ = Number(row["slot"]?.ToString() ?? "", 1, 7, row["kind"] + "槽位");
         }
         if (presets.Select(x => (string?)x["kind"]).Distinct().Count() != presets.Count ||
             !new[] { "deep", "very_hard", "hard" }.All(k => presets.Any(x => (string?)x["kind"] == k)))
             throw new InvalidOperationException("导入 presets 必须包含且不重复 deep/very_hard/hard。");
-        var positiveSlots = presets.Where(x => (int?)x["target_per_stage"] > 0).Select(x => (int?)x["slot"]).ToArray();
+        var positiveSlots = presets.Where(x => ReadSweepToLimit(x) || (int?)x["target_per_stage"] > 0).Select(x => (int?)x["slot"]).ToArray();
         if (positiveSlots.Distinct().Count() != positiveSlots.Length) throw new InvalidOperationException("导入预设槽位重复。");
         var identity = version == 3 ? config["mumu"] as JObject : config["controller"]?["ledger_identity"] as JObject;
         if (version == 3 && identity == null) throw new InvalidOperationException("v3 导入缺少 mumu 身份。");
@@ -474,9 +502,9 @@ public partial class PcrPlayerSettings : ObservableObject
             var slot = p["slot"]?.Type == JTokenType.Null ? "" : p["slot"]?.ToString() ?? "";
             var count = p["target_per_stage"]!.ToString();
             switch ((string?)p["kind"]) {
-                case "deep": DeepSlot = slot; DeepCount = count; break;
-                case "very_hard": VeryHardSlot = slot; VeryHardCount = count; break;
-                case "hard": HardSlot = slot; HardCount = count; break;
+                case "deep": DeepSlot = slot; DeepCount = count; DeepSweepToLimit = ReadSweepToLimit(p); break;
+                case "very_hard": VeryHardSlot = slot; VeryHardCount = count; VeryHardSweepToLimit = ReadSweepToLimit(p); break;
+                case "hard": HardSlot = slot; HardCount = count; HardSweepToLimit = ReadSweepToLimit(p); break;
                 case "normal": NormalSlot = slot; NormalCount = count; break;
             }
         }

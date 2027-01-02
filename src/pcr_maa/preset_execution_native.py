@@ -229,7 +229,7 @@ class NativePreset:
         import time
         from .preset_confirmation import check_confirmation
         self._confirmed = None
-        fields = dict(ExecCount=quote['counts'][0])
+        fields = dict(ExecCount=quote.get('footer_count', quote['counts'][0]))
         # Permit one naturally regenerated point, with matching after balance.
         # The subsequent full confirmation checks the exact cost and affordability.
         for name, value in [('ExecStaminaBefore', quote['stamina_before']),

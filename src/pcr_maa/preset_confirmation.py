@@ -21,12 +21,21 @@ def check_confirmation(result, reading, quote):
             or event_identity is not None and not valid_event_identity(event_identity)):
         return False
     rows = result['rows']
-    if not rows or len(quote['counts']) != len(rows):
+    originals, counts = reading['rows'], quote['counts']
+    if (not rows or not counts or len(counts) != len(originals)
+            or [list(identity_key(i)) for i in quote['identities']] != [list(key(r)) for r in originals]):
         return False
-    identities = [list(key(r)) for r in rows]
-    if identities != [list(identity_key(i)) for i in quote['identities']] or identities != [list(key(r)) for r in reading['rows']]:
+    if 'footer_count' in quote:
+        if (any(type(n) is not int or n < 0 for n in counts) or not any(counts)
+                or counts != [r['remaining'] for r in originals] or quote['footer_count'] != max(counts)):
+            return False
+        # Some layouts omit exhausted stages. Only those exact rows may be absent.
+        if len(rows) != len(originals):
+            originals = [r for r in originals if r['remaining'] > 0]
+            counts = [n for n in counts if n > 0]
+    if [key(r) for r in rows] != [key(r) for r in originals]:
         return False
-    for row, original, count in zip(rows, reading['rows'], quote['counts']):
+    for row, original, count in zip(rows, originals, counts):
         if (row.get('count') != count or row.get('remaining') != original['remaining']
                 or row.get('limit') != original['limit'] or row.get('title_score', 0) < .9
                 or not row.get('fields_verified')):

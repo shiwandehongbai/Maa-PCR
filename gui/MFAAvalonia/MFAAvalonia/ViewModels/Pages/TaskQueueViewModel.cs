@@ -1632,7 +1632,8 @@ public partial class TaskQueueViewModel : ViewModelBase, IDisposable
         "tower_cloister" => "露娜塔开放期间，按画面剩余次数扫荡已首通的回廊。",
         "rewards" => "领取每日任务奖励与礼物。可选择是否领取礼物箱里的体力；同样适用于末尾补领。",
         "normal" => "按每个关卡的本次次数扫荡。先在游戏内保存普通关卡预设，再填写以下参数。",
-        "deep" or "very_hard" or "hard" => "按每关每日目标核对当前剩余次数；已经完成的目标不会重复执行。",
+        "hard" => "扫满时按每关剩余次数执行，主线和外传分别计算。关闭后按固定每日目标补足。",
+        "deep" or "very_hard" => "扫满时用完每关当日剩余次数，包括活动增加的次数。关闭后按固定每日目标补足。",
         _ => "在左侧点击模块名称查看设置。勾选框决定本次是否执行。" };
 
     public void NotifyPcrSelectionChanged()

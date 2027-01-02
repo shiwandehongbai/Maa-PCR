@@ -458,20 +458,26 @@
                                     <StackPanel IsVisible="{Binding PcrEditingDeep}" Spacing="6">
                                         <TextBlock Text="游戏预设槽位" FontWeight="SemiBold" />
                                         <ComboBox ItemsSource="{Binding PcrSettings.Slots}" SelectedItem="{Binding PcrSettings.DeepSlot}" HorizontalAlignment="Stretch" />
-                                        <TextBlock Text="每关每日目标" FontWeight="SemiBold" Margin="0,8,0,0" />
-                                        <pcr:PcrCountInput x:Name="PcrDeepCount" DraftText="{Binding PcrSettings.DeepCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
+                                        <CheckBox x:Name="PcrDeepSweepToLimit" Content="按当日上限扫满"
+                                                  IsChecked="{Binding PcrSettings.DeepSweepToLimit, Mode=TwoWay}" Margin="0,6,0,0" />
+                                        <TextBlock IsVisible="{Binding !PcrSettings.DeepSweepToLimit}" Text="每关每日目标" FontWeight="SemiBold" />
+                                        <pcr:PcrCountInput IsVisible="{Binding !PcrSettings.DeepSweepToLimit}" x:Name="PcrDeepCount" DraftText="{Binding PcrSettings.DeepCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
                                     </StackPanel>
                                     <StackPanel IsVisible="{Binding PcrEditingVeryHard}" Spacing="6">
                                         <TextBlock Text="游戏预设槽位" FontWeight="SemiBold" />
                                         <ComboBox ItemsSource="{Binding PcrSettings.Slots}" SelectedItem="{Binding PcrSettings.VeryHardSlot}" HorizontalAlignment="Stretch" />
-                                        <TextBlock Text="每关每日目标" FontWeight="SemiBold" Margin="0,8,0,0" />
-                                        <pcr:PcrCountInput x:Name="PcrVeryHardCount" DraftText="{Binding PcrSettings.VeryHardCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
+                                        <CheckBox x:Name="PcrVeryHardSweepToLimit" Content="按当日上限扫满"
+                                                  IsChecked="{Binding PcrSettings.VeryHardSweepToLimit, Mode=TwoWay}" Margin="0,6,0,0" />
+                                        <TextBlock IsVisible="{Binding !PcrSettings.VeryHardSweepToLimit}" Text="每关每日目标" FontWeight="SemiBold" />
+                                        <pcr:PcrCountInput IsVisible="{Binding !PcrSettings.VeryHardSweepToLimit}" x:Name="PcrVeryHardCount" DraftText="{Binding PcrSettings.VeryHardCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
                                     </StackPanel>
                                     <StackPanel IsVisible="{Binding PcrEditingHard}" Spacing="6">
                                         <TextBlock Text="游戏预设槽位" FontWeight="SemiBold" />
                                         <ComboBox ItemsSource="{Binding PcrSettings.Slots}" SelectedItem="{Binding PcrSettings.HardSlot}" HorizontalAlignment="Stretch" />
-                                        <TextBlock Text="每关每日目标" FontWeight="SemiBold" Margin="0,8,0,0" />
-                                        <pcr:PcrCountInput x:Name="PcrHardCount" DraftText="{Binding PcrSettings.HardCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
+                                        <CheckBox x:Name="PcrHardSweepToLimit" Content="按当日上限扫满"
+                                                  IsChecked="{Binding PcrSettings.HardSweepToLimit, Mode=TwoWay}" Margin="0,6,0,0" />
+                                        <TextBlock IsVisible="{Binding !PcrSettings.HardSweepToLimit}" Text="每关每日目标" FontWeight="SemiBold" />
+                                        <pcr:PcrCountInput IsVisible="{Binding !PcrSettings.HardSweepToLimit}" x:Name="PcrHardCount" DraftText="{Binding PcrSettings.HardCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
                                     </StackPanel>
                                     <StackPanel IsVisible="{Binding PcrEditingNormal}" Spacing="6">
                                         <TextBlock Text="游戏预设槽位" FontWeight="SemiBold" />
@@ -479,7 +485,7 @@
                                         <TextBlock Text="每关本次次数" FontWeight="SemiBold" Margin="0,8,0,0" />
                                         <pcr:PcrCountInput x:Name="PcrNormalCount" DraftText="{Binding PcrSettings.NormalCount, Mode=TwoWay}" Minimum="0" Maximum="999" Increment="1" FormatString="0" ParsingNumberStyle="Integer" ClipValueToMinMax="False" HorizontalAlignment="Stretch" />
                                     </StackPanel>
-                                    <TextBlock IsVisible="{Binding PcrEditingPreset}" Text="先在游戏内预选关卡。槽位 1–7；整数 0–999，填 0 次本次跳过，槽位可留空。" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SukiLowText}" />
+                                    <TextBlock IsVisible="{Binding PcrEditingPreset}" Text="先在游戏内预选关卡，选择槽位 1–7。手动填写次数时可填 0–999，填 0 跳过，槽位可留空。" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SukiLowText}" />
                                 </StackPanel>
                             </StackPanel>
                             <TextBlock Text="点任务名称编辑设置，勾选后才会执行。" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SukiLowText}" />

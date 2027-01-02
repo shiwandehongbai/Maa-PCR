@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using MaaFramework.Binding;
 using MFAAvalonia.Configuration;
@@ -113,6 +114,77 @@ internal static class InvestigationSettingsChecks
                 Check(actual.CountContext == "gui-current-state" && actual.GameDay == "" && actual.ScheduleAuthorizations.Length == 0,
                     "fresh count state for " + id);
             }
+            // The isolated test bootstrap skips the application accent color.
+            var theme = SukiUI.SukiTheme.GetInstance();
+            if (theme.ActiveColorTheme == null) theme.ChangeColorTheme(SukiUI.Enums.SukiColor.Blue);
+            var panel = view.FindControl<StackPanel>("PcrPresetSettings")!;
+            ((Panel)panel.Parent!).Children.Remove(panel);
+            panel.DataContext = vm;
+            var window = new Window { Width = 360, Height = 300, ShowActivated = false, ShowInTaskbar = false,
+                RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light,
+                WindowStartupLocation = WindowStartupLocation.Manual, Position = new Avalonia.PixelPoint(-32000, -32000),
+                Content = new Border { Padding = new Avalonia.Thickness(16), Background = Avalonia.Media.Brushes.White, Child = panel } };
+            void Render(string filename)
+            {
+                using var animation = new System.Threading.CancellationTokenSource(550);
+                Dispatcher.UIThread.MainLoop(animation.Token);
+                window.UpdateLayout();
+                using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new Avalonia.PixelSize(360, 300));
+                bitmap.Render((Avalonia.Visual)window.Content!);
+                bitmap.Save(Path.Combine(directory, filename));
+            }
+            window.Show();
+            try
+            {
+                settings.DeepSlot = "1"; settings.VeryHardSlot = "2"; settings.HardSlot = "3";
+                settings.HardCount = "2";
+                foreach (var (id, name) in new[] { ("deep", "Deep"), ("very_hard", "VeryHard"), ("hard", "Hard") })
+                {
+                    vm.SelectPcrModule(id);
+                    var toggle = panel.GetLogicalDescendants().OfType<CheckBox>().Single(c => c.Name == "Pcr" + name + "SweepToLimit");
+                    var fixedInput = panel.GetLogicalDescendants().OfType<PcrCountInput>().Single(c => c.Name == "Pcr" + name + "Count");
+                    Dispatcher.UIThread.RunJobs();
+                    Check(toggle.IsChecked == false && fixedInput.IsVisible, "legacy fixed target " + id);
+                    toggle.SetCurrentValue(CheckBox.IsCheckedProperty, true);
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                    Check(!fixedInput.IsVisible && toggle.Bounds.Width > 0, "bound daily limit " + id);
+                    var config = Export(id);
+                    var presets = config["presets"]!;
+                    Check(presets.Single(x => (bool?)x["sweep_to_limit"] == true)["kind"]!.ToString() == id
+                        && presets.Where(x => (string?)x["kind"] != id).All(x => x["slot"]!.Type == JTokenType.Null),
+                        "only selected limit mode exported " + id);
+                    var consent = settings.ConsentForStart(Select(id));
+                    Check(((PcrStartConsent)validate.Invoke(null, [Select(id), config, consent])!).CountContext == "gui-current-state",
+                        "daily limit requires fresh counters " + id);
+                    if (id == "hard") Render("hard-limit.png");
+                }
+                var reopened = Open().PcrSettings;
+                Check(reopened.DeepSweepToLimit && reopened.VeryHardSweepToLimit && reopened.HardSweepToLimit
+                    && reopened.HardCount == "2", "independent switches persisted with fixed target");
+                settings.HardSweepToLimit = false;
+                Render("hard-fixed.png");
+                Check((int?)Export("hard")["presets"]!.Single(p => (string?)p["kind"] == "hard")["target_per_stage"] == 2,
+                    "fixed target restored");
+                settings.DeepSweepToLimit = false;
+                Check(settings.ConsentForStart(Select("deep")).CountContext == "", "zero target disabled again");
+                settings.DeepSweepToLimit = true;
+                settings.DeepSlot = "2";
+                try { Export("deep", "very_hard"); throw new Exception("duplicate limit slots accepted"); }
+                catch (InvalidOperationException) { }
+                settings.DeepSlot = "";
+                try { Export("deep"); throw new Exception("limit mode without slot accepted"); }
+                catch (InvalidOperationException) { }
+                var invalid = Export("very_hard");
+                invalid["presets"]![0]!["sweep_to_limit"] = "true";
+                try { settings.ImportConfig(invalid); throw new Exception("invalid limit mode accepted"); }
+                catch (InvalidOperationException) { }
+                settings.ImportConfig(Export("very_hard"));
+                Check(settings.VeryHardSweepToLimit && !settings.DeepSweepToLimit && !settings.HardSweepToLimit, "limit mode import");
+                settings.ImportConfig(oldConfig);
+                Check(!settings.VeryHardSweepToLimit, "old import clears limit mode");
+            }
+            finally { window.Close(); }
             Check(PcrAlphaOwner.ControllerCreations == 0 && PcrAlphaOwner.AgentCreations == 0 && PcrAlphaOwner.Grants == 0,
                 "no device, agent or game action");
             Console.WriteLine("PCR investigation settings, scope and selection checks passed.");

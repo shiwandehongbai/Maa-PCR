@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 from .control_io import (atomic_json as _atomic_json, checked_directory as _checked_directory,
                          plain_file as _plain_file)
 from .game_day import current_game_day
+from .daily_goal import preset_enabled
 from .optional_sweep import LABELS as OPTIONAL_SWEEPS, SURVEYS
 from pathlib import Path
 
@@ -96,7 +97,7 @@ def _preset_exit_page(plan, index, config):
     for name in plan[index + 1:]:
         if name not in PRESET_STEPS:
             break
-        if any(p['kind'] == name and p['target_per_stage'] > 0 for p in config['presets']):
+        if any(p['kind'] == name and preset_enabled(p) for p in config['presets']):
             return 'preset'
     return 'home'
 
@@ -104,7 +105,7 @@ def _preset_exit_page(plan, index, config):
 def _needs_sweep_context(plan, config):
     return (any(name in plan for name in ('event', 'abyss', 'tower_cloister'))
             or any(config['investigations'][name]['daily_target'] > 0 for name in SURVEYS if name in plan)
-            or any(p['kind'] != 'normal' and p['kind'] in plan and p['target_per_stage'] > 0
+            or any(p['kind'] != 'normal' and p['kind'] in plan and preset_enabled(p)
                    for p in config['presets']))
 
 
@@ -508,7 +509,7 @@ def _run_step(tasker, name, config, game_day, context, *, exit_page='home'):
     if name == 'normal' and not any(p['kind'] == 'normal' for p in config['presets']):
         return dict(outcome='skipped_disabled', consumption_sent=False,
                     settlement_verified=False, daily_complete=False)
-    if name in ('deep', 'very_hard', 'hard', 'normal') and next(p for p in config['presets'] if p['kind'] == name)['target_per_stage'] == 0:
+    if name in ('deep', 'very_hard', 'hard', 'normal') and not preset_enabled(next(p for p in config['presets'] if p['kind'] == name)):
         return dict(outcome='skipped_disabled', consumption_sent=False,
                     settlement_verified=False, daily_complete=False)
     from .native import ROOT

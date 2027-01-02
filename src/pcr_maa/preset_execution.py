@@ -9,7 +9,7 @@ from .game_day import current_game_day, observation_guard
 from contextlib import contextmanager
 from pathlib import Path
 
-from .daily_goal import evaluate_daily_goal
+from .daily_goal import evaluate_daily_goal, preset_enabled
 from .preset_scan import key, identity_key
 
 
@@ -74,7 +74,8 @@ def assess(reading, preset, context):
         if not identity_ok(reading.get('rows', []), 'normal') or any(r.get('checked') is not True for r in reading['rows']):
             return 'identity_mismatch', goal
         return 'needs_execution', goal
-    goal = evaluate_daily_goal(reading, preset['target_per_stage'], count_context=context)
+    goal = evaluate_daily_goal(reading, preset['target_per_stage'], count_context=context,
+                               sweep_to_limit=preset.get('sweep_to_limit', False))
     if goal['unknown_reasons'] or reading.get('requested_slot') != preset['slot']:
         return 'reading_unknown', goal
     if not identity_ok(reading['rows'], preset['kind']):
@@ -100,6 +101,12 @@ def check_quote(quote, reading, goal, *, max_stamina=None):
     if not isinstance(counts, list) or len(counts) != len(goal['rows']):
         return 'quote_unknown'
     if any(type(n) is not int or n < 0 for n in counts) or not any(counts):
+        return 'quote_unknown'
+    if goal.get('target_source') == 'daily_limit':
+        if (counts != [r['remaining'] for r in goal['rows']]
+                or type(quote.get('footer_count')) is not int or quote['footer_count'] != max(counts)):
+            return 'count_fit_quote_mismatch'
+    elif 'footer_count' in quote:
         return 'quote_unknown'
     if goal.get('target_scope') == 'this-run' and counts != [r['needed'] for r in goal['rows']]:
         return 'count_fit_quote_mismatch'
@@ -438,7 +445,10 @@ def execute_one(port, preset, context, journal, *, execute=False, preview=False,
     from . import result_checkpoint as checkpoints
     checkpoint = None
     try:
-        if preset['target_per_stage'] == 0:
+        full = preset.get('sweep_to_limit', False)
+        if type(full) is not bool or full and preset['kind'] not in ('deep', 'hard', 'very_hard'):
+            raise ValueError('invalid_sweep_to_limit')
+        if not preset_enabled(preset):
             report['outcome'] = 'skipped_disabled'
             return report
         if fit_remaining and not (preview or execute):
@@ -528,11 +538,12 @@ def execute_one(port, preset, context, journal, *, execute=False, preview=False,
                     report['outcome'] = 'reading_expired'
                     return report
                 needed = [r['needed'] for r in goal['rows']]
-                if len(set(needed)) != 1 or not needed or needed[0] <= 0:
+                if not full and (len(set(needed)) != 1 or not needed or needed[0] <= 0):
                     report['outcome'] = 'count_fit_mixed_gap'
                     return report
-                target = needed[0]
-                if not normal and any(target > r['remaining'] or target > r['limit'] for r in goal['rows']):
+                # One footer controls the selection. Only the confirmation shows actual row counts.
+                target = max(needed) if full else needed[0]
+                if not normal and any(r['needed'] > r['remaining'] for r in goal['rows']):
                     report['outcome'] = 'count_fit_exceeds_available'
                     return report
                 fit['target'] = target
@@ -566,8 +577,19 @@ def execute_one(port, preset, context, journal, *, execute=False, preview=False,
             if not fresh():
                 report['outcome'] = 'need_new_observation'
                 return report
+            if full and quote and quote.get('verified') is True:
+                # The adapter repeats the single OCR footer for each row. Preserve that
+                # observation separately from the exact plan the modal must corroborate.
+                counts = [r['needed'] for r in goal['rows']]
+                footer = max(counts)
+                raw = quote.get('counts')
+                if raw != [footer] * len(counts) or any(type(n) is not int for n in raw):
+                    report['outcome'] = 'count_fit_quote_mismatch'
+                    return report
+                quote = dict(quote, footer_count=footer, counts=counts)
+                report['quote'] = quote
             status = check_quote(quote, reading, goal, max_stamina=preset.get('max_stamina'))
-            if fit_remaining and status == 'ready' and quote.get('counts') != [fit['target']] * len(goal['rows']):
+            if fit_remaining and not full and status == 'ready' and quote.get('counts') != [fit['target']] * len(goal['rows']):
                 status = 'count_fit_quote_mismatch'
             report['outcome'] = status
             if status.startswith('skipped_insufficient'):
@@ -602,6 +624,8 @@ def execute_one(port, preset, context, journal, *, execute=False, preview=False,
                                 context=context, at=time.time(),
                                 **({'count_fit': {k: fit[k] for k in ('original', 'target', 'readback')}}
                                    if fit_remaining else {}))
+            if full:
+                intent['quote']['footer_count'] = quote['footer_count']
             journal.append(intent)
             report['consumption_sent'] = True  # dispatch attempted, not proven game debit
             checkpoint = checkpoints.bind(port, journal, 'preset', reading, quote)

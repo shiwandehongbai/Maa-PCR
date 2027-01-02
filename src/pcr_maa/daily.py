@@ -154,11 +154,14 @@ def validate_config(value):
     require(isinstance(presets, list) and len(presets) in (3, 4), 'presets 必须配置 deep、very_hard、hard，可选 normal')
     for item in presets:
         require(isinstance(item, dict) and {'kind', 'slot', 'label', 'target_per_stage'} <= set(item)
-                and set(item) <= {'kind', 'slot', 'label', 'target_per_stage', 'max_stamina'}, '预设字段须为 kind/slot/label/target_per_stage，可选 max_stamina')
+                and set(item) <= {'kind', 'slot', 'label', 'target_per_stage', 'max_stamina', 'sweep_to_limit'},
+                '预设字段须为 kind/slot/label/target_per_stage，可选 max_stamina、sweep_to_limit')
         if 'max_stamina' in item:
             require(type(item['max_stamina']) is int and 0 <= item['max_stamina'] <= 999999, 'max_stamina 必须为 0..999999 整数')
         require(isinstance(item['kind'], str) and item['kind'] in (*KINDS, 'normal'), '未知业务类型')
-        require((item['slot'] is None and (stable or controller_v4 or item['kind'] == 'normal') and item['target_per_stage'] == 0)
+        full = item.get('sweep_to_limit', False)
+        require(type(full) is bool and (not full or item['kind'] in KINDS), 'sweep_to_limit 仅限深域、高难、困难的布尔开关')
+        require((not full and item['slot'] is None and (stable or controller_v4 or item['kind'] == 'normal') and item['target_per_stage'] == 0)
                 or type(item['slot']) is int and 1 <= item['slot'] <= 7,
                 'slot 必须为 1..7 整数；v3/v4 的 0 次项可留空')
         require(isinstance(item['label'], str) and len(item['label']) <= 100, 'label 必须为最多 100 字符的展示名称')
@@ -245,7 +248,9 @@ def inspect_daily(tasker, config, *, source='offline replay', report=None):
                           and observed['observation']['selected_slot'] == preset['slot'])
                     if not ok:
                         step['error'] = '最终页面或槽位未验证'
-                result['daily_goal'] = evaluate_daily_goal(result, preset['target_per_stage'], count_context=config['count_context'])
+                result['daily_goal'] = evaluate_daily_goal(
+                    result, preset['target_per_stage'], count_context=config['count_context'],
+                    sweep_to_limit=preset.get('sweep_to_limit', False))
             step['status'] = 'ok' if ok else 'failed'
             if not ok:
                 step.setdefault('error', result.get('incomplete_reason') or '原生执行、页面或结果未验证')
@@ -284,7 +289,8 @@ def summary(report):
             goal = result.get('daily_goal', {}).get('preset_goal_met')
             state = '未知' if goal is None else ('达成' if goal else '未达成')
             preset = step.get('config', {})
-            lines.append(f"{LABELS[step['name']]}（槽{preset.get('slot', '?')}，{preset.get('label', '')}）：每日目标：每关{preset.get('target_per_stage', '?')}次；读取结果：{step['status']}，{len(result.get('rows', []))}行；目标达成：{state}")
+            target = '按当日上限扫满' if preset.get('sweep_to_limit') else f"每关{preset.get('target_per_stage', '?')}次"
+            lines.append(f"{LABELS[step['name']]}（槽{preset.get('slot', '?')}，{preset.get('label', '')}）：每日目标：{target}；读取结果：{step['status']}，{len(result.get('rows', []))}行；目标达成：{state}")
             reasons = result.get('daily_goal', {}).get('unknown_reasons', [])
             if goal is None:
                 reason = '计数语境未确认' if 'count_context_unconfirmed' in reasons else ''

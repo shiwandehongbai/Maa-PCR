@@ -5,7 +5,11 @@ def _nonnegative_int(value):
     return type(value) is int and value >= 0
 
 
-def evaluate_daily_goal(result, target=None, *, count_context=None):
+def preset_enabled(preset):
+    return preset.get('sweep_to_limit') is True or preset['target_per_stage'] > 0
+
+
+def evaluate_daily_goal(result, target=None, *, count_context=None, sweep_to_limit=False):
     """Target applies to each selected row of this explicit preset inspection.
 
     same-day-unreset is a caller assertion about the reading's counter period,
@@ -65,8 +69,9 @@ def evaluate_daily_goal(result, target=None, *, count_context=None):
         # Preserve order and the reader's composite identity, never group by name.
         identity = {k: raw.get(k) for k in ('title', 'category', 'difficulty')}
         used = limit - remaining if counts_valid and context_valid else None
-        needed = max(0, target - used) if target_valid and used is not None else None
-        rows.append(dict(index=index, identity=identity, target=target,
+        row_target = limit if sweep_to_limit else target
+        needed = max(0, row_target - used) if target_valid and used is not None else None
+        rows.append(dict(index=index, identity=identity, target=row_target,
                          limit=limit, remaining=remaining, used=used, needed=needed,
                          available_now=remaining if counts_valid else None,
                          unavailable_gap=max(0, needed - remaining) if needed is not None else None,
@@ -75,7 +80,8 @@ def evaluate_daily_goal(result, target=None, *, count_context=None):
     if any(row['unknown_reasons'] for row in rows):
         reasons.append('row_evaluation_unknown')
     return dict(preset_goal_met=all(row['goal_met'] is True for row in rows) if not reasons else None,
-                target_per_selected_stage=target, target_source='explicit_input' if target is not None else 'not_provided',
+                target_per_selected_stage=None if sweep_to_limit else target,
+                target_source='daily_limit' if sweep_to_limit else 'explicit_input' if target is not None else 'not_provided',
                 count_context=count_context, count_context_source=('current-game-observation' if count_context == 'gui-current-state' else 'user-reported' if count_context == 'user-reported-unreset' else 'caller_assertion') if context_valid else 'unconfirmed',
                 reading_source=result.get('source'), requested_slot=slot,
                 assumption=('current displayed counter progress only; no assertion of no reset or game refresh'

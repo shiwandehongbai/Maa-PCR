@@ -16,7 +16,7 @@ public sealed record PcrStartConsent(string GameDay, string CountContext,
         bool sweep = modules.Contains("event") || modules.Contains("abyss") || modules.Contains("tower_cloister") ||
             modules.Any(id => (id is "sanctum_survey" or "temple_survey") && (int?)config["investigations"]?[id]?["daily_target"] > 0) ||
             config["presets"]!.Any(p =>
-            (string?)p["kind"] != "normal" && modules.Contains((string?)p["kind"]) && (int?)p["target_per_stage"] > 0);
+            (string?)p["kind"] != "normal" && modules.Contains((string?)p["kind"]) && ((bool?)p["sweep_to_limit"] == true || (int?)p["target_per_stage"] > 0));
         return (sweep || schedule, sweep, schedule);
     }
 

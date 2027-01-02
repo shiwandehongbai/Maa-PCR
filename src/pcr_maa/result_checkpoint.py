@@ -46,8 +46,14 @@ def check(record, original, prefix_sha, kind):
         require(quote.get('identities') == [list(key(r)) for r in rows], 'identities')
         require(all(quote.get(k) == v for k, v in original['quote'].items()), 'quote')
         require(quote.get('verified') is True, 'quote_verified')
-        require(isinstance(quote.get('counts'), list) and len(quote['counts']) == len(rows)
-                and all(type(n) is int and n > 0 for n in quote['counts']), 'counts')
+        counts = quote.get('counts')
+        full = kind == 'preset' and 'footer_count' in original['quote']
+        minimum = 0 if full else 1
+        require(isinstance(counts, list) and len(counts) == len(rows) and any(counts)
+                and all(type(n) is int and n >= minimum for n in counts), 'counts')
+        if full:
+            require(counts == [r['remaining'] for r in rows]
+                    and type(quote['footer_count']) is int and quote['footer_count'] == max(counts), 'daily_limit')
         consumer = 'ExecConfirm'
     require(action_completed(record['consumer'], consumer), 'consumer_not_completed')
     image = record['image']
