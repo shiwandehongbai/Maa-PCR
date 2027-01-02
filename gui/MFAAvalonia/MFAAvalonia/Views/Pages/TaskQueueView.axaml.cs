@@ -291,26 +291,79 @@ public partial class TaskQueueView : UserControl
     private Func<string?>? _pcrAxisSelectionSummary;
     private MFAAvalonia.Pcr.PcrClanGuideView? _pcrClanGuide;
     private MFAAvalonia.Pcr.PcrAxisView? _pcrAxis;
+    private bool _pcrClanGuideCreationScheduled;
+    private bool _pcrAxisCreationScheduled;
 
+    // Both workspaces build a large control tree; the clan guide's first layout alone
+    // blocks the UI thread for roughly two seconds. Ensure* therefore only schedules
+    // the first creation on the dispatcher below Render and Input (Background), so the
+    // window paints its first frame and handles pending input before building it.
+    // Every trigger (Loaded, DataContextChanged, host viewport) goes through these
+    // guards, so at most one post is pending and at most one workspace is created.
     private void EnsurePcrClanGuide()
     {
-        if (_pcrClanGuide != null || !IsLoaded || !IsEffectivelyVisible || DataContext is not TaskQueueViewModel { IsAgentProfile: true }) return;
+        if (_pcrClanGuide != null || _pcrClanGuideCreationScheduled || !CanCreatePcrClanGuide()) return;
+        _pcrClanGuideCreationScheduled = true;
+        Dispatcher.UIThread.Post(CreateDeferredPcrClanGuide, DispatcherPriority.Background);
+    }
+
+    private bool CanCreatePcrClanGuide() =>
+        IsLoaded && IsEffectivelyVisible && DataContext is TaskQueueViewModel { IsAgentProfile: true };
+
+    private void CreateDeferredPcrClanGuide()
+    {
+        _pcrClanGuideCreationScheduled = false;
+        // The profile may have changed, or the page may have been unloaded/reloaded
+        // while the post was pending; re-check the live state before creating.
+        if (_pcrClanGuide != null || !CanCreatePcrClanGuide() || !Dispatcher.UIThread.CheckAccess()) return;
         _pcrClanGuide = new MFAAvalonia.Pcr.PcrClanGuideView();
         _pcrClanGuide.ExecutionModeChanged += OnPcrExecutionModeChanged;
         _pcrClanGuide.AccountRefreshRequested += (_, _) => OpenGuideReview(true);
         _pcrClanGuide.ManageAccountRequested += (_, _) => OpenAccountManager();
         PcrAgentGuideHost.Content = _pcrClanGuide;
+        _subscribedViewModel?.NotifyPcrSelectionChanged();
     }
 
     private void EnsurePcrAxis()
     {
-        if (_pcrAxis != null || !IsLoaded || !IsEffectivelyVisible || DataContext is not TaskQueueViewModel { IsAxisProfile: true }) return;
+        if (_pcrAxis != null || _pcrAxisCreationScheduled || !CanCreatePcrAxis()) return;
+        _pcrAxisCreationScheduled = true;
+        Dispatcher.UIThread.Post(CreateDeferredPcrAxis, DispatcherPriority.Background);
+    }
+
+    private bool CanCreatePcrAxis() =>
+        IsLoaded && IsEffectivelyVisible && DataContext is TaskQueueViewModel { IsAxisProfile: true };
+
+    private void CreateDeferredPcrAxis()
+    {
+        _pcrAxisCreationScheduled = false;
+        if (_pcrAxis != null || !CanCreatePcrAxis()) return;
+        CreatePcrAxis();
+    }
+
+    // The axis page loads its library synchronously in the constructor, so Start can
+    // ask for its guard before the deferred post ran: build the page right here on
+    // the UI thread (only while this page really shows the axis profile) and let the
+    // caller read the real guard. Returns null when it must not be created here; the
+    // ViewModel then refuses the start instead of starting without a guard.
+    private MFAAvalonia.Pcr.PcrAxisView? PcrAxisForStart(TaskQueueViewModel vm)
+    {
+        if (_pcrAxis != null) return _pcrAxis;
+        if (!ReferenceEquals(DataContext, vm) || !vm.IsAxisProfile || !CanCreatePcrAxis()) return null;
+        return CreatePcrAxis();
+    }
+
+    private MFAAvalonia.Pcr.PcrAxisView? CreatePcrAxis()
+    {
+        if (_pcrAxis != null) return _pcrAxis;
+        if (!CanCreatePcrAxis() || !Dispatcher.UIThread.CheckAccess()) return null;
         _pcrAxis = new MFAAvalonia.Pcr.PcrAxisView();
         _pcrAxis.SelectionSummaryChanged += (_, _) => _subscribedViewModel?.NotifyPcrSelectionChanged();
         PcrAxisHost.Content = _pcrAxis;
         // The page loaded its library in its constructor, before we could listen;
         // re-read the summary now so the run bar shows the real config immediately.
         _subscribedViewModel?.NotifyPcrSelectionChanged();
+        return _pcrAxis;
     }
 
     private void UpdateViewModelSubscription(TaskQueueViewModel? newVm)
@@ -340,14 +393,22 @@ public partial class TaskQueueView : UserControl
 
         if (_subscribedViewModel != null)
         {
-            _pcrClanGuideConfirmation = () => ReferenceEquals(DataContext, newVm) && IsEffectivelyVisible && newVm.IsAgentProfile
-                ? _pcrClanGuide?.ExecutionConfirmationForStart : null;
+            _pcrClanGuideConfirmation = () =>
+            {
+                if (!ReferenceEquals(DataContext, newVm) || !IsEffectivelyVisible || !newVm.IsAgentProfile) return null;
+                // The workspace is built after the first frame. A Start pressed before
+                // that has no loaded confirmation to offer; returning null makes the
+                // ViewModel refuse the start, and EnsurePcrClanGuide keeps the deferred
+                // creation scheduled so the page still fills itself in.
+                if (_pcrClanGuide == null) { EnsurePcrClanGuide(); return null; }
+                return _pcrClanGuide.ExecutionConfirmationForStart;
+            };
             _subscribedViewModel.PcrClanGuideConfirmation = _pcrClanGuideConfirmation;
             _subscribedViewModel.PcrClanStartHint = () => _pcrClanGuide?.StartHint;
             // Start must run the clean, confirmed axis the axis page currently shows;
             // the page throws an actionable reason when it cannot vouch for that.
             _pcrAxisStartGuard = () => ReferenceEquals(DataContext, newVm) && IsEffectivelyVisible && newVm.IsAxisProfile
-                ? _pcrAxis?.RequireStartGuard() : null;
+                ? PcrAxisForStart(newVm)?.RequireStartGuard() : null;
             _subscribedViewModel.PcrAxisStartGuard = _pcrAxisStartGuard;
             // Only the real run finalizer (MaaProcessor) clears the stored 返时 and
             // calls NotifyPcrAxisRunEnded; IsRunning true->false during Owner startup

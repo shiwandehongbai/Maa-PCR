@@ -9,9 +9,9 @@
         xmlns:avaloniaEdit="https://github.com/avaloniaui/avaloniaedit">
 
     <!-- ==================== 默认字体资源 ==================== -->
-    <!-- 避免中文字符缺失导致的字体加载内存过多 -->
+    <!-- 与 SukiUI/Theme/TextStyles.axaml 的 DefaultFontFamily 保持同一顺序：系统字体优先，内嵌 Noto Sans SC 仅作缺少中文字体时的跨平台兜底（内嵌 CJK 字体首次排版每段中文约 30-220ms，不放在首选） -->
     <Styles.Resources>
-        <FontFamily x:Key="MarkdownDefaultFontFamily">avares://SukiUI/CustomFont#Noto Sans SC,Microsoft YaHei,Microsoft JhengHei,PingFang SC,Noto Sans CJK SC,Ubuntu,Segoe UI</FontFamily>
+        <FontFamily x:Key="MarkdownDefaultFontFamily">Microsoft YaHei UI, Microsoft JhengHei UI, Segoe UI, PingFang SC, PingFang TC, SF Pro Text, STHeiti, Noto Sans CJK SC, WenQuanYi Micro Hei, Ubuntu, avares://SukiUI/CustomFont#Noto Sans SC, Noto Sans, Microsoft YaHei, Microsoft JhengHei, SimHei, SimSun, Arial, Helvetica, sans-serif</FontFamily>
     </Styles.Resources>
 
     <!-- ==================== ColorTextBlock 组件字体设置 ==================== -->

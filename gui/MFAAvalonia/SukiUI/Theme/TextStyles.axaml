@@ -1,17 +1,24 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
+        <!--
+            系统字体优先：内嵌 avares://SukiUI/CustomFont#Noto Sans SC 在冷启动后首次排版中文时，
+            每个未命中文本缓存的 TextBlock 要 30-220ms（长段落约 80-220ms），是启动首次布局卡顿的主因；
+            改用系统字体后同一批文本首次排版约 0-3ms。内嵌 Noto Sans SC 只保留为兜底，
+            供缺少中文字体的系统（部分 Linux/精简 Windows）使用，保证不缺字。
+        -->
         <FontFamily x:Key="DefaultFontFamily">
-            avares://SukiUI/CustomFont#Noto Sans SC,
             <!-- Windows 原生高兼容字体（UI适配优先） -->
-            Microsoft YaHei UI, Microsoft JhengHei UI, Segoe UI, 
+            Microsoft YaHei UI, Microsoft JhengHei UI, Segoe UI,
             <!-- macOS/iOS 原生字体 -->
-            PingFang SC, PingFang TC, SF Pro Text, STHeiti, 
+            PingFang SC, PingFang TC, SF Pro Text, STHeiti,
             <!-- Linux 原生/开源字体 -->
-            Noto Sans CJK SC, WenQuanYi Micro Hei, Ubuntu, 
+            Noto Sans CJK SC, WenQuanYi Micro Hei, Ubuntu,
+            <!-- 跨平台兜底：内嵌 CJK 字体仅在系统字体都不可用时才加载 -->
+            avares://SukiUI/CustomFont#Noto Sans SC,
             <!-- 跨平台开源兜底（覆盖最全，含生僻字/多语种） -->
-            Noto Sans CJK SC, Noto Sans, 
+            Noto Sans, SimHei, SimSun,
             <!-- 终极兜底（避免方框） -->
-            SimHei, SimSun, Arial, Helvetica, sans-serif
+            Arial, Helvetica, sans-serif
         </FontFamily>
         <FontWeight x:Key="DefaultDemiBold">DemiBold</FontWeight>
     </Styles.Resources>
