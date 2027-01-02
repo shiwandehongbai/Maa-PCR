@@ -237,7 +237,9 @@ class IconMatcher:
         rects=list(extra)
         if fallback is not None:rects.append(fallback)
         if not initial.trusted:
-            for x,y,w,h in (box,) + ((fallback,) if fallback is not None else ()):
+            # Snapshot all base crops before appending offsets. The measured
+            # member border can differ from both the tight crop and fixed slot.
+            for x,y,w,h in (box, *rects):
                 radius=max(1,min(3,int(_round(w/90))))
                 deltas=tuple(dict.fromkeys((-radius,-1,1,radius)))
                 for d in deltas:rects.extend(((x+d,y+d,w-2*d,h-2*d),(x+d,y,w,h),(x,y+d,w,h)))
