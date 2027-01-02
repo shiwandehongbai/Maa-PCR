@@ -228,10 +228,57 @@ def test_animation_check_leaves_normal_adb_alone_even_if_root_would_succeed(read
     logs = []
     result = setting.ensure_animation_off('C:/adb.exe', 'serial', PKG,
         log=logs.append, runner=adb)
-    assert result == ('no_root' if readable else 'unknown') and needs_ui_fallback(result)
+    assert result == 'no_root' and needs_ui_fallback(result)
     assert not adb.root and adb.xml == XML
     assert adb.calls == [['exec-out', 'cat', PREF]] + ([['shell', 'id']] if readable else [])
-    assert len(logs) == 1 and '地图' in logs[0] and '手动' not in logs[0]
+    assert logs == [setting.ROOT_HINT]
+
+
+@pytest.mark.parametrize('failure', [
+    NS(returncode=0, stdout=f'cat: {PREF}: Permission denied\n', stderr=''),
+    NS(returncode=1, stdout='', stderr=f'cat: {PREF}: Permission denied\n'),
+    NS(returncode=0, stdout=f'cat: {PREF}: Operation not permitted\n', stderr=''),
+])
+def test_denied_prefs_read_is_no_root_without_an_identity_probe(failure):
+    calls = []
+    logs = []
+
+    def run(args, *, timeout):
+        calls.append(args[:2])
+        return failure
+
+    result = setting.ensure_animation_off('unused', 'serial', PKG,
+        log=logs.append, runner=run)
+    assert result == 'no_root'
+    assert calls == [['exec-out', 'cat']]
+    assert logs == [setting.ROOT_HINT]
+    assert setting.UNKNOWN_HINT not in logs
+
+
+@pytest.mark.parametrize('root', [False, True])
+def test_missing_prefs_document_stays_unknown_config(root):
+    adb = Adb(root=root, xml=None)
+    logs = []
+    result = setting.ensure_animation_off('C:/adb.exe', 'serial', PKG,
+        log=logs.append, runner=adb)
+    assert result == 'unknown'
+    assert adb.calls == [['exec-out', 'cat', PREF]]
+    assert logs == [setting.UNKNOWN_HINT]
+
+
+@pytest.mark.parametrize('root', [False, True])
+@pytest.mark.parametrize('xml', [
+    '<map></map>',
+    f'<map><string name="{setting.KEY}">opaque</string></map>',
+])
+def test_readable_unrecognised_config_stays_unknown_without_root_probe(root, xml):
+    adb = Adb(root=root, xml=xml)
+    logs = []
+    result = setting.ensure_animation_off('C:/adb.exe', 'serial', PKG,
+        log=logs.append, runner=adb)
+    assert result == 'unknown'
+    assert adb.calls == [['exec-out', 'cat', PREF]]
+    assert logs == [setting.UNKNOWN_HINT]
 
 
 @pytest.mark.parametrize('output,code', [('error uid=0', 0), ('uid=0(root)', 1), ('', 0)])
@@ -260,9 +307,9 @@ def test_denied_exec_out_is_not_mistaken_for_a_prefs_document():
     logs = []
     result = setting.ensure_animation_off('C:/adb.exe', 'serial', PKG,
         log=logs.append, stopped=lambda: False, runner=adb)
-    assert result == 'unknown'
+    assert result == 'no_root'
     assert adb.calls == [['exec-out', 'cat', PREF]]
-    assert logs == [setting.UNKNOWN_HINT]
+    assert logs == [setting.ROOT_HINT]
 
 
 def test_already_off_skips_client_and_write():

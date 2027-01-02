@@ -108,11 +108,17 @@ def _read(run, pref):
     # `adb exec-out` keeps the remote bytes but returns 0 even when its remote
     # `cat` failed (for example "Permission denied").  The prefs document always
     # has a <map> root, so an error line is not accepted as a readable file.
+    # Report a denied read separately: the caller can then explain that the
+    # current ADB privileges cannot inspect the private prefs without spending
+    # another round trip on `id`, even though no root is the usual cause.
     result = _call(run, ['exec-out', 'cat', pref], timeout=20)
-    if result.returncode != 0:
-        return None
-    value = _stdout(result)
-    return value if '<map>' in value and '</map>' in value else None
+    value = _stdout(result) if result.returncode == 0 else ''
+    if '<map>' in value and '</map>' in value:
+        return value, False
+    stderr = getattr(result, 'stderr', '')
+    output = (value + '\n' + (stderr if type(stderr) is str else '')).lower()
+    denied = 'permission denied' in output or 'operation not permitted' in output
+    return None, denied
 
 
 def _stop(run, package, stopped):
@@ -172,7 +178,7 @@ def _write(run, pref, new_xml, stopped):
         if result.returncode != 0:
             return WRITE_FAILED
         # Validate the complete candidate before replacing the original.
-        candidate = _read(run, temp)
+        candidate, _ = _read(run, temp)
         if candidate != new_xml or state(candidate) != 'off' or stopped():
             return WRITE_FAILED
         # Same-directory rename is atomic; the validated temp becomes the file.
@@ -181,7 +187,7 @@ def _write(run, pref, new_xml, stopped):
             return WRITE_WRITTEN
         # A transport timeout can follow a completed rename.  Read back before
         # claiming the original is still untouched.
-        current = _read(run, pref)
+        current, _ = _read(run, pref)
         return (WRITE_WRITTEN if current == new_xml
                 else WRITE_FAILED)
     finally:
@@ -224,7 +230,7 @@ def ensure_animation_off(adb_path, serial, package, *, log=lambda text: None,
 
     pref = pref_path(package)
     try:
-        xml = _read(probe, pref)
+        xml, denied = _read(probe, pref)
         if stopped():
             return 'stopped'
         status = state(xml)
@@ -232,6 +238,11 @@ def ensure_animation_off(adb_path, serial, package, *, log=lambda text: None,
             log('黎明界角色加入动画已是“不播放”。')
             return 'already_off'
         if status != 'on':
+            if denied:
+                # Android denies uid 2000 access to /data/data/<package>.
+                # This is a permission limit, not an unrecognised entry.
+                log(ROOT_HINT)
+                return 'no_root'
             log(UNKNOWN_HINT)
             return 'unknown'
         rooted = _rooted(probe)
@@ -253,7 +264,7 @@ def ensure_animation_off(adb_path, serial, package, *, log=lambda text: None,
         if stopped():
             return 'stopped'
         # Unity can flush unrelated preferences while it is exiting.
-        xml = _read(run, pref)
+        xml, _ = _read(run, pref)
         if state(xml) == 'off':
             log('黎明界角色加入动画已是“不播放”。')
             return 'already_off'

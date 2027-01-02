@@ -13,12 +13,16 @@
 1. 客户端本地 `SharedPreferences` 路径：[animation_setting.py](../src/pcr_maa/labyrinth/animation_setting.py) 在启动游戏前读取；仅在确认是「播放」且 ADB 已有 root 权限时修改。动画检查不会切换 ADB 权限。设备令牌登录有独立的权限检查。本地键值以 2026-11-17 的 B 服 11.7.2 为准，无法识别时保留原设置，开局邀请仍可能播放动画。
 2. 游戏内界面回退：[animation_ui.py](../src/pcr_maa/labyrinth/animation_ui.py) 在进入黎明界地图后，用「菜单 → 设定」把同一选项设为「不播放」。
 
+非 root 的普通 ADB 权限无法读取应用私有目录 `/data/data/<包名>/shared_prefs/`。`adb exec-out cat` 返回的 `Permission denied` / `Operation not permitted` 会被归类为 `no_root` 并提示未确认 root，不会误报为“无法识别配置”，也不额外执行 `adb shell id`。只有文件可读但缺少对应键或值无法识别，或读取失败并非权限原因时，才提示配置无法识别；两种情况都保留原设置并继续使用上面的游戏内回退。
+
+启动前的本地检查每次开始任务（`OwnedRuntime.run()`）执行一次；同一任务的协议瞬时重试不会重跑，只核对旧局时跳过。这是提示中“动画检查”所指的步骤；进入地图后的设置页检查是下一层独立的回退动作。
+
 ## 触发条件
 
 - 触发状态（`animation_ui.needs_ui_fallback`）：`no_root`、`unknown`、`probe_timeout`、`write_failed`、`error`、`stop_unverified`、`stop_failed`，即本地配置路径没能确认「不播放」。
 - 不触发：`already_off`、`fixed`（已确认关闭）、`stopped`（任务正在停止）、`adb_missing`（连 Maa 设备操作都没有）、状态未知（旧调用方未提供）。
-- 时机：刷完开局、初始三人邀请完成并关闭「角色加入」页、进入黎明界地图（handoff 后第一张确认地图）时；在路线执行前执行一次。
-- 同一批次的后续局沿用已确认状态，不再重复进入设置页；跨批次会重新检查（客户端设置本身会保存）。
+- 时机：刷完开局、初始三人邀请完成并关闭「角色加入」页、进入黎明界地图（handoff 后第一张确认地图）时；每局在路线执行前最多尝试一次，且只有该局首帧已确认是地图时才执行。
+- 同一批次的后续局沿用已确认状态（`toggled` / `already_off`），不再重复进入设置页；若检查未能确认（`uncalibrated` / `unrecognised` / `unconfirmed`）或该局首帧不是地图，状态仍保留，后续局会再次尝试。跨批次的新任务会重新检查（客户端设置本身会保存）。
 - 已确认「不播放」时（本地配置 `already_off` / `fixed`，或进地图界面读回后），角色获得等待不再对 `unknown` 过渡帧做推进点击；只有实际识别到角色动画帧才恢复点击，避免玩家中途改回「播放」时卡住。
 
 ## 界面流程
