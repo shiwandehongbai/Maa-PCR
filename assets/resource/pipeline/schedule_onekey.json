@@ -44,7 +44,8 @@
       290,
       80
     ],
-    "expected": "^一键自动$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.one_key_auto",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -69,7 +70,8 @@
       450,
       65
     ],
-    "expected": "^地下城跳过确认$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.dungeon_skip_confirm_title",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -81,7 +83,8 @@
       570,
       110
     ],
-    "expected": "^跳过地下城的全部战斗，直接获得报酬吗？$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.dungeon_skip_confirm_body",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -93,7 +96,8 @@
       150,
       65
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -105,7 +109,8 @@
       140,
       65
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -127,7 +132,9 @@
       450,
       65
     ],
-    "expected": "^玛那关卡跳过确认$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.skip_confirm_title",
+    "ocrParams": {"category": "玛那关卡"},
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -139,7 +146,9 @@
       600,
       70
     ],
-    "expected": "^消耗扫荡券和挑战次数，攻略玛那关卡。确认吗？$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.confirm_body",
+    "ocrParams": {"category": "玛那关卡"},
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -151,7 +160,8 @@
       280,
       45
     ],
-    "expected": "挑战次数",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.challenge_times",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -163,7 +173,8 @@
       280,
       45
     ],
-    "expected": "^消耗.*券$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.cost_ticket_pattern",
     "threshold": 0.85,
     "action": "DoNothing"
   },
@@ -175,7 +186,8 @@
       150,
       65
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -187,7 +199,8 @@
       140,
       65
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -218,7 +231,9 @@
       450,
       65
     ],
-    "expected": "^经验值关卡跳过确认$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.skip_confirm_title",
+    "ocrParams": {"category": "经验值关卡"},
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -230,7 +245,9 @@
       600,
       70
     ],
-    "expected": "^消耗扫荡券和挑战次数，攻略经验值关卡。确认吗？$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.confirm_body",
+    "ocrParams": {"category": "经验值关卡"},
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -242,7 +259,8 @@
       280,
       45
     ],
-    "expected": "挑战次数",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.challenge_times",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -254,7 +272,8 @@
       280,
       45
     ],
-    "expected": "^消耗.*券$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.cost_ticket_pattern",
     "threshold": 0.85,
     "action": "DoNothing"
   },
@@ -266,7 +285,8 @@
       150,
       65
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -278,7 +298,8 @@
       140,
       65
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -302,7 +323,8 @@
       290,
       65
     ],
-    "expected": "^扫荡结果$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_result",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -314,7 +336,8 @@
       400,
       170
     ],
-    "expected": "扫荡完成",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.sweep_complete",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -326,7 +349,8 @@
       200,
       110
     ],
-    "expected": "合计获得报酬",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.total_rewards",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -338,7 +362,8 @@
       180,
       72
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -360,7 +385,8 @@
       320,
       65
     ],
-    "expected": "^点赞完成$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.like_complete",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -372,7 +398,8 @@
       610,
       80
     ],
-    "expected": "^获得了体力10。$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.like_reward",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -384,7 +411,8 @@
       180,
       70
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -405,7 +433,8 @@
       320,
       65
     ],
-    "expected": "^收取报酬$",
+    "expected": "(?!)",
+    "ocrKey": "common.claim_rewards",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -417,7 +446,8 @@
       420,
       75
     ],
-    "expected": "收取了以下道具",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.item_result",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -429,7 +459,8 @@
       710,
       65
     ],
-    "expected": "超出持有数上限的道具将送往礼物箱",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.item_overflow_notice",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -441,7 +472,8 @@
       180,
       72
     ],
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -1095,7 +1127,8 @@
       230,
       60
     ],
-    "expected": "^计划整理$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.settings_title",
     "threshold": 0.85,
     "action": "DoNothing"
   },
@@ -1107,7 +1140,8 @@
       165,
       70
     ],
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "threshold": 0.85,
     "action": "DoNothing"
   },
@@ -1250,7 +1284,8 @@
       215,
       40
     ],
-    "expected": "^完成地下城战斗1次吧$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.dungeon_finish_title",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -1262,7 +1297,8 @@
       70,
       48
     ],
-    "expected": "^已完成$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.dungeon_finish_complete",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -1274,7 +1310,8 @@
       160,
       55
     ],
-    "expected": "^跳过完毕$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip_done",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -1286,7 +1323,8 @@
       58,
       38
     ],
-    "expected": "^[1-9][0-9]*层$",
+    "expected": "(?!)",
+    "ocrKey": "schedule_onekey.dungeon_floor",
     "threshold": 0.9,
     "action": "DoNothing"
   },
@@ -1298,7 +1336,8 @@
       110,
       38
     ],
-    "expected": "^经验值",
+    "expected": "(?!)",
+    "ocrKey": "common.exp_label",
     "threshold": 0.9,
     "action": "DoNothing"
   },

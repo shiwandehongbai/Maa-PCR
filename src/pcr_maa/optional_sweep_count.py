@@ -4,11 +4,25 @@ import re
 import cv2
 import numpy as np
 
+from . import ocr_texts
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+MIN_MARK = _plain(ocr_texts.text('optional_sweep.count.min'))
+MAX_MARK = _plain(ocr_texts.text('optional_sweep.count.max'))
+
 
 def button(words):
     matches = []
     for word in words:
-        match = re.fullmatch(r'使用\s*([1-9]\d{0,2})\s*张', word.get('text', '').strip())
+        match = re.fullmatch(ocr_texts.text('optional_sweep.count.button'), word.get('text', '').strip())
         if match is None or word.get('score', 0) < .9:
             continue
         x, y, width, height = word['box']
@@ -24,7 +38,7 @@ def extreme_button(words, use_box, *, minimum):
         return None
     x, y, width, height = use_box
     cx, cy = x + width // 2, y + height // 2
-    expected = 'MIN' if minimum else 'MAX'
+    expected = MIN_MARK if minimum else MAX_MARK
     matches = []
     for word in words:
         if word.get('text', '').strip() != expected or word.get('score', 0) < .9:

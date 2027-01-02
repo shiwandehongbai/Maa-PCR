@@ -25,8 +25,9 @@ Safety contract
 """
 from maa.custom_recognition import CustomRecognition
 
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .readback import single_task_node
 from .timing import Timings
 
@@ -93,25 +94,25 @@ class _MenuClosedGuard(CustomRecognition):
 # dimmed), so page detection below checks settings/menu before map.
 CALIBRATION={
     'menu_anchors':{
-        'LabyJoinAnimationMenuDetail':{'expected':r'^.{0,2}详情$','roi':[920,20,180,60]},
-        'LabyJoinAnimationMenuGuide':{'expected':r'^指南$','roi':[955,175,120,45]},
-        'LabyJoinAnimationMenuHelp':{'expected':r'^帮助$','roi':[1045,270,120,40]},
+        'LabyJoinAnimationMenuDetail':{'expected':ocr_texts.text('labyrinth.join_animation.menu_detail'),'roi':[920,20,180,60]},
+        'LabyJoinAnimationMenuGuide':{'expected':ocr_texts.text('labyrinth.guide'),'roi':[955,175,120,45]},
+        'LabyJoinAnimationMenuHelp':{'expected':ocr_texts.text('labyrinth.help'),'roi':[1045,270,120,40]},
     },
     'menu_guard':(),
-    'menu_entry':{'expected':r'^设定$','roi':[1045,122,110,42]},
+    'menu_entry':{'expected':ocr_texts.text('common.settings'),'roi':[1045,122,110,42]},
     'settings_guard':(),
     'settings_anchors':{
-        'LabyJoinAnimationSettingsTitle':{'expected':r'^设定$','roi':[560,170,160,55]},
-        'LabyJoinAnimationSettingsPlay':{'expected':r'^播放$','roi':[455,345,120,60]},
-        'LabyJoinAnimationSettingsStop':{'expected':r'^不播放$','roi':[700,345,130,60]},
+        'LabyJoinAnimationSettingsTitle':{'expected':ocr_texts.text('common.settings'),'roi':[560,170,160,55]},
+        'LabyJoinAnimationSettingsPlay':{'expected':ocr_texts.text('labyrinth.join_animation.play'),'roi':[455,345,120,60]},
+        'LabyJoinAnimationSettingsStop':{'expected':ocr_texts.text('labyrinth.join_animation.stop'),'roi':[700,345,130,60]},
     },
-    'option':{'expected':r'^设定是否播放角色加入动画[。.]?$','roi':[470,272,340,50]},
+    'option':{'expected':ocr_texts.text('labyrinth.join_animation.option'),'roi':[470,272,340,50]},
     # The two radio circles: the same selected-dot template, one ROI per side.
     'state_on':{'template':'labyrinth/join_animation/radio_selected.png',
         'roi':[415,345,60,60],'threshold':.9},
     'state_off':{'template':'labyrinth/join_animation/radio_selected.png',
         'roi':[658,345,60,60],'threshold':.9},
-    'settings_close':{'expected':r'^关闭$','roi':[545,460,200,75]},
+    'settings_close':{'expected':ocr_texts.text('common.close'),'roi':[545,460,200,75]},
     'menu_close':{'target':[1217,71,1,1]},
     # Click points verified on the same client frames (panel opens/closes with
     # the same 菜单 button; the 设定 tile and both radio circles are big targets).
@@ -119,6 +120,19 @@ CALIBRATION={
         'toggle':[690,380,1,1],'settings_close':[637,494,1,1]},
     'threshold':.8,
     'timeout_seconds':60,
+}
+_NODE_EVIDENCE={
+    'LabyJoinAnimationMenuDetail':'labyrinth.join_animation.menu_detail',
+    'LabyJoinAnimationMenuGuide':'labyrinth.guide',
+    'LabyJoinAnimationMenuHelp':'labyrinth.help',
+    'LabyJoinAnimationMenuEntry':'common.settings',
+    'LabyJoinAnimationOption':'labyrinth.join_animation.option',
+    'LabyJoinAnimationSettingsTitle':'common.settings',
+    'LabyJoinAnimationSettingsPlay':'labyrinth.join_animation.play',
+    'LabyJoinAnimationSettingsStop':'labyrinth.join_animation.stop',
+    'LabyJoinAnimationSettingsClose':'common.close',
+    'LabyJoinAnimationDate':'schedule.day_change_title',
+    'LabyJoinAnimationDisconnect':'disconnect.error_code_6002',
 }
 
 
@@ -237,6 +251,9 @@ def _control_nodes(calibration):
         nodes['LabyJoinAnimationMenuClose']=control(menu_close)
         menu_close_target=targets.get('menu_close')
     nodes['LabyJoinAnimationMenuCloseOnce']=_click(menu_guard,menu_close_target)
+    for name,key in _NODE_EVIDENCE.items():
+        if name in nodes:
+            _remember_evidence(name,key)
     return nodes
 
 

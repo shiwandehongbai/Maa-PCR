@@ -214,7 +214,8 @@ def crt_build_inputs(tmp_path, monkeypatch):
                  'assets/resource/pipeline/alpha_entry.json',
                  'assets/resource/model/ocr/det.onnx',
                  'assets/resource/model/ocr/rec.onnx',
-                 'assets/resource/model/ocr/keys.txt'):
+                 'assets/resource/model/ocr/keys.txt',
+                 'assets/ocr-texts/ocr-texts.json'):
         path = tmp_path/name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b'package fixture')

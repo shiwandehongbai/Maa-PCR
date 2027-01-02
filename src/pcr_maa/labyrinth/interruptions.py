@@ -8,15 +8,22 @@ from dataclasses import dataclass
 import json,math,re
 from maa.custom_recognition import CustomRecognition
 from maa.define import AlgorithmEnum
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .readback import single_task_node
 
 THRESHOLD=.85
 PANEL_ROI=(325,175,630,365)
 _PAGE={
-    'Title':((510,175,260,48),r'^日期变更$'),
-    'Message':((490,325,310,65),r'^日期已变更[。.]$'),
-    'Confirm':((505,461,270,66),r'^确认$'),
+    'Title':((510,175,260,48),ocr_texts.text('schedule.day_change_title')),
+    'Message':((490,325,310,65),ocr_texts.text('labyrinth.date_changed.message')),
+    'Confirm':((505,461,270,66),ocr_texts.text('common.confirm')),
+}
+_PAGE_EVIDENCE={
+    'Title':'schedule.day_change_title',
+    'Message':'labyrinth.date_changed.message',
+    'Confirm':'common.confirm',
 }
 _CUSTOM='LabyDateChangedDiagnosticConfirm'
 _CONFIRM='LabyDateChangedConfirmOnce'
@@ -53,6 +60,8 @@ def date_changed_pipeline():
     nodes[_CONFIRM]=dict(recognition='Custom',custom_recognition=_CUSTOM,
         custom_recognition_param=dict(diagnostic=False),action='Click',target=True,
         max_hit=1,next=[],timeout=1500,rate_limit=250,pre_delay=0,post_delay=0)
+    for name,key in _PAGE_EVIDENCE.items():
+        _remember_evidence('LabyDateChanged'+name,key)
     return nodes
 
 

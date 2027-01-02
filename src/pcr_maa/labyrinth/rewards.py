@@ -7,10 +7,12 @@ recorded separately.
 from contextlib import contextmanager
 from dataclasses import dataclass
 import re
-from .. import native, player_log
+from .. import native, ocr_texts, player_log
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .pipeline_guard import pipeline_guard
 from .roles import Context,load_optimizer,configured_optimizer,strategy_value
+from .text_normalize import paren_tolerant_escaped, parens_balanced
 from .timing import Timings
 
 # Localized names and exact OCR variants verified on role reward frames.
@@ -25,7 +27,7 @@ def normalized_name(value):
 def resolve_role_name(value,optimizer):
     from .character_recognition import canonical_id,load_character_pack
     name=reward_name_key(value)
-    if not name or value.count('(')+value.count('（')!=value.count(')')+value.count('）'):
+    if not name or not parens_balanced(value):
         raise BatchStopped('role_reward_profile_unknown')
     keys={canonical_id(key) for key,profile in optimizer.profiles.items() if reward_name_key(profile.data.get('displayName',''))==name}
     for person in load_character_pack()[2].values():
@@ -95,10 +97,11 @@ def portrait_selection(tasker,characters,offers,slot):
 @contextmanager
 def joined_guard(tasker,selected):
     # Read the outcome sentence; the added roster item identifies the selected variant.
-    pattern=r'\s*'.join(re.escape(normalized_name(w['text'])).replace(r'\(',r'[（(]').replace(r'\)',r'[）)]') for w in selected.words)
+    pattern=r'\s*'.join(paren_tolerant_escaped(re.escape(normalized_name(w['text']))) for w in selected.words)
     overrides={
-        'LabyRoleRewardJoinedMessage':dict(expected=r'^.*成为了同伴[。.]?$',only_rec=False),
+        'LabyRoleRewardJoinedMessage':dict(expected=ocr_texts.text('labyrinth.joined.message'),only_rec=False),
         'LabyRoleRewardJoinedItem':dict(expected=r'^\s*'+pattern+r'\s*$')}
+    _remember_evidence('LabyRoleRewardJoinedMessage','labyrinth.joined.message')
     with pipeline_guard(tasker.resource, overrides, 'role_reward'):
         yield
 

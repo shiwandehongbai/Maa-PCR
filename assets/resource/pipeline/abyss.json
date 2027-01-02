@@ -7,7 +7,8 @@
       150,
       65
     ],
-    "expected": "^深渊讨伐战$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.title",
     "threshold": 0.85,
     "action": "DoNothing",
     "next": []
@@ -44,7 +45,8 @@
       150,
       80
     ],
-    "expected": "^冒险$",
+    "expected": "(?!)",
+    "ocrKey": "home.tab.adventure",
     "threshold": 0.85,
     "action": "DoNothing",
     "next": []
@@ -57,7 +59,8 @@
       175,
       65
     ],
-    "expected": "^主线关卡$",
+    "expected": "(?!)",
+    "ocrKey": "adventure.main_story",
     "threshold": 0.85,
     "action": "DoNothing",
     "next": []
@@ -70,7 +73,8 @@
       160,
       65
     ],
-    "expected": "^深域关卡$",
+    "expected": "(?!)",
+    "ocrKey": "adventure.deep_story",
     "threshold": 0.85,
     "action": "DoNothing",
     "next": []
@@ -83,7 +87,8 @@
       170,
       70
     ],
-    "expected": "^公主竞技场$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.princess_arena",
     "threshold": 0.85,
     "action": "DoNothing",
     "next": []
@@ -101,7 +106,8 @@
               {
                 "recognition": "OCR",
                 "roi": [121, 16, 48, 47],
-                "expected": "^险$",
+                "expected": "(?!)",
+                "ocrKey": "abyss.identity_fragment",
                 "threshold": 0.9,
                 "only_rec": true
               },
@@ -126,7 +132,8 @@
       210,
       78
     ],
-    "expected": "^深渊讨伐战$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.title",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -139,7 +146,8 @@
       160,
       40
     ],
-    "expected": "^.+深渊$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.event_name",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -152,7 +160,8 @@
       380,
       36
     ],
-    "expected": "^举办时间[:：]\\s*\\d{2}/\\d{2}\\s*\\d{2}[:：]\\d{2}[~～]\\s*\\d{2}/\\d{2}\\s*\\d{2}[:：]\\d{2}$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.period",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -165,7 +174,8 @@
       160,
       65
     ],
-    "expected": "^前哨关卡$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.outpost",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -178,7 +188,8 @@
       102,
       33
     ],
-    "expected": "^一键扫荡$",
+    "expected": "(?!)",
+    "ocrKey": "common.one_key_sweep",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": [],
@@ -192,7 +203,8 @@
       80,
       50
     ],
-    "expected": "^普通$",
+    "expected": "(?!)",
+    "ocrKey": "common.normal",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -205,7 +217,8 @@
       145,
       35
     ],
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -232,7 +245,8 @@
       80,
       50
     ],
-    "expected": "^困难$",
+    "expected": "(?!)",
+    "ocrKey": "common.hard",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -245,7 +259,8 @@
       145,
       35
     ],
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -272,7 +287,8 @@
       80,
       50
     ],
-    "expected": "^高难$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.very_hard",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -285,7 +301,8 @@
       145,
       35
     ],
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -380,7 +397,8 @@
       184,
       40
     ],
-    "expected": "^一键扫荡确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_confirm_title",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": [],
@@ -394,7 +412,8 @@
       439,
       31
     ],
-    "expected": "^消耗扫荡券和体力，进行以下关卡。确认吗[？?]$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_confirm_body",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": [],
@@ -408,7 +427,8 @@
       99,
       57
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -421,7 +441,8 @@
       115,
       57
     ],
-    "expected": "^挑战$",
+    "expected": "(?!)",
+    "ocrKey": "common.challenge",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -434,7 +455,8 @@
       160,
       38
     ],
-    "expected": "^前哨关卡$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.outpost",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -447,7 +469,8 @@
       120,
       37
     ],
-    "expected": "^深渊讨伐战$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.title",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -460,7 +483,8 @@
       83,
       39
     ],
-    "expected": "^高难$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.very_hard",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -473,7 +497,8 @@
       150,
       40
     ],
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -500,7 +525,8 @@
       130,
       35
     ],
-    "expected": "^跳过次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip_count",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -527,7 +553,8 @@
       160,
       38
     ],
-    "expected": "^前哨关卡$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.outpost",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -540,7 +567,8 @@
       120,
       37
     ],
-    "expected": "^深渊讨伐战$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.title",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -553,7 +581,8 @@
       83,
       39
     ],
-    "expected": "^困难$",
+    "expected": "(?!)",
+    "ocrKey": "common.hard",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -566,7 +595,8 @@
       150,
       40
     ],
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -593,7 +623,8 @@
       130,
       35
     ],
-    "expected": "^跳过次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip_count",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -620,7 +651,8 @@
       160,
       38
     ],
-    "expected": "^前哨关卡$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.outpost",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -633,7 +665,8 @@
       120,
       37
     ],
-    "expected": "^深渊讨伐战$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.title",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -646,7 +679,8 @@
       83,
       39
     ],
-    "expected": "^普通$",
+    "expected": "(?!)",
+    "ocrKey": "common.normal",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -659,7 +693,8 @@
       150,
       40
     ],
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -686,7 +721,8 @@
       130,
       35
     ],
-    "expected": "^跳过次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip_count",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -868,7 +904,8 @@
       217,
       38
     ],
-    "expected": "^扫荡券确认$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.ticket_title",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -881,7 +918,8 @@
       224,
       31
     ],
-    "expected": "^要消耗扫荡券和体力$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.ticket_question1",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -894,7 +932,8 @@
       178,
       30
     ],
-    "expected": "^通关关卡吗[？?]$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.ticket_question2",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -907,7 +946,8 @@
       106,
       33
     ],
-    "expected": "^消耗体力$",
+    "expected": "(?!)",
+    "ocrKey": "common.cost_stamina",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -920,7 +960,8 @@
       76,
       30
     ],
-    "expected": "^消耗券$",
+    "expected": "(?!)",
+    "ocrKey": "common.cost_ticket",
     "threshold": 0.9,
     "only_rec": true,
     "action": "DoNothing",
@@ -934,7 +975,8 @@
       75,
       33
     ],
-    "expected": "^体力$",
+    "expected": "(?!)",
+    "ocrKey": "common.stamina",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -1012,7 +1054,8 @@
       110,
       55
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -1025,7 +1068,8 @@
       119,
       55
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -1223,7 +1267,8 @@
       160,
       280
     ],
-    "expected": "^前哨关卡$",
+    "expected": "(?!)",
+    "ocrKey": "abyss.outpost",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": []
@@ -1236,7 +1281,8 @@
       32,
       29
     ],
-    "expected": "^券$",
+    "expected": "(?!)",
+    "ocrKey": "common.ticket",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": [],
@@ -1250,7 +1296,8 @@
       32,
       29
     ],
-    "expected": "^券$",
+    "expected": "(?!)",
+    "ocrKey": "common.ticket",
     "threshold": 0.9,
     "action": "DoNothing",
     "next": [],

@@ -64,6 +64,11 @@ def test_announcement_is_reported_by_the_startup_wait_and_guarded_by_title():
     assert any_of[4:] == ['LabyClientAfterTitleHomeObserved', 'LabyClientDownloadErrorObserved',
                           'LabyClientDataDownloadObserved', 'LabyClientStampObserved']
     shared = json.loads((native.RESOURCE / 'pipeline/presets.json').read_text(encoding='utf-8'))
+    from pcr_maa import ocr_texts
+    for name, fields in ocr_texts.expand_pipeline_nodes(shared, source='presets.json').items():
+        shared[name].update(fields)
+        shared[name].pop('ocrKey', None)
+        shared[name].pop('ocrParams', None)
     assert '活动结束预告' in shared['HomeModalTitle']['expected']
     assert shared['HomeKnownLargePanel']['all_of'] == ['HomePaleCenter', 'HomeModalTitle']
 

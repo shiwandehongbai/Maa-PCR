@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -58,6 +59,13 @@ public static partial class PcrAlphaOwner
     internal static string? ActiveProfile { get { lock (Gate) return pendingStart?.Processor.InstanceId ?? current?.Processor.InstanceId; } }
     internal static bool HasActiveRun { get { lock (Gate) return prompting != 0 || current != null; } }
     internal static string Repository => repository;
+    // Environment for the owned daily Agent: its session evidence manifest path
+    // (diagnostic only, read by PcrOcrDiagnostics; nothing else is overridden).
+    internal static IReadOnlyDictionary<string, string?> AgentEnvironment() =>
+        new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            [PcrOcrDiagnostics.EvidenceManifestVariable] = PcrOcrDiagnostics.EvidenceManifest,
+        };
     public static int ControllerCreations { get; private set; }
     public static int AgentCreations { get; private set; }
     public static int Grants { get; private set; }

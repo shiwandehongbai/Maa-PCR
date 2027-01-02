@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 from maa.custom_recognition import CustomRecognition
 
-from . import native, player_log
+from . import native, ocr_texts, player_log
 from .axis_report import result_page_text
 from .axis_contract import (DELAY_UNIT_ID, END_MODE_FULL, END_MODE_PAUSE_01, END_MODE_RESULT,
     MAX_BATTLE_SECONDS, MIN_BATTLE_SECONDS, RETURN_TIME_SCENES, START_PAGE_FORMATION,
@@ -23,6 +23,17 @@ from .axis_contract import (DELAY_UNIT_ID, END_MODE_FULL, END_MODE_PAUSE_01, END
     START_SCENE_TRAINING_GROUND, battle_plan, readback_words, slots_of, units_of)
 from .frame_recognition import same_frame_context
 from .labyrinth.character_recognition import load_character_pack, scrollbar
+
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
+
 
 HUD = (720, 1280, 3)
 CLOCK = re.compile(r'^(?:1[:：][0-5][0-9]|0[:：][0-5][0-9])$')
@@ -44,10 +55,12 @@ SLOT_MARKS = '①②③④⑤'
 # Result/summary field OCR markers: the profile only carries their ROIs.
 # The WIN! title art is stylised and scores lower than the plain page labels.
 RESULT_FIELDS = {
-    'title_result': dict(node='AXResultTitleResult', source='title', expected=r'^RESULT$',
+    'title_result': dict(node='AXResultTitleResult', source='title',
+        expected=ocr_texts.text('axis.result.title_result', catalog=_catalog()),
         threshold=.9, floor=.9),
     'title_win': dict(node='AXResultTitleWin', source='title',
-        expected=r'^(?:[Ww][Ii][Nn][!！]?|[Ll][Oo][Ss][Ee][!！]?)$', threshold=.8, floor=.8),
+        expected=ocr_texts.text('axis.result.title_win', catalog=_catalog()),
+        threshold=.8, floor=.8),
     'damage': dict(node='AXResultDamage', source='damage', expected=r'^\d{1,12}$',
         threshold=.9, floor=.9),
     'score': dict(node='AXResultScore', source='score', expected=r'^\d{1,12}$',
@@ -161,22 +174,25 @@ DAMAGE = re.compile(DAMAGE_PATTERN)
 # pages.boss_detail / pages.formation / pages.lobby). They are read-only: every
 # click still uses the axis calibration, they only classify the start page and
 # the page 下一步 returned to.
-CLAN_MODE_LABEL = dict(recognition='OCR', roi=[128, 112, 135, 33], expected=r'^行会模式$')
+CLAN_MODE_LABEL = dict(recognition='OCR', roi=[128, 112, 135, 33],
+    expected=ocr_texts.text('clan_battle.mode_label', catalog=_catalog()))
 # The formation-page warning is drawn with a leading red mark: OCR reads
 # "！设定为模拟战。", so the leading exclamation must be allowed and the ROI
 # must include it (the mark sits left of x=810 on the current content version).
 CLAN_SIMULATION_LABEL = dict(recognition='OCR', roi=[780, 640, 175, 40],
-    expected=r'^[!！]?设定为模拟战[。.]?$')
+    expected=ocr_texts.text('clan_battle.simulation_notice', catalog=_catalog()))
 # The guild-battle simulation formation start button. Reading it is also the
 # final start guard must recognise a simulation-specific label on the click frame.
-SIMULATION_START_LABEL = r'^(?:模拟战开始|开始模拟战)$'
+SIMULATION_START_LABEL = ocr_texts.text('clan_battle.start_simulation', catalog=_catalog())
 CLAN_LOBBY_LABELS = (
-    dict(recognition='OCR', roi=[80, 15, 125, 55], expected=r'^团队战$'),
-    dict(recognition='OCR', roi=[398, 525, 135, 35], expected=r'^剩余挑战次数$'))
+    dict(recognition='OCR', roi=[80, 15, 125, 55],
+        expected=ocr_texts.text('clan_battle.lobby_title', catalog=_catalog())),
+    dict(recognition='OCR', roi=[398, 525, 135, 35],
+        expected=ocr_texts.text('common.remaining_challenges', catalog=_catalog())))
 # The guild-battle simulation formation button reads 模拟战开始/开始模拟战, the
 # training ground keeps 战斗开始. Only the calibrated label text differs; the
 # clicked point still comes from the calibrated action ROI.
-START_LABEL = r'^(?:战斗开始|模拟战开始|开始模拟战)$'
+START_LABEL = ocr_texts.text('clan_battle.start_label', catalog=_catalog())
 # The game uses 战斗开始 for both formal and training formations. A formal
 # scene is an explicit player choice and may consume a real attempt, so the
 # runner auto-starts it and confirms its spend/carry dialogs; training from a
@@ -205,45 +221,47 @@ START_ACTUAL_LABELS = {'clan': '会战页面', 'training': '非会战页面',
 # battle, so the runner picks 不使用延长时间; only the dialog's own 挑战 button is
 # clicked (the dialog is a read-only page classification, no other click is sent).
 EXTENSION_TITLE_LABEL = dict(recognition='OCR', roi=[510, 28, 270, 44],
-    expected=r'^确认使用延长时间$')
+    expected=ocr_texts.text('clan_battle.extension_title', catalog=_catalog()))
 EXTENSION_SKIP_LABEL = dict(recognition='OCR', roi=[330, 300, 180, 42],
-    expected=r'^不使用延长时间$')
+    expected=ocr_texts.text('clan_battle.extension_skip', catalog=_catalog()))
 EXTENSION_SKIP_BUTTON = dict(recognition='OCR', roi=[800, 370, 110, 48],
-    expected=r'^挑战$')
+    expected=ocr_texts.text('common.challenge', catalog=_catalog()))
 # 普通刀确认有时被玩家关闭。确认框只读识别；确认按钮只在正式战自动开战时
 # 由执行器调用，点击点取同帧识别出的“战斗”文字中心。
 FORMAL_CONFIRM_TITLE_LABEL = dict(recognition='OCR', roi=[535, 175, 235, 45],
-    expected=r'^团队战开始确认$')
+    expected=ocr_texts.text('clan_battle.formal_confirm_title', catalog=_catalog()))
 FORMAL_CONFIRM_MESSAGE_LABEL = dict(recognition='OCR', roi=[445, 225, 400, 50],
-    expected=r'^要消耗挑战次数开始团队战吗[？?]?$')
+    expected=ocr_texts.text('clan_battle.formal_confirm_message', catalog=_catalog()))
 FORMAL_CONFIRM_BUTTON = dict(recognition='OCR', roi=[735, 467, 105, 55],
-    expected=r'^战斗$')
+    expected=ocr_texts.text('clan_battle.battle_button', catalog=_catalog()))
 # 使用“返还时间”（补偿刀）时“团队战开始确认”换成另一版式：标题相同，提示
 # “要使用返还时间进行团队战吗？”，“战斗”按钮在下方。锚点来自已审核公会战
 # 校准 daily.execution.carry_start_confirmation。此处只能看见确认框，读不到返时秒数。
 CARRY_CONFIRM_TITLE_LABEL = dict(recognition='OCR', roi=[535, 35, 235, 45],
-    expected=r'^团队战开始确认$')
+    expected=ocr_texts.text('clan_battle.formal_confirm_title', catalog=_catalog()))
 CARRY_CONFIRM_MESSAGE_LABEL = dict(recognition='OCR', roi=[475, 95, 345, 37],
-    expected=r'^要使用返还时间进行团队战吗[？?]?$')
+    expected=ocr_texts.text('clan_battle.carry_confirm_message', catalog=_catalog()))
 CARRY_CONFIRM_BUTTON = dict(recognition='OCR', roi=[735, 610, 105, 55],
-    expected=r'^战斗$')
+    expected=ocr_texts.text('clan_battle.battle_button', catalog=_catalog()))
 # 正式战战斗结束后的“获得挑战报酬！”弹窗会盖住 RESULT 页字段和“下一步”。
 # 锚点/点击点取自同一份公会战校准 daily.execution.result_reward；先点弹窗中央
 # 确认露出结果页，再读取结果或继续返回。
 RESULT_REWARD_LABELS = (
-    dict(recognition='OCR', roi=[445, 165, 450, 105], expected=r'^获得挑战报酬[!！]?$'),
-    dict(recognition='OCR', roi=[1109, 34, 95, 34], expected=r'^伤害报告$'),
+    dict(recognition='OCR', roi=[445, 165, 450, 105],
+        expected=ocr_texts.text('clan_battle.result_reward', catalog=_catalog())),
+    dict(recognition='OCR', roi=[1109, 34, 95, 34],
+        expected=ocr_texts.text('labyrinth.damage_report', catalog=_catalog())),
 )
 RESULT_REWARD_TARGET = [639, 226, 2, 2]
 # 公会战编队带“支援”角色时，点“战斗开始”后会先弹“支援角色确认”：
 # 标题“支援角色确认”、提示“要借用这个角色吗？”、底部“确认”。2026-12-25
 # 以提示语与按钮位置区分不同对话框，确认时使用同帧识别出的文字中心。
 SUPPORT_CONFIRM_TITLE_LABEL = dict(recognition='OCR', roi=[520, 28, 240, 50],
-    expected=r'^支援角色确认$')
+    expected=ocr_texts.text('clan_battle.support_confirm_title', catalog=_catalog()))
 SUPPORT_CONFIRM_MESSAGE_LABEL = dict(recognition='OCR', roi=[505, 76, 260, 44],
-    expected=r'^要借用这个角色吗[？?]?$')
+    expected=ocr_texts.text('clan_battle.support_confirm_message', catalog=_catalog()))
 SUPPORT_CONFIRM_BUTTON = dict(recognition='OCR', roi=[720, 602, 150, 66],
-    expected=r'^确认$')
+    expected=ocr_texts.text('common.confirm', catalog=_catalog()))
 
 
 def _roi(value):
@@ -254,13 +272,26 @@ def _roi(value):
     return value
 
 
-def _node(spec):
+def _marker_expected(spec):
+    """Resolve one calibration OCR marker: catalog key first, legacy expected second."""
+    key = spec.get('ocrKey')
+    if key is not None:
+        params = spec.get('ocrParams')
+        return (ocr_texts.pattern(key, params, catalog=_catalog()), key, params)
+    return spec['expected'], None, None
+
+
+def _node(spec, *, expected=None, name=None):
     """Convert one calibration marker into a read-only pipeline node."""
     algorithm = spec.get('recognition')
     value = dict(recognition=algorithm, roi=_roi(list(spec['roi'])), action='DoNothing', next=[],
                  timeout=1000, pre_delay=0, post_delay=0)
     if algorithm == 'OCR':
-        value['expected'] = spec['expected']
+        if expected is None:
+            expected, key, params = _marker_expected(spec)
+            if name is not None and key is not None:
+                ocr_texts.remember_evidence(name, key, params=params, catalog=_catalog())
+        value['expected'] = expected
         value['threshold'] = .9
     elif algorithm == 'TemplateMatch':
         value['template'] = spec['template']
@@ -313,12 +344,12 @@ def build_pipeline(calibration):
     for page in ('boss_detail', 'formation', 'abandon', 'training_list', 'training_mode',
                  'character_detail'):
         for index, label in enumerate(pages[page]['labels']):
-            nodes[f'AXLabel_{page}_{index}'] = _node(label)
+            nodes[f'AXLabel_{page}_{index}'] = _node(label, name=f'AXLabel_{page}_{index}')
         nodes['AXPage_' + page] = _group(f'AXLabel_{page}_{index}'
             for index in range(len(pages[page]['labels'])))
     battle = pages['battle']
     for index, label in enumerate(battle['labels']):
-        nodes[f'AXLabel_battle_{index}'] = _node(label)
+        nodes[f'AXLabel_battle_{index}'] = _node(label, name=f'AXLabel_battle_{index}')
     nodes['AXBattleClock'] = dict(recognition='OCR', roi=_roi(list(battle['fields']['remaining_seconds'])),
         expected=CLOCK.pattern, threshold=.9, action='DoNothing', next=[], timeout=1000, pre_delay=0, post_delay=0)
     # The top-left 伤害合计 counter as a calibrated read-only OCR node. The live
@@ -330,19 +361,22 @@ def build_pipeline(calibration):
     nodes['AXPage_battle'] = _group(['AXLabel_battle_0', 'AXLabel_battle_1'])
     paused = pages['paused']
     for index, label in enumerate(paused['labels']):
-        nodes[f'AXLabel_paused_{index}'] = _node(label)
+        nodes[f'AXLabel_paused_{index}'] = _node(label, name=f'AXLabel_paused_{index}')
     nodes['AXPage_paused'] = _group(f'AXLabel_paused_{index}' for index in range(len(paused['labels'])))
     for speed, marker in paused['speed'].items():
-        nodes['AXPausedSpeed' + speed] = _node(marker)
+        nodes['AXPausedSpeed' + speed] = _node(marker, name='AXPausedSpeed' + speed)
     result = pages['result']
     for index, label in enumerate(result['labels']):
-        nodes[f'AXLabel_result_{index}'] = _node(label)
+        nodes[f'AXLabel_result_{index}'] = _node(label, name=f'AXLabel_result_{index}')
     nodes['AXPage_result'] = _group_any(
         f'AXLabel_result_{index}' for index in range(len(result['labels'])))
     for key, marker in RESULT_FIELDS.items():
         nodes[marker['node']] = dict(recognition='OCR', roi=_roi(list(result['fields'][key])),
             expected=marker['expected'], threshold=marker['threshold'], action='DoNothing', next=[],
             timeout=1000, pre_delay=0, post_delay=0)
+    for name, key in (('AXResultTitleResult', 'axis.result.title_result'),
+                      ('AXResultTitleWin', 'axis.result.title_win')):
+        ocr_texts.remember_evidence(name, key, catalog=_catalog())
     nodes['AXResultRead'] = _custom('result_read')
     # The reward overlay shares the 伤害报告 label with the result. Require an
     # unobstructed result on the actual input frame, not only on a previous tick.
@@ -359,7 +393,8 @@ def build_pipeline(calibration):
     nodes['AXPauseDamage'] = _custom('pause_damage', timeout=5000)
     actions = calibration['actions']
     for name in ('challenge', 'start', 'cancel', 'abandon', 'abandon_confirm', 'character_detail_confirm'):
-        nodes['AXActionLabel_' + name] = _node(actions[name]['label'])
+        nodes['AXActionLabel_' + name] = _node(actions[name]['label'],
+            name=None if name == 'start' else 'AXActionLabel_' + name)
     nodes['AXChallenge'] = _custom('action', click=True, timeout=5000, action_name='challenge')
     nodes['AXStartBattle'] = _custom('start', click=True, timeout=5000)
     nodes['AXCancel'] = _custom('action', click=True, timeout=5000, action_name='cancel')
@@ -385,7 +420,7 @@ def build_pipeline(calibration):
     # A standalone 战斗开始 button cannot distinguish formal from training.
     nodes['AXPage_training_detail'] = _group(['AXLabel_boss_detail_0', 'AXLabel_boss_detail_1',
         'AXActionLabel_challenge'])
-    nodes['AXTrainingStart'] = _node(actions['start']['label'])
+    nodes['AXTrainingStart'] = _node(actions['start']['label'], name='AXTrainingStart')
     nodes['AXActionLabel_start']['expected'] = START_LABEL
     # Read-only markers for the guild-battle simulation variant: 行会模式 tells
     # the two boss-detail variants apart; 设定为模拟战 must be present before any
@@ -436,15 +471,14 @@ def build_pipeline(calibration):
         'AXRewardLabel_' + str(index) for index in range(len(RESULT_REWARD_LABELS)))
     nodes['AXResultRewardConfirm'] = _group(['AXPage_result_reward'], action='Click',
         target=_roi(list(RESULT_REWARD_TARGET)), max_hit=1, timeout=5000, post_delay=600)
-    nodes['AXSimulationStart'] = _node(dict(actions['start']['label'],
-        expected=SIMULATION_START_LABEL))
+    nodes['AXSimulationStart'] = _node(actions['start']['label'], expected=SIMULATION_START_LABEL)
     for index, label in enumerate(CLAN_LOBBY_LABELS):
         nodes['AXClanLobbyLabel_' + str(index)] = _node(label)
     nodes['AXPage_clan_lobby'] = _group(
         'AXClanLobbyLabel_' + str(index) for index in range(len(CLAN_LOBBY_LABELS)))
     formation = calibration['formation']
-    nodes['AXList_formation_top'] = _node(formation['top'])
-    nodes['AXList_formation_bottom'] = _node(formation['bottom'])
+    nodes['AXList_formation_top'] = _node(formation['top'], name='AXList_formation_top')
+    nodes['AXList_formation_bottom'] = _node(formation['bottom'], name='AXList_formation_bottom')
 
     def scroll_node(begin_roi, delta_y, duration, post_delay):
         # A short slow drag along the gutter between two avatar columns. The
@@ -468,6 +502,28 @@ def build_pipeline(calibration):
                                   ('AXNudgeBottomClip', 'characters_next', -1)):
         nodes[name] = scroll_node(actions[spec]['begin'], direction * nudge,
             actions[spec]['duration'], actions[spec].get('post_delay', 200))
+    catalog = _catalog()
+    for name, key, params in (
+            ('AXClanMode', 'clan_battle.mode_label', None),
+            ('AXSimulationMarker', 'clan_battle.simulation_notice', None),
+            ('AXExtensionTitle', 'clan_battle.extension_title', None),
+            ('AXExtensionSkipLabel', 'clan_battle.extension_skip', None),
+            ('AXActionLabel_extension_skip', 'common.challenge', None),
+            ('AXFormalConfirmTitle', 'clan_battle.formal_confirm_title', None),
+            ('AXFormalConfirmMessage', 'clan_battle.formal_confirm_message', None),
+            ('AXActionLabel_formal_confirm', 'clan_battle.battle_button', None),
+            ('AXCarryConfirmTitle', 'clan_battle.formal_confirm_title', None),
+            ('AXCarryConfirmMessage', 'clan_battle.carry_confirm_message', None),
+            ('AXActionLabel_carry_confirm', 'clan_battle.battle_button', None),
+            ('AXSupportConfirmTitle', 'clan_battle.support_confirm_title', None),
+            ('AXSupportConfirmMessage', 'clan_battle.support_confirm_message', None),
+            ('AXActionLabel_support_confirm', 'common.confirm', None),
+            ('AXRewardLabel_0', 'clan_battle.result_reward', None),
+            ('AXRewardLabel_1', 'labyrinth.damage_report', None),
+            ('AXSimulationStart', 'clan_battle.start_simulation', None),
+            ('AXClanLobbyLabel_0', 'clan_battle.lobby_title', None),
+            ('AXClanLobbyLabel_1', 'common.remaining_challenges', None)):
+        ocr_texts.remember_evidence(name, key, params=params, catalog=catalog)
     return nodes
 
 
@@ -1545,8 +1601,14 @@ class NativeAxisRunner:
         nodes = build_pipeline(self.calibration)
         if self.start_scene == START_SCENE_CLAN_SIMULATION:
             nodes['AXActionLabel_start']['expected'] = SIMULATION_START_LABEL
+            ocr_texts.remember_evidence('AXActionLabel_start', 'clan_battle.start_simulation',
+                                        catalog=_catalog())
         else:
             nodes['AXActionLabel_start']['expected'] = nodes['AXTrainingStart']['expected']
+            _, key, params = _marker_expected(self.calibration['actions']['start']['label'])
+            if key is not None:
+                ocr_texts.remember_evidence('AXActionLabel_start', key, params=params,
+                                            catalog=_catalog())
         if self.tasker.resource.override_pipeline(nodes) is False:
             rejected = [name for name in nodes
                         if self.tasker.resource.override_pipeline({name: nodes[name]}) is False]

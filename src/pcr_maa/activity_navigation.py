@@ -4,10 +4,36 @@ import re
 import traceback
 from maa.custom_recognition import CustomRecognition
 from .frame_recognition import frame_pixel_sha256, same_frame_context
-from . import native, player_log
+from . import native, player_log, ocr_texts
 
 
-EVENT_LABELS = {'current': '剧情活动', 'revival': '复刻'}
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+EVENT_LABELS = {'current': _plain(ocr_texts.text('event.story_activity')),
+                'revival': _plain(ocr_texts.text('event.revival'))}
+STORY_GLYPHS = (_plain(ocr_texts.text('activity.cue.glyph_story')),
+                _plain(ocr_texts.text('activity.cue.glyph_plot')),
+                _plain(ocr_texts.text('activity.cue.glyph_live')),
+                _plain(ocr_texts.text('activity.cue.glyph_move')))
+STORY_PAIRS = (_plain(ocr_texts.text('activity.cue.pair_plot')),
+               _plain(ocr_texts.text('activity.cue.pair_live')),
+               _plain(ocr_texts.text('event.title')))
+STORY_PLOT = STORY_PAIRS[0]
+ADVENTURE_ANCHORS = frozenset((
+    _plain(ocr_texts.text('adventure.main_story')),
+    _plain(ocr_texts.text('adventure.deep_story')),
+    _plain(ocr_texts.text('abyss.princess_arena')),
+    _plain(ocr_texts.text('home.menu.explore')),
+    _plain(ocr_texts.text('clan_battle.lobby_title')),
+    _plain(ocr_texts.text('home.menu.memorial')),
+    _plain(ocr_texts.text('home.menu.arena')),
+))
 
 
 class ActivityEventEntry(CustomRecognition):
@@ -35,7 +61,7 @@ class ActivityEventEntry(CustomRecognition):
                         and 0 <= x < x + w <= 1280 and 80 <= y < y + h <= 660):
                     candidates[(text, x, y, w, h)] = word
             if not candidates and self.label:
-                node = 'EventRevivalLabel' if self.label == '复刻' else 'EventStoryActivityLabel'
+                node = 'EventRevivalLabel' if self.label == EVENT_LABELS['revival'] else 'EventStoryActivityLabel'
                 local = context.run_recognition(node, argv.image)
                 if local and local.hit:
                     for word in (local.raw_detail or {}).get('filtered', []):
@@ -89,10 +115,10 @@ def _split_story_cue(words):
     # A pair of adjacent glyphs can veto absence, never authorize an entry click.
     # OCR order varies. Compare within one pass and exclude the bottom 剧情 tab.
     letters = [(word['text'].strip(), *word['box']) for word in words
-               if word['text'].strip() in ('剧', '情', '活', '动') and 80 <= word['box'][1] < 655]
+               if word['text'].strip() in STORY_GLYPHS and 80 <= word['box'][1] < 655]
     for left, x, y, w, h in letters:
         for right, x2, y2, w2, h2 in letters:
-            if left + right not in ('剧情', '情活', '活动'):
+            if left + right not in STORY_PAIRS:
                 continue
             height = min(h, h2)
             overlap = min(y + h, y2 + h2) - max(y, y2)
@@ -106,7 +132,7 @@ def _missing_adventure_entry(context, image, target, *, words=None):
     if words is None:
         screen = context.run_recognition('ScreenOCR', image)
         words = (screen.raw_detail or {}).get('all', []) if screen and screen.hit else []
-    anchors = {'主线关卡', '深域关卡', '公主竞技场', '探险', '团队战', '追忆的战场', '竞技场'}
+    anchors = ADVENTURE_ANCHORS
     if len({w['text'] for w in words if .9 <= w['score'] <= 1} & anchors) < 3:
         return None
     # Read the whole strip separately: full-screen OCR can split or lose a tile.
@@ -118,21 +144,23 @@ def _missing_adventure_entry(context, image, target, *, words=None):
         if not strip.raw_detail['all']:
             return None
         strips.append(strip.raw_detail['all'])
-    cue = {'current': r'活动|情活', 'revival': r'复刻|^复$|^刻$', 'abyss': r'深渊|讨伐|深淵'}[target]
+    cue = {'current': ocr_texts.text('activity.cue.current'),
+           'revival': ocr_texts.text('activity.cue.revival'),
+           'abyss': ocr_texts.text('activity.cue.abyss')}[target]
     # Check even faint cues in both raw crops before suppressing duplicate labels.
     if target == 'current' and any(_split_story_cue(group) for group in (words, *strips)):
         return None
     for word in [*words, *strips[0], *strips[1]]:
         text = re.sub(r'\s+', '', word['text'])
-        if (re.search(cue, text) or re.search('确认|确定|取消|关闭|网络错误|通信错误|重试|连接中', text)
-                or target == 'current' and '剧情' in text and word['box'][1] < 655):
+        if (re.search(cue, text) or ocr_texts.matches('activity.risk.dialog', text)
+                or target == 'current' and STORY_PLOT in text and word['box'][1] < 655):
             return None
 
     # Require a readable strip without prescribing which tile occupies each slot.
     def readable(word):
         x, y, width, height = word['box']
         return (0 <= x < x + width <= 615 and 550 <= y < y + height <= 618
-                and .9 <= word['score'] <= 1 and re.fullmatch(r'[一-龥]{2,}', word['text']))
+                and .9 <= word['score'] <= 1 and ocr_texts.fullmatches('activity.readable_label', word['text']))
 
     crops = [[word for word in strip if readable(word)] for strip in strips]
     # An unreadable narrow crop is only explained by a clear label at the same

@@ -6,12 +6,11 @@ untouched; a fresh GUI invocation does not reconcile an older unknown result.
 from copy import deepcopy
 from datetime import date
 from ipaddress import IPv4Address
-import json
 import re
 import time
 from uuid import uuid4
 
-from . import native
+from . import native, ocr_texts
 from .preset_execution import Journal
 from .schedule_house import completed
 
@@ -200,7 +199,8 @@ def schedule_quick(tasker, *, game_day, device, authorizations,
             journal.append(dict(state='in_flight', operation='schedule_onekey_gui',
                                 invocation_id=invocation_id, game_day=game_day,
                                 device=report['device'], at=time.time()))
-            pipeline = json.loads((native.RESOURCE / 'pipeline/schedule_quick.json').read_text(encoding='utf-8'))
+            pipeline = ocr_texts.read_pipeline_file(native.RESOURCE / 'pipeline/schedule_quick.json')
+            ocr_texts.expand_pipeline_nodes(pipeline, source='schedule_quick.json')
             def run(entry, *, reset_hits=()):
                 receipt = native.run(tasker, entry, reset_hits=reset_hits)
                 report['receipts'].append(dict(entry=entry, native=receipt))

@@ -1,10 +1,11 @@
 """Read the signed-in player's own profile using the ordinary game menus."""
 from time import monotonic, sleep
 
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
 from .config import valid_guild_id
 from .game_session import _box, _clean_wait_miss, _root, logged_navigation_pipeline
+from .ocr_evidence import remember as _remember_evidence
 from .profile import PROFILE_NODE, observe_profile, profile_player_id
 
 
@@ -64,10 +65,12 @@ def _install(tasker):
         roi=[12, 22, 49, 36], lower=[0, 0, 235], upper=[179, 60, 255],
         count=550, connected=False, action='DoNothing', next=[])
     for node, word, roi in (
-            ('LabyScreenAccountDifficultyTitle', '难度变更', [460, 15, 365, 78]),
-            ('LabyScreenAccountDifficultyCancel', '取消', [335, 577, 313, 107])):
+            ('LabyScreenAccountDifficultyTitle', ocr_texts.text('labyrinth.guild_difficulty_change'), [460, 15, 365, 78]),
+            ('LabyScreenAccountDifficultyCancel', ocr_texts.text('labyrinth.guild_difficulty_cancel'), [335, 577, 313, 107])):
         nodes[node] = dict(recognition='OCR', expected=word, roi=roi,
                            threshold=.85, action='DoNothing', next=[])
+    _remember_evidence('LabyScreenAccountDifficultyTitle','labyrinth.guild_difficulty_change')
+    _remember_evidence('LabyScreenAccountDifficultyCancel','labyrinth.guild_difficulty_cancel')
     nodes[_DIFFICULTY] = dict(recognition='And',
         all_of=['LabyScreenAccountDifficultyTitle', 'LabyScreenAccountDifficultyCancel'],
         action='DoNothing', next=[])

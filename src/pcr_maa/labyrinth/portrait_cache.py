@@ -8,8 +8,10 @@ row page pipeline used only to classify the joined page, never to decide
 identity from names alone.
 """
 import math,re
+from .. import ocr_texts
 from . import arrivals
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .relics import _inside
 
 PORTRAIT_ROIS=tuple((359,245+94*i,50,32) for i in range(3))
@@ -22,10 +24,10 @@ def joined_portrait_pipeline(count):
     if type(count) is not int or count not in (1,2,3):
         raise BatchStopped('portrait_joined_layout_unknown')
     prefix=f'LabyPortraitJoined{count}'
-    nodes={prefix+'Title':arrivals._ocr('^角色加入$',arrivals.TITLE_ROI),
-        prefix+'Message':arrivals._ocr('^.+成为了同伴[。.]?$' if count==1
-            else '^以下角色已加入到伙伴中[。.]?$',(455,154,385,43) if count==1 else arrivals.MESSAGE_ROI),
-        prefix+'Close':arrivals._ocr('^关闭$',arrivals.CLOSE_ROI)}
+    nodes={prefix+'Title':arrivals._ocr(ocr_texts.text('labyrinth.joined_title'),arrivals.TITLE_ROI),
+        prefix+'Message':arrivals._ocr(ocr_texts.text('labyrinth.joined.single_message') if count==1
+            else ocr_texts.text('labyrinth.joined.multi_message'),(455,154,385,43) if count==1 else arrivals.MESSAGE_ROI),
+        prefix+'Close':arrivals._ocr(ocr_texts.text('common.close'),arrivals.CLOSE_ROI)}
     if count==1:nodes[prefix+'Message']['only_rec']=True
     for slot in range(count):
         nodes[prefix+f'Name{slot}']=arrivals._ocr('.+',arrivals.NAME_ROIS[slot])
@@ -37,6 +39,10 @@ def joined_portrait_pipeline(count):
             pre_delay=0,post_delay=0)
     nodes[prefix+'Observed']=dict(recognition='And',all_of=list(nodes),
         action='DoNothing',next=[],timeout=3000,pre_delay=0,post_delay=0)
+    _remember_evidence(prefix+'Title','labyrinth.joined_title')
+    _remember_evidence(prefix+'Message','labyrinth.joined.single_message' if count==1
+        else 'labyrinth.joined.multi_message')
+    _remember_evidence(prefix+'Close','common.close')
     return nodes
 
 

@@ -38,7 +38,7 @@ BINDING = dict(account_id=1423539397179, device_id='127.0.0.1:16384')
 ACCOUNT = BINDING['account_id']
 WORDS = {
     'LabyClientDataDownloadTitle': ('^数据下载$', [470, 160, 340, 70]),
-    'LabyClientDataDownloadPrompt': ('^即将下载新增数据[。.]?$', [400, 290, 480, 90]),
+    'LabyClientDataDownloadPrompt': ('^即将下载新增数据.?$', [400, 290, 480, 90]),
     'LabyClientDataDownloadConfirmLabel': ('^确认$', [660, 440, 290, 100]),
     'LabyClientDataDownloadCancelLabel': ('^取消$', [400, 440, 290, 100]),
 }

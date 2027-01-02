@@ -6,18 +6,20 @@ proof of screenshot freshness, account identity, a handoff, or a cleared run.
 """
 import math
 import re
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 
 LABEL_ROI = (425, 15, 65, 35)
 CURRENT_ROI = (432, 43, 25, 29)
 TOTAL_ROI = (460, 44, 28, 31)
 THRESHOLD = .85
 _MAP_WORDS = {
-    'LabyHomeTitle': ((70, 0, 250, 80), '黎明界迷宫'),
-    'LabyMapRegionLabel': ((425, 15, 80, 35), '区域'),
-    'LabyMapMenu': ((1180, 55, 90, 55), '菜单'),
-    'LabyMapRetreatLabel': ((850, 620, 110, 65), '撤退'),
-    'LabyMapReturnLabel': ((1100, 620, 110, 65), '返回'),
+    'LabyHomeTitle': ((70, 0, 250, 80), ocr_texts.text('labyrinth.withdraw.map_title')),
+    'LabyMapRegionLabel': ((425, 15, 80, 35), ocr_texts.text('labyrinth.region_label')),
+    'LabyMapMenu': ((1180, 55, 90, 55), ocr_texts.text('labyrinth.menu')),
+    'LabyMapRetreatLabel': ((850, 620, 110, 65), ocr_texts.text('labyrinth.retreat')),
+    'LabyMapReturnLabel': ((1100, 620, 110, 65), ocr_texts.text('labyrinth.return')),
 }
 _FOOTER_ROI = (810, 625, 192, 52)
 _SOURCES = ('unspecified', 'saved_frame', 'live_maa')
@@ -35,8 +37,8 @@ def area_pipeline():
     The Or fallback records absent total OCR; it never supplies a configured or
     protocol total. And evaluates map, counter and footer on the same image.
     """
-    return {
-        'LabyAreaLabel': _ocr('^区域$', LABEL_ROI),
+    nodes={
+        'LabyAreaLabel': _ocr(ocr_texts.text('labyrinth.region_label'), LABEL_ROI),
         'LabyAreaCurrent': _ocr('^[1-5]$', CURRENT_ROI, only_rec=True),
         'LabyAreaTotal': _ocr('^/[1-5]$', TOTAL_ROI, only_rec=True),
         'LabyAreaTotalNotObserved': dict(recognition='DirectHit', action='DoNothing',
@@ -48,6 +50,8 @@ def area_pipeline():
             'LabyAreaLabel', 'LabyAreaCurrent', 'LabyAreaTotalOptional'],
             action='DoNothing', next=[], timeout=3000, pre_delay=0, post_delay=0),
     }
+    _remember_evidence('LabyAreaLabel','labyrinth.region_label')
+    return nodes
 
 
 def _unknown():
@@ -105,7 +109,7 @@ def _stable_map(row, seen):
     stable = _group(row, 'And', ('LabyMapObserved', 'LabyMapFooterBright'), seen)
     words = _group(stable['LabyMapObserved'], 'And', tuple(_MAP_WORDS), seen)
     for name, (roi, text) in _MAP_WORDS.items():
-        if _word(words[name], roi) != text:
+        if re.fullmatch(text, _word(words[name], roi)) is None:
             _unknown()
     footer = stable['LabyMapFooterBright']
     detail = footer.get('detail')
@@ -175,7 +179,8 @@ def area_readback(receipt, *, expected_task_id=None, source='unspecified'):
     seen = {'LabyAreaObserved'}
     rows = _rows(nodes[0].get('recognition'), area_pipeline()['LabyAreaObserved']['all_of'], seen)
     _stable_map(rows['LabyMapStableObserved'], seen)
-    if _word(rows['LabyAreaLabel'], LABEL_ROI, strict_all=True) != '区域':
+    if re.fullmatch(ocr_texts.text('labyrinth.region_label'),
+                    _word(rows['LabyAreaLabel'], LABEL_ROI, strict_all=True)) is None:
         _unknown()
     current = _word(rows['LabyAreaCurrent'], CURRENT_ROI, strict_all=True)
     if re.fullmatch(r'[1-5]', current) is None:

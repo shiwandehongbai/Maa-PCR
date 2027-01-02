@@ -6,10 +6,16 @@ rechecks the exact observed pair; mixed or unknown pairs never acquire a choice.
 from contextlib import contextmanager
 from dataclasses import dataclass
 import math
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 
-PAIRS = {('坦克型', '治疗型'): (1101, 11011, 11012),
-         ('强化型', '增益型'): (1102, 11021, 11022)}
+_TYPE_TANK = ocr_texts.text('labyrinth.recruit.type.tank')
+_TYPE_HEAL = ocr_texts.text('labyrinth.recruit.type.heal')
+_TYPE_ENHANCE = ocr_texts.text('labyrinth.recruit.type.enhance')
+_TYPE_BUFF = ocr_texts.text('labyrinth.recruit.type.buff')
+PAIRS = {(_TYPE_TANK, _TYPE_HEAL): (1101, 11011, 11012),
+         (_TYPE_ENHANCE, _TYPE_BUFF): (1102, 11021, 11022)}
 
 @dataclass(frozen=True)
 class RecruitPair:
@@ -38,9 +44,9 @@ def read_pair(receipt):
                 or type(box) is not list or len(box)!=4 or any(type(v) is not int for v in box)
                 or box[2]<=0 or box[3]<=0 or box[0]<roi[0] or box[1]<roi[1]
                 or box[0]+box[2]>roi[0]+roi[2] or box[1]+box[3]>roi[1]+roi[3]
-                or not text.endswith('职能的')):
+                or not text.endswith(ocr_texts.text('labyrinth.recruit.suffix'))):
             raise BatchStopped('event_unknown')
-        labels.append(text[:-3])
+        labels.append(text[:-len(ocr_texts.text('labyrinth.recruit.suffix'))])
     value=PAIRS.get(tuple(labels))
     if value is None: raise BatchStopped('event_pair_unqualified')
     return RecruitPair(tuple(labels),value[0],value[1:])
@@ -53,7 +59,14 @@ def pair_guard(tasker,pair=None):
     resource=tasker.resource
     names=('LabyRecruitClass0','LabyRecruitClass1')
     original={name:resource.get_node_data(name) for name in names}
-    patterns={name:dict(expected='^'+(pair.labels[i] if pair else '(?:坦克型|治疗型|强化型|增益型)')+'职能的$') for i,name in enumerate(names)}
+    expected = ([ocr_texts.pattern('labyrinth.recruit.class_guard',{'role':label}) for label in pair.labels]
+                if pair else [ocr_texts.text('labyrinth.recruit.class_guard_any')]*len(names))
+    patterns={name:dict(expected=expected[i]) for i,name in enumerate(names)}
+    for i,name in enumerate(names):
+        if pair:
+            _remember_evidence(name,'labyrinth.recruit.class_guard',{'role':pair.labels[i]})
+        else:
+            _remember_evidence(name,'labyrinth.recruit.class_guard_any')
     if not resource.override_pipeline(patterns):raise BatchStopped('event_guard_load_failed')
     try:yield
     finally:

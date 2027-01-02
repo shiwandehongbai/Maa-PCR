@@ -11,19 +11,29 @@ import math
 import re
 from maa.custom_recognition import CustomRecognition
 from maa.define import AlgorithmEnum
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .readback import single_task_node
 from .pipeline_guard import pipeline_guard
 
 THRESHOLD = .85
 GRID_ROI = (55,205,1150,378)
 _PAGE = {
-    'Title': ((470,25,350,55),'现在的状况'),
-    'RoleTab': ((190,90,120,50),'角色'),
-    'RelicTab': ((510,90,180,50),'迷宫遗物'),
-    'All': ((80,150,110,50),'全部'),
-    'Sort': ((900,150,100,50),'等级'),
-    'Close': ((500,605,280,70),'关闭'),
+    'Title': ((470,25,350,55),ocr_texts.text('labyrinth.roster.title')),
+    'RoleTab': ((190,90,120,50),ocr_texts.text('labyrinth.roster.role_tab')),
+    'RelicTab': ((510,90,180,50),ocr_texts.text('labyrinth.roster.relic_tab')),
+    'All': ((80,150,110,50),ocr_texts.text('common.filter_all')),
+    'Sort': ((900,150,100,50),ocr_texts.text('labyrinth.roster.sort')),
+    'Close': ((500,605,280,70),ocr_texts.text('common.close')),
+}
+_PAGE_EVIDENCE={
+    'Title':'labyrinth.roster.title',
+    'RoleTab':'labyrinth.roster.role_tab',
+    'RelicTab':'labyrinth.roster.relic_tab',
+    'All':'common.filter_all',
+    'Sort':'labyrinth.roster.sort',
+    'Close':'common.close',
 }
 _CLOSE = 'LabyRosterCloseOnce'
 _CUSTOM = 'LabyRosterScopedClose'
@@ -52,7 +62,7 @@ def _ocr(expected,roi):
 
 
 def roster_pipeline():
-    nodes={'LabyRoster'+name:_ocr('^'+text+'$',roi) for name,(roi,text) in _PAGE.items()}
+    nodes={'LabyRoster'+name:_ocr(pattern,roi) for name,(roi,pattern) in _PAGE.items()}
     # Qualified sampled card-border RGB colours. Top: 99x1; bottom: 66x2.
     # Independent bottom readback prevents accepting a vertically clipped card.
     nodes['LabyRosterBorders']=dict(recognition='ColorMatch',roi=list(GRID_ROI),method=4,
@@ -64,6 +74,8 @@ def roster_pipeline():
     nodes[_CLOSE]=dict(recognition='Custom',custom_recognition=_CUSTOM,
         custom_recognition_param=dict(_DISABLED),action='Click',target=True,max_hit=1,
         next=[],timeout=2000,rate_limit=250,pre_delay=0,post_delay=0)
+    for name,key in _PAGE_EVIDENCE.items():
+        _remember_evidence('LabyRoster'+name,key)
     return nodes
 
 
@@ -124,9 +136,9 @@ def _rows_readback(raw):
         or any(type(row) is not dict or type(row.get('name')) is not str for row in raw)
         or {row['name'] for row in raw}!=set(names)):_unknown()
     rows={row['name']:row for row in raw};close=None
-    for name,(roi,text) in _PAGE.items():
-        words=_words(rows['LabyRoster'+name],roi,'^'+text+'$',1)
-        if words[0][0]!=text:_unknown()
+    for name,(roi,pattern) in _PAGE.items():
+        words=_words(rows['LabyRoster'+name],roi,pattern,1)
+        if re.fullmatch(pattern,words[0][0]) is None:_unknown()
         if name=='Close':close=words[0][1]
     return RosterPage(_border_boxes(rows['LabyRosterBorders']),close)
 

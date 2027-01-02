@@ -9,8 +9,9 @@ ROI, threshold or scaling, and the same word can decode differently across the
 home page's animated backgrounds).
 
 Both flavours are generated here so daily and labyrinth share one definition
-instead of two copies: `assets/resource/pipeline/home_text.json` must equal
-`ocr_nodes()` exactly (asserted by tests), and `icon_pixel_nodes()` only adds
+instead of two copies: `assets/resource/pipeline/home_text.json` carries the
+same catalog keys and expands to `ocr_nodes()` exactly (asserted by tests),
+and `icon_pixel_nodes()` only adds
 names that document does not declare. Images live under
 `assets/resource/image/<anchor image root>/<page>/icons/<anchor>.png`; the icon
 templates are the client's own button art flattened over the white plate that
@@ -25,6 +26,8 @@ keeps the shared OCR document until the game-image provenance path is opened.
 import re
 from dataclasses import dataclass
 
+from . import ocr_texts
+
 # Relative to `assets/resource/image`; every page gets its own folder.
 IMAGE_ROOT = 'anchors'
 FRAME = (1280, 720)
@@ -38,9 +41,10 @@ FRAME = (1280, 720)
 ICON_THRESHOLD = .85
 
 
-def word(text, roi, threshold=.8):
-    """One sampled word: exact expectation on its own tight crop."""
-    return dict(recognition='OCR', roi=list(roi), expected=text, threshold=threshold,
+def word(key, roi, threshold=.8, *, catalog=None):
+    """One sampled word: the catalog pattern resolved on its own tight crop."""
+    return dict(recognition='OCR', roi=list(roi), expected=ocr_texts.text(key, catalog=catalog),
+                threshold=threshold,
                 only_rec=True, action='DoNothing', next=[], timeout=1000,
                 pre_delay=0, post_delay=0)
 
@@ -48,7 +52,7 @@ def word(text, roi, threshold=.8):
 @dataclass(frozen=True)
 class Anchor:
     name: str
-    text: str
+    key: str
     roi: tuple
     threshold: float = .8
 
@@ -89,11 +93,11 @@ class Page:
 HOME = Page('home',
             layouts=(Layout('Default', ('Adventure', 'Schedule', 'Gift')),
                      Layout('Edge', ('Adventure', 'EdgeSchedule', 'EdgeGift'))),
-            anchors=(Anchor('Adventure', '^冒险$', (693, 685, 53, 33)),
-                     Anchor('Schedule', '^日程表$', (986, 594, 68, 34)),
-                     Anchor('Gift', '^礼物$', (1188, 596, 51, 30)),
-                     Anchor('EdgeSchedule', '^日程表$', (1028, 598, 62, 24)),
-                     Anchor('EdgeGift', '^礼物$', (1230, 596, 50, 30))),
+            anchors=(Anchor('Adventure', 'home.tab.adventure', (693, 685, 53, 33)),
+                     Anchor('Schedule', 'home.tab.schedule', (986, 594, 68, 34)),
+                     Anchor('Gift', 'home.tab.gift', (1188, 596, 51, 30)),
+                     Anchor('EdgeSchedule', 'home.tab.schedule', (1028, 598, 62, 24)),
+                     Anchor('EdgeGift', 'home.tab.gift', (1230, 596, 50, 30))),
             icons=(Icon('Schedule', (989, 549, 56, 49)),
                    Icon('Gift', (1188, 548, 53, 53)),
                    Icon('Shop', (893, 549, 54, 53)),
@@ -106,7 +110,9 @@ def _do_nothing(**extra):
 
 def ocr_nodes(page=HOME):
     """The shipped word leaves and layout composites for one page."""
-    nodes = {'Home' + anchor.name + 'Text': word(anchor.text, anchor.roi, anchor.threshold)
+    catalog = ocr_texts.load_catalog()
+    nodes = {'Home' + anchor.name + 'Text': word(anchor.key, anchor.roi, anchor.threshold,
+                                                catalog=catalog)
              for anchor in page.anchors}
     for layout in page.layouts:
         nodes['Home' + layout.name + 'TextLayout'] = dict(recognition='And',

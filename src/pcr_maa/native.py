@@ -114,6 +114,15 @@ def load_resource(path=RESOURCE, *, cpu_only=False, webgpu=False):
     for name in ("det.onnx", "rec.onnx", "keys.txt"):
         if not (Path(path) / "model/ocr" / name).is_file():
             raise RuntimeError(f"OCR resource missing: {name}")
+    from . import ocr_texts
+    ocr_texts.install_json_overrides(resource, path)
+    try:
+        # Diagnostic only: publish expanded node evidence when the owner
+        # handed this process a manifest path; otherwise stay in-process.
+        from .ocr_diagnostics import write_evidence_manifest
+        write_evidence_manifest(owner='daily')
+    except Exception:
+        pass
     from .home_guard import HomeNoKnownLargePanel
     # Maa's Resource owns a strong callback reference for its entire lifetime.
     # Register once per Resource, shared by observation and navigation tasks.

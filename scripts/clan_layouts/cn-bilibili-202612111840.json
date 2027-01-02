@@ -3,7 +3,7 @@
   "period": "2026-12",
   "content_version": "202612111840",
   "master_sha256": "99653c3aa829c17b5c9fb8e4e4da72c68e07e6a68a92da5c9e33bb50f20864a4",
-  "previous_profile_sha256": "c45522b71b0d3d41a2051dcc4053ffd9cff9a5e893a0fba35bf558c6e20f5813",
+  "previous_profile_sha256": "c640233aeba485eb0fec8f03ceea03d1d95c4e91863abb45816486e0aa5efeea",
   "simulation": {
     "rounds": [
       [112, 290, 116, 44],

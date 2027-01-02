@@ -5,7 +5,7 @@ import json
 from types import SimpleNamespace
 
 from maa.custom_recognition import CustomRecognition
-from .. import native, player_log
+from .. import native, ocr_texts, player_log
 from .autoplay import _detail
 from .batch import BatchStopped
 from .event_execution import choose_event_once
@@ -88,7 +88,7 @@ class _EventResult(CustomRecognition):
 
         if word('LabySceneWord_NO_REWARD_TITLE') and word('LabySceneWord_NO_REWARD_BODY'):
             close = word('LabySceneWord_CONFIRM')
-            signature, items = ['无法获得报酬'], []
+            signature, items = [ocr_texts.plain('labyrinth.no_reward.exact')], []
         else:
             item_frame = SimpleNamespace(image=argv.image, custom_recognition_param='{"mode":"item"}')
             result = self.item.analyze(context, item_frame)
@@ -115,7 +115,7 @@ class _EventResult(CustomRecognition):
 
 def _alpha_coin_amount(items):
     if (not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict)
-            or items[0].get('name') != '阿尔法金币'):
+            or items[0].get('name') != ocr_texts.text('labyrinth.item.alpha_coin')):
         return None
     quantity = items[0].get('quantity')
     return quantity if type(quantity) is int and quantity > 0 else None

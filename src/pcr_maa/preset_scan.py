@@ -7,8 +7,28 @@ from maa.custom_recognition import CustomRecognition
 from maa.custom_action import CustomAction
 from .frame_recognition import same_frame_context
 from .native import callback_scope, run
+from . import ocr_texts
 
 MAX_SWIPES = 8  # Must match ScanSwipe.max_hit in the native pipeline.
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Raw OCR vocabulary resolved from the catalog; receipts keep the same texts.
+MAIN_STORY = _plain(ocr_texts.text('adventure.main_story'))
+SIDE_STORY = _plain(ocr_texts.text('adventure.side_story'))
+DEEP_STORY = _plain(ocr_texts.text('adventure.deep_story'))
+NORMAL = _plain(ocr_texts.text('common.normal'))
+HARD = _plain(ocr_texts.text('common.hard'))
+VERY_HARD = _plain(ocr_texts.text('abyss.very_hard'))
+CATEGORIES = frozenset((MAIN_STORY, SIDE_STORY, DEEP_STORY))
+DIFFICULTIES = frozenset((NORMAL, HARD, VERY_HARD))
 
 
 def identity_key(identity):
@@ -18,7 +38,7 @@ def identity_key(identity):
     stages can repeat. Raw OCR titles remain untouched in every receipt.
     """
     title, category, difficulty = identity
-    if category == '主线关卡' and difficulty in ('普通', '困难', '高难'):
+    if category == MAIN_STORY and difficulty in (NORMAL, HARD, VERY_HARD):
         stage = re.search(r'(?<!\d)([1-9]\d{0,3}-[1-9]\d{0,2})$', title.strip())
         if stage:
             title = stage.group(1)
@@ -148,14 +168,14 @@ class Page(CustomRecognition):
             matches = [m for m in matches if m]
             # Vocabulary evidenced by saved main/side-story/deep OCR receipts;
             # unsupported labels and competing accepted candidates stay unknown.
-            category = field(inside(75, y + 24, 227, y + 62), {'主线关卡', '外传', '深域关卡'})
+            category = field(inside(75, y + 24, 227, y + 62), CATEGORIES)
             difficulty_words = inside(229, y + 24, 369, y + 62)
-            difficulty = field(difficulty_words, {'困难', '高难', '普通'})
+            difficulty = field(difficulty_words, DIFFICULTIES)
             infinity_evidence = {}
-            unlimited = (category == '主线关卡' and difficulty == '普通' and not matches
+            unlimited = (category == MAIN_STORY and difficulty == NORMAL and not matches
                          and unlimited_glyph(context, argv.image, y, evidence=infinity_evidence))
             invalid_fields = invalid_fields or category is None or (
-                bool(difficulty_words) if category == '深域关卡' else difficulty is None)
+                bool(difficulty_words) if category == DEEP_STORY else difficulty is None)
             check_evidence = {}
             checked = self._checked(context, argv.image, [1098, max(230, y-8), 80, 76],
                                     evidence=check_evidence)
@@ -182,11 +202,11 @@ class Page(CustomRecognition):
         unresolved = []
         for word in orphan_counts:
             y = word['box'][1]
-            category = field(inside(75, y - 3, 227, y + 35), {'主线关卡', '外传', '深域关卡'})
+            category = field(inside(75, y - 3, 227, y + 35), CATEGORIES)
             difficulty_words = inside(229, y - 3, 369, y + 35)
-            difficulty = field(difficulty_words, {'困难', '高难', '普通'})
+            difficulty = field(difficulty_words, DIFFICULTIES)
             if (kind in ('page', 'bottom') and y <= 289 and category
-                    and (not difficulty_words if category == '深域关卡' else difficulty)):
+                    and (not difficulty_words if category == DEEP_STORY else difficulty)):
                 remaining, limit = map(int, re.findall(r'\d+', word['text']))
                 top_edge_counts.append(dict(category=category, difficulty=difficulty,
                                             remaining=remaining, limit=limit))
@@ -282,7 +302,7 @@ class Collector(CustomAction):
             self.reason = 'started_below_top'
             return False
         if page['gaps'] or not current or any((r['remaining'] is None or r['limit'] is None) and not r.get('unlimited') or not r['category']
-                              or not r['checked'] or (r['category'] in ('主线关卡', '外传') and not r['difficulty'])
+                              or not r['checked'] or (r['category'] in (MAIN_STORY, SIDE_STORY) and not r['difficulty'])
                               for r in current):
             self.reason = 'empty_or_unreadable_rows'
             return False

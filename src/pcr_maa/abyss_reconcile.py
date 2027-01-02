@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import time
 
+from . import ocr_texts
 from .abyss import SCOPE, assess_home, check_quote, check_ticket
 
 DISPOSITION = 'verified_result_close_navigation_incomplete'
@@ -78,12 +79,18 @@ def verify_result(original, step):
             image.get('abyss_identity') == original['abyss_identity'] and
             image.get('counts') == [row['times'] for row in quote['rows']] and
             re.fullmatch('[0-9a-f]{64}', image.get('sha256', '')), 'result_identity_changed')
-    for name, text in [('ExecResultTitle', '扫荡结果'), ('ExecResultComplete', '扫荡完成！'),
-                       ('ExecResultButton', '确认')]:
+    for name, text in [
+            ('ExecResultTitle', ocr_texts.text('common.sweep_result')),
+            ('ExecResultComplete', ocr_texts.text('common.sweep_complete')),
+            ('ExecResultButton', ocr_texts.text('common.confirm'))]:
+        # Catalog patterns may carry punctuation wildcards; match the raw word
+        # with the same regex instead of stripping anchors into a literal.
         evidence = image['evidence'][name]
         words = evidence['raw']['filtered']
-        require(evidence.get('hit') is True and len(words) == 1 and
-                words[0].get('text') == text and words[0].get('score', 0) >= .9,
+        require(evidence.get('hit') is True and len(words) == 1
+                and type(words[0].get('text')) is str
+                and re.fullmatch(text, words[0]['text']) is not None
+                and words[0].get('score', 0) >= .9,
                 'result_anchor_invalid:' + name)
     return image
 

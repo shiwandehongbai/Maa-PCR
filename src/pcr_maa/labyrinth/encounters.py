@@ -8,8 +8,10 @@ from dataclasses import dataclass
 import json,re,time
 from uuid import uuid4
 from maa.custom_recognition import CustomRecognition
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
+from .text_normalize import normalize_encounter
 from .timing import Timings
 
 @dataclass(frozen=True)
@@ -124,9 +126,8 @@ def boss_quest_encounter(area,quest):
     return FROST_WOLF if BOSSES[area][(ordinal-1)%5]==319604 else None
 
 def _normalized(text):
-    substitutions=str.maketrans('凱島鯨靈領質獸魚龍黃遺壞','凯岛鲸灵领质兽鱼龙黄遗坏')
-    return re.sub(r'\s+','',text.translate(substitutions).replace('·','・').replace('•','・')
-        .replace('的暗影','暗影').replace('（','(').replace('）',')')).lower()
+    return normalize_encounter(text, shadow_of=ocr_texts.text('labyrinth.encounter.shadow_of'),
+                               shadow=ocr_texts.text('labyrinth.encounter.shadow'))
 
 def _variants(text,observed=False):
     values=set()
@@ -140,7 +141,8 @@ def _variants(text,observed=False):
             if noise(row[-1]):candidates.append(row[:-1])
         for value in candidates:
             values.add(value)
-            if value.endswith('暗影') and len(value)>4:values.add(value[:-2])
+            shadow=ocr_texts.text('labyrinth.encounter.shadow')
+            if value.endswith(shadow) and len(value)>4:values.add(value[:-len(shadow)])
     return values
 
 def _similarity(a,b):
@@ -200,7 +202,8 @@ def encounter_pipeline(namespace):
     values={}
     for key,roi,pattern in (
         ('SingleName',_rect((520,550,420,65)),'.+'),('DetailName',_rect((585,140,500,70)),'.+'),
-        ('DetailClose',_rect((750,915,420,115)),'^关闭$'),('SingleDetails',_rect((1395,590,155,88)),'^详情$')):
+        ('DetailClose',_rect((750,915,420,115)),ocr_texts.text('common.close')),
+        ('SingleDetails',_rect((1395,590,155,88)),ocr_texts.text('labyrinth.details'))):
         values[namespace+key]=dict(recognition='OCR',expected=pattern,roi=list(roi),threshold=.8,
             action='DoNothing',next=[],timeout=1500,pre_delay=0,post_delay=0)
     for suffix,action,timeout in (('Read','DoNothing',3000),('OpenOnce','Click',3000),('CloseOnce','Click',2500)):
@@ -208,7 +211,13 @@ def encounter_pipeline(namespace):
             custom_recognition_param=dict(mode='unqualified'),action=action,target=True,
             next=[],timeout=timeout,rate_limit=250,pre_delay=0,post_delay=0)
         if action=='Click':values[namespace+suffix]['max_hit']=1
+    _remember_encounter_evidence(namespace)
     return values
+
+
+def _remember_encounter_evidence(namespace):
+    _remember_evidence(namespace+'DetailClose','common.close')
+    _remember_evidence(namespace+'SingleDetails','labyrinth.details')
 
 class EncounterRecognition(CustomRecognition):
     def __init__(self,namespace):super().__init__();self.namespace=namespace
@@ -289,6 +298,7 @@ class MaaEncounter:
                 raise BatchStopped('encounter_runtime_unavailable')
             resource._labyrinth_encounter_observer=self.callback
         else:self.namespace=self.callback.namespace
+        _remember_encounter_evidence(self.namespace)
     def _run(self,suffix,params,*,input=False):
         from .game_session import _root
         node=self.namespace+suffix;resource=self.tasker.resource;original=resource.get_node_data(node)

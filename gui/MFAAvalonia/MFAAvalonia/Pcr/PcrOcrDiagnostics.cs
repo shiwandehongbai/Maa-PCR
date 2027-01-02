@@ -31,6 +31,31 @@ internal sealed class PcrOcrDiagnostics
     private readonly string run = Guid.NewGuid().ToString("N");
     private readonly string root = Path.Combine(AppContext.BaseDirectory, ".runtime", "ocr-failures");
     private readonly JObject hashes = new();
+    internal const string EvidenceManifestVariable = "PCR_OCR_EVIDENCE_MANIFEST";
+    // Written by the Python daily Agent (start-alpha-owned-agent.py). Advisory only:
+    // the owner Resource keeps the base nodes, so resolved expectations need this channel.
+    internal static string EvidenceManifest => Path.Combine(AppContext.BaseDirectory, ".runtime", "ocr-evidence", "daily.json");
+
+    internal static JObject EvidenceFor(string node, string manifest)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(node) || !File.Exists(manifest)) return new JObject();
+            using var stream = new FileStream(manifest, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (stream.Length > 4 * 1024 * 1024) return new JObject();
+            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
+            if (JToken.Parse(reader.ReadToEnd()) is not JObject document) return new JObject();
+            if ((string?)document["schema"] != "pcr-ocr-evidence-v1" || (string?)document["owner"] != "daily")
+                return new JObject();
+            if (document["nodes"] is not JObject nodes || nodes[node] is not JObject entry) return new JObject();
+            return PcrOcrEvidence.SanitizeEvidence(entry);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Newtonsoft.Json.JsonException
+            or ArgumentException or InvalidOperationException or NotSupportedException or System.Security.SecurityException)
+        {
+            return new JObject();
+        }
+    }
 
     internal PcrOcrDiagnostics(MaaTasker tasker)
     {
@@ -94,6 +119,8 @@ internal sealed class PcrOcrDiagnostics
                             ? row["pipeline"]?["recognition"]?["param"]?["roi"]?.DeepClone()
                             : row["pipeline"]?["roi"]?.DeepClone();
                     }
+                    foreach (var field in EvidenceFor(name, EvidenceManifest).Properties())
+                        row[field.Name] = field.Value.DeepClone();
                     // Only the recognition's cached raw image, never a new screenshot.
                     if (image.TryGetEncodedData(out Stream encoded))
                     {

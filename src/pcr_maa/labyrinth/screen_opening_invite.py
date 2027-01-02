@@ -6,10 +6,11 @@ from .batch import BatchStopped
 from .character_recognition import CALLBACK, canonical_id, game_unit_id
 from .game_session import _root
 from .opening import _guild_units, opening_catalog_pipeline, POST_GRANT_MAP_STABILITY_SECONDS
+from .ocr_evidence import remember as _remember_evidence
 from .scene import runtime_resource
 from .screen_map_registration import correspondence
 from .strategies import UPSTREAM_OPENING_SLOTS
-from .. import native
+from .. import native, ocr_texts
 
 
 SCENES = frozenset({'free_role_reward', 'joined', 'item_reward', 'unknown', 'map'})
@@ -160,7 +161,7 @@ def _effect_items(rows):
     from .screen_inventory_relics import _names, _words_in
     from .relics import item_reward_values
     sources = [m[1] for t, _ in _words_in(rows, (425, 82, 465, 55))
-               if (m := re.fullmatch(r'凭借(.+?)的效果[，,。.]?', t))]
+               if (m := re.fullmatch(ocr_texts.text('labyrinth.opening.effect_source_capture'), t))]
     if len(sources) != 1:
         return {}
     details = dict(effect_source=sources[0])
@@ -185,11 +186,15 @@ def _item_close_node(port, before):
     guards = list(nodes[node]['all_of'])
     text = nodes['LabyOpeningItemRewardTitle']
     source = 'LabyScreenOpeningEffectSource'
-    nodes[source] = dict(text, roi=[425,82,465,55], expected='^凭借' + re.escape(before['effect_source']) + '的效果[，,。.]?$')
+    nodes[source] = dict(text, roi=[425,82,465,55],
+        expected=ocr_texts.pattern('labyrinth.opening.effect_source', {'source': before['effect_source']}))
+    _remember_evidence(source,'labyrinth.opening.effect_source',{'source':before['effect_source']})
     guards.append(source)
     for index, item in enumerate(before['items']):
         label = 'LabyScreenOpeningAcquired' + str(index)
-        nodes[label] = dict(text, roi=[446,182,415,373], expected='^' + re.escape(item['name']) + r'\s*×\s*1$')
+        nodes[label] = dict(text, roi=[446,182,415,373],
+            expected=ocr_texts.pattern('labyrinth.opening.acquired_item', {'item': item['name']}))
+        _remember_evidence(label,'labyrinth.opening.acquired_item',{'item':item['name']})
         guards.append(label)
     checked = 'LabyScreenOpeningEffectCloseOnce'
     nodes[checked] = dict(nodes[node], all_of=guards)

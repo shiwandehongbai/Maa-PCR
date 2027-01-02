@@ -1,4 +1,5 @@
 """Single-input shop steps for the screen-only owner and its durable action log."""
+from .. import ocr_texts
 from . import shop_execution as shop
 from .batch import BatchStopped
 from .roles import strategy_value
@@ -113,8 +114,10 @@ def unpaid_relic_quote_matches(view, quote, *, preview_balance=False):
         if not isinstance(row, list) or not row or any(not isinstance(w, dict)
                 or not isinstance(w.get('text'), str) or not shop._box(w.get('box')) for w in row):
             return False
-    if ([w['text'] for w in words['DialogTitle']] != ['购买确认']
-            or [w['text'] for w in words['Confirm']] != ['确认']
+    if (len(words['DialogTitle']) != 1
+            or ocr_texts.fullmatches('labyrinth.shop.title.purchase_confirm', words['DialogTitle'][0]['text']) is not True
+            or len(words['Confirm']) != 1
+            or ocr_texts.fullmatches('common.confirm', words['Confirm'][0]['text']) is not True
             or _confirm_identity(reading, quote) != 'native_observed_catalog'):
         return False
     return not preview_balance or shop.quote_preview_balance_matches(reading, gold, price)
@@ -219,11 +222,12 @@ def _dialog_matches(reading, quote, state):
                 # An OCR correction must name the exact catalog item and show
                 # both balances, even when the ordinary dialog omits them.
                 return paid_receipt_matches(observed_fields(reading), quote)
-            if '购买了' not in body or not shop.paid_details_match(reading, quote):
+            if ocr_texts.text('labyrinth.shop.purchased_prefix') not in body or not shop.paid_details_match(reading, quote):
                 return False
             if quote.get('identity_method') not in ('native_observed_catalog', 'native_observed_icon'):
                 shop._item_identity(reading, quote['name'], quote['kind'])
-        elif ('更新' not in body and '刷新' not in body
+        elif (ocr_texts.text('labyrinth.shop.word.update') not in body
+              and ocr_texts.text('labyrinth.shop.word.refresh') not in body
               or shop.refresh_dialog_balance(reading) != quote['gold']):
             return False
     except BatchStopped:
@@ -251,8 +255,10 @@ def paid_receipt_matches(view, quote):
         if not isinstance(row, list) or not row or any(not isinstance(w, dict)
                 or not isinstance(w.get('text'), str) or not shop._box(w.get('box')) for w in row):
             return False
-    if (len(words['DialogTitle']) != 1 or words['DialogTitle'][0]['text'] not in ('购买完成', '购买完毕')
-            or len(words['Confirm']) != 1 or words['Confirm'][0]['text'] != '确认'):
+    if (len(words['DialogTitle']) != 1
+            or not ocr_texts.fullmatches('labyrinth.shop.title.complete', words['DialogTitle'][0]['text'])
+            or len(words['Confirm']) != 1
+            or not ocr_texts.fullmatches('common.confirm', words['Confirm'][0]['text'])):
         return False
     try:
         expected = _receipt_quote(quote)

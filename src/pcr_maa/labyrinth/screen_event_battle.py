@@ -1,4 +1,5 @@
 """Tie delayed event currency to the selected card and its observed outcome."""
+from .. import ocr_texts
 from .events import BATTLES, ROLE_OPTIONS
 from .screen_move_resume import _digest
 
@@ -170,7 +171,7 @@ def matches_bonus(progress, reading):
     evidence = progress['move_target']['event_battle']
     gold = reading.get('gold')
     before = evidence.get('gold_before_bonus')
-    return (items[0].get('name') == '阿尔法金币' and type(items[0].get('quantity')) is int
+    return (items[0].get('name') == ocr_texts.text('labyrinth.item.alpha_coin') and type(items[0].get('quantity')) is int
             and items[0]['quantity'] == evidence['amount'] and type(gold) is int and gold >= evidence['amount']
             and (before is None or type(before) is int and _digest(evidence.get('gold_before_bonus_frame'))
                  and before + evidence['amount'] == gold))

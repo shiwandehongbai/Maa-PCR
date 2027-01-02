@@ -1,7 +1,8 @@
 {
   "CBClosedTitleReadOnly": {
     "recognition": "OCR",
-    "expected": "^(?:团队战|行会战|公会战)$",
+    "expected": "(?!)",
+    "ocrKey": "clan_battle.closed_title",
     "roi": [0, 0, 1280, 720],
     "threshold": 0.9,
     "action": "DoNothing",
@@ -12,7 +13,8 @@
   },
   "CBClosedNoticeReadOnly": {
     "recognition": "OCR",
-    "expected": "^(?:团队战|行会战|公会战)(?:尚未开放|未开放|尚未开始|未开始)[。！!]?$",
+    "expected": "(?!)",
+    "ocrKey": "clan_battle.closed_notice",
     "roi": [0, 0, 1280, 720],
     "threshold": 0.9,
     "action": "DoNothing",

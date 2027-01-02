@@ -3,7 +3,8 @@ from pathlib import Path
 import re
 
 from ._clan_calibration_pin import INDEX_SHA256
-from .clan_battle_calibration_data import INDEX_PATH, _json, _path, _read, parse_index, read_profile, resolve_profile_files, valid_period
+from .clan_battle_calibration_data import (INDEX_PATH, _json, _path, _read, parse_index, read_profile,
+    resolve_markers, resolve_profile_files, valid_period)
 
 
 def select_entry(index, server, version):
@@ -52,7 +53,7 @@ def _apply_season(root, profile, entry, plan):
     profile['pages']['boss_detail']['nameplate_levels'] = levels
 
 
-def load_calibration(plan, *, root=None, capability='simulation'):
+def load_calibration(plan, *, root=None, capability='simulation', catalog=None):
     """The optional root is a Python test dependency, never a task/config field."""
     from . import native
     if capability not in ('simulation', 'formal', 'carryover'):
@@ -67,6 +68,7 @@ def load_calibration(plan, *, root=None, capability='simulation'):
     if capability not in capabilities:
         raise RuntimeError('clan_battle_calibration_capability_missing:' + capability)
     calibration = read_profile(root, entry)
+    resolve_markers(calibration, catalog=catalog)
     if index['version'] == 1 or calibration['version'] == 1:
         if set(capabilities) - {'simulation'}:
             raise ValueError('clan_battle_calibration_legacy_capability_invalid')

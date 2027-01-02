@@ -7,11 +7,12 @@ START comes from that new-run sequence, never from invented pixel evidence.
 from copy import deepcopy
 import re
 import time
-from .. import native, player_log
+from .. import native, ocr_texts, player_log
 from .batch import BatchStopped
 from .config import valid_guild_id
 from .game_session import MaaGameSession, game_session_pipeline, _root, _box
 from .launch_command import launch_accepted, launch_command, launch_component, resolve_launcher_command
+from .ocr_evidence import remember as _remember_evidence
 from .opening import MaaOpening
 from .session import resume_home_pipeline
 from .interruptions import date_changed_pipeline
@@ -160,7 +161,8 @@ class MaaGamePort:
         pipeline=game_port_pipeline(single_joined=single)
         # Protocol supplies the actual guild. This popup is the common guild
         # selection-imprint reward; only its actual title/body/close are used.
-        pipeline['LabyDepartureGuildReward']=dict(expected=r'.+选择印记')
+        pipeline['LabyDepartureGuildReward']=dict(expected=ocr_texts.text('labyrinth.departure.guild_reward_any'))
+        _remember_evidence('LabyDepartureGuildReward','labyrinth.departure.guild_reward_any')
         if not self.tasker.resource.override_pipeline(pipeline):
             raise BatchStopped('game_port_pipeline_unavailable')
         fields=dict(enter_id=snapshot.enter_id,source='maa')

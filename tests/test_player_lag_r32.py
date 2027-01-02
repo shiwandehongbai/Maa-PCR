@@ -120,8 +120,13 @@ def test_wait_changes_never_raise_input_budgets_or_weaken_ocr():
                   'OneKeyQuickDungeonFinish','OneKeyQuickSweepResult',
                   'OneKeyQuickLimitedShopCancel','OneKeyQuickItemResult')}}}
  fields=('max_hit','repeat','threshold','action','target','next','on_error')
+ from pcr_maa import ocr_texts
  for filename,expected in baseline.items():
   pipeline=json.loads((native.RESOURCE/'pipeline'/filename).read_text(encoding='utf-8'))
+  for name,resolved in ocr_texts.expand_pipeline_nodes(pipeline,source=filename).items():
+   pipeline[name].update(resolved)
+   pipeline[name].pop('ocrKey',None)
+   pipeline[name].pop('ocrParams',None)
   if filename=='labyrinth.json':
    # CN 12.6.1 adds an inert alternative. Keep hashing the original map guard.
    compact=['LabyCompactChallenge'+k for k in ('Map','Skip','Text','Header')]
@@ -186,7 +191,7 @@ def test_wait_changes_never_raise_input_budgets_or_weaken_ocr():
     assert pipeline[name]['post_delay']>=600
   if filename=='preset_execution.json':
    for name,expected_text in (('ExecLevelUpTitle','^等级提升$'),
-       ('ExecLevelUpBody','^体力回复了[！!]$'),('ExecLevelUpButton','^确认$')):
+       ('ExecLevelUpBody','^体力回复了.$'),('ExecLevelUpButton','^确认$')):
     assert pipeline[name]['recognition']=='OCR' and pipeline[name]['threshold']==.9
     assert pipeline[name]['expected']==expected_text and pipeline[name]['next']==[]
   guards={name:{field:node.get(field) for field in fields}

@@ -8,7 +8,9 @@ native.run(tasker, 'LabyDifficultyReadbackObserved'), then parse its receipt.
 All nodes are read-only and have no next page or input.
 """
 import math,re
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .relics import _ocr,_words,_normalized
 
 TITLE_ROI=(490,25,300,60)
@@ -24,12 +26,14 @@ def difficulty_pipeline():
     # Keep the session OCR standard .8, full width and exact numeric grammar.
     number.update(only_rec=True,threshold=NUMBER_THRESHOLD)
     nodes={
-        'LabyDifficultyReadbackTitle':_ocr('^难度详情$',TITLE_ROI),
-        'LabyDifficultyReadbackEnemy':_ocr('^[·•]?强敌出现$',ENEMY_ROI),
+        'LabyDifficultyReadbackTitle':_ocr(ocr_texts.text('labyrinth.difficulty_details_title'),TITLE_ROI),
+        'LabyDifficultyReadbackEnemy':_ocr(ocr_texts.text('labyrinth.difficulty_enemy_label'),ENEMY_ROI),
         'LabyDifficultyReadbackNumber':number,
     }
     nodes['LabyDifficultyReadbackObserved']=dict(recognition='And',all_of=list(nodes),
         action='DoNothing',next=[],timeout=3000,pre_delay=0,post_delay=0)
+    _remember_evidence('LabyDifficultyReadbackTitle','labyrinth.difficulty_details_title')
+    _remember_evidence('LabyDifficultyReadbackEnemy','labyrinth.difficulty_enemy_label')
     return nodes
 
 
@@ -54,8 +58,8 @@ def difficulty_readback(receipt):
         enemy=_words(rows['LabyDifficultyReadbackEnemy'],ENEMY_ROI)
     except BatchStopped:
         raise ValueError('difficulty_unknown') from None
-    if (_normalized(title[0].text)!='难度详情'
-            or _normalized(enemy[0].text) not in ('强敌出现','·强敌出现','•强敌出现')):
+    if (re.fullmatch(ocr_texts.text('labyrinth.difficulty_details_title'), _normalized(title[0].text)) is None
+            or re.fullmatch(ocr_texts.text('labyrinth.difficulty_enemy_label'), _normalized(enemy[0].text)) is None):
         raise ValueError('difficulty_unknown')
     detail=rows['LabyDifficultyReadbackNumber']
     words=detail.get('filtered') if type(detail) is dict else None

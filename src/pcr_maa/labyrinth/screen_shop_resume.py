@@ -1,6 +1,7 @@
 """Reconcile an interrupted relic purchase without issuing its confirmation again."""
 from pathlib import Path
 
+from .. import ocr_texts
 from .batch import BatchStopped
 from .screen_archived_join import _runs
 from .screen_event_battle_trace import _frame, _read
@@ -32,7 +33,7 @@ def _receipt_chain(tasks, before, payment):
     click = _action(tasks[2], 'Click')
     if (not _action(tasks[0], 'DoNothing') or not preview or not click
             or _read(preview, tasks[1]['entry']) != before['shop_reading']
-            or not _click(click, 'LabyShopActionControl', '确认')):
+            or not _click(click, 'LabyShopActionControl', ocr_texts.text('common.confirm'))):
         return None
     guard = _read(click, 'LabyShopActionGuard')
     if not unpaid_relic_quote_matches(dict(before, shop_reading=guard), _receipt_quote(payment)):

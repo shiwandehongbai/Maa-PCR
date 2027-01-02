@@ -10,11 +10,20 @@ from uuid import uuid4
 from maa.custom_recognition import CustomRecognition
 
 from . import native
+from . import ocr_texts
 from .frame_recognition import same_frame_context
 from .schedule import section_counts
 
 ITEMS = ('arena_coins', 'princess_arena_coins', 'dungeon_skip', 'mana_skip',
          'exp_skip', 'normal_gacha_free', 'guild_like', 'house_items', 'memorial_rewards')
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
 
 
 # The native button starts a game-managed batch, without an item allowlist.
@@ -23,36 +32,79 @@ ITEMS = ('arena_coins', 'princess_arena_coins', 'dungeon_skip', 'mana_skip',
 # supply the player-managed plan scope; it is never a machine settings audit.
 ONEKEY_SCOPE_BLOCKER = 'onekey_hidden_paid_scope_unproven'
 
+# Raw OCR texts come from the catalog; the exported tables stay plain text so
+# receipts, schedule_onekey and historical evidence keep the same keys/values.
+HIDE = _plain(ocr_texts.text('onekey.settings.option.hide'))
+SHOW = _plain(ocr_texts.text('onekey.settings.option.show'))
+SKIP_OPTION = _plain(ocr_texts.text('common.skip'))
+CLAIM_OPTION = _plain(ocr_texts.text('onekey.settings.option.claim'))
+DRAW_GACHA = _plain(ocr_texts.text('onekey.settings.option.draw_gacha'))
+RESET_OPTION = _plain(ocr_texts.text('onekey.settings.option.reset'))
+KEEP_RESET = _plain(ocr_texts.text('onekey.settings.option.keep_reset'))
+LIKE_OPTION = _plain(ocr_texts.text('onekey.settings.option.like'))
+BUY_OPTION = _plain(ocr_texts.text('common.buy'))
+CONSUME_OPTION = _plain(ocr_texts.text('onekey.settings.option.consume'))
+KEEP_CONSUME = _plain(ocr_texts.text('onekey.settings.option.keep_consume'))
+SCHEDULE_TAB = _plain(ocr_texts.text('home.tab.schedule'))
+GIFT_TAB = _plain(ocr_texts.text('home.tab.gift'))
+EXECUTE_LABEL = _plain(ocr_texts.text('common.execute'))
+TICKET_WORD = _plain(ocr_texts.text('common.scan_ticket'))
+MANA_CATEGORY = _plain(ocr_texts.text('home.menu.mana_quest'))
+EXP_CATEGORY = _plain(ocr_texts.text('home.menu.exp_quest'))
 
 # These are row identities, not buttons to navigate/claim independently.
 ROW_LABELS = dict(zip(ITEMS, (
-    '领取1次竞技场币吧', '领取1次公主竞技场币吧', '挑战1次地下城吧',
-    '用掉玛那关卡剩余挑战次数吧', '用掉经验值关卡剩余挑战次数吧',
-    '抽取普通扭蛋吧', '给行会成员点赞吧', '领取公会之家的道具吧', '领取追忆战的报酬吧')))
-HEADERS = dict(zip(ITEMS, ('竞技场', '竞技场', '地下城', '探索', '探索', '扭蛋', '行会', '公会之家', '追忆的战场')))
+    _plain(ocr_texts.text('onekey.rows.arena_coins')),
+    _plain(ocr_texts.text('onekey.rows.princess_arena_coins')),
+    _plain(ocr_texts.text('onekey.rows.dungeon_skip')),
+    _plain(ocr_texts.text('onekey.rows.mana_skip')),
+    _plain(ocr_texts.text('onekey.rows.exp_skip')),
+    _plain(ocr_texts.text('onekey.rows.normal_gacha_free')),
+    _plain(ocr_texts.text('onekey.rows.guild_like')),
+    _plain(ocr_texts.text('onekey.rows.house_items')),
+    _plain(ocr_texts.text('onekey.rows.memorial_rewards')))))
+HEADERS = dict(zip(ITEMS, (
+    _plain(ocr_texts.text('home.menu.arena')),
+    _plain(ocr_texts.text('home.menu.arena')),
+    _plain(ocr_texts.text('home.menu.dungeon')),
+    _plain(ocr_texts.text('onekey.headers.explore')),
+    _plain(ocr_texts.text('onekey.headers.explore')),
+    _plain(ocr_texts.text('onekey.headers.gacha')),
+    _plain(ocr_texts.text('onekey.headers.guild')),
+    _plain(ocr_texts.text('home.page.guild_house')),
+    _plain(ocr_texts.text('home.menu.memorial')))))
 
 
 # Exact labels/options seen in parent's read-only scope frames. Ordinary gacha
 # being free does not establish batch/reset safety. Diagnostic use only.
 SETTINGS = {
-    '普通商店设定': (('不显示','显示'), '不显示'),
-    '限定商店设定': (('不显示','显示'), '不显示'),
-    '地下城设定': (('不显示','显示','跳过'), '跳过'),
-    '经验值关卡设定': (('不显示','显示','跳过'), '跳过'),
-    '玛那关卡设定': (('不显示','显示','跳过'), '跳过'),
-    '竞技场币收取设定': (('不显示','显示','领取'), '领取'),
-    '公主竞技场币获得设定': (('不显示','显示','领取'), '领取'),
-    '普通扭蛋设定': (('不显示','显示','抽取扭蛋'), '抽取扭蛋'),
-    '普通扭蛋详细设定': (('重置','不重置'), '不重置'),
-    '点赞设定': (('不显示','显示','点赞'), '点赞'),
-    '公会之家设定': (('不显示','显示','领取'), '领取'),
-    '玛那购买设定': (('不显示','显示','购买'), '不显示'),
-    '玛那购买详细设定': (('消耗','不消耗'), '不消耗'),
-    '追忆战报酬领取设定': (('不显示','显示','领取'), '领取'),
+    _plain(ocr_texts.text('onekey.settings.group.normal_shop')): ((HIDE, SHOW), HIDE),
+    _plain(ocr_texts.text('onekey.settings.group.limited_shop')): ((HIDE, SHOW), HIDE),
+    _plain(ocr_texts.text('onekey.settings.group.dungeon')): ((HIDE, SHOW, SKIP_OPTION), SKIP_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.exp_quest')): ((HIDE, SHOW, SKIP_OPTION), SKIP_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.mana_quest')): ((HIDE, SHOW, SKIP_OPTION), SKIP_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.arena_coins')): ((HIDE, SHOW, CLAIM_OPTION), CLAIM_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.princess_arena_coins')): ((HIDE, SHOW, CLAIM_OPTION), CLAIM_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.normal_gacha')): ((HIDE, SHOW, DRAW_GACHA), DRAW_GACHA),
+    _plain(ocr_texts.text('onekey.settings.group.normal_gacha_detail')): ((RESET_OPTION, KEEP_RESET), KEEP_RESET),
+    _plain(ocr_texts.text('onekey.settings.group.guild_like')): ((HIDE, SHOW, LIKE_OPTION), LIKE_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.guild_house')): ((HIDE, SHOW, CLAIM_OPTION), CLAIM_OPTION),
+    _plain(ocr_texts.text('onekey.settings.group.mana_purchase')): ((HIDE, SHOW, BUY_OPTION), HIDE),
+    _plain(ocr_texts.text('onekey.settings.group.mana_purchase_detail')): ((CONSUME_OPTION, KEEP_CONSUME), KEEP_CONSUME),
+    _plain(ocr_texts.text('onekey.settings.group.memorial_rewards')): ((HIDE, SHOW, CLAIM_OPTION), CLAIM_OPTION),
 }
-SETTINGS_PASSIVE = {'活动的每日任务设定','活动首领设定','普通商店详细设定',
-    '限定商店详细设定','竞技场设定','公主竞技场设定','玛那购买次数设定',
-    '团队战设定','追忆战・霸设定','追忆战·霸设定'}
+SETTINGS_PASSIVE = {
+    _plain(ocr_texts.text('onekey.settings.passive.daily_event_tasks')),
+    _plain(ocr_texts.text('onekey.settings.passive.event_boss')),
+    _plain(ocr_texts.text('onekey.settings.passive.normal_shop_detail')),
+    _plain(ocr_texts.text('onekey.settings.passive.limited_shop_detail')),
+    _plain(ocr_texts.text('onekey.settings.passive.arena')),
+    _plain(ocr_texts.text('onekey.settings.passive.princess_arena')),
+    _plain(ocr_texts.text('onekey.settings.passive.mana_purchase_count')),
+    _plain(ocr_texts.text('onekey.settings.passive.clan_battle')),
+    _plain(ocr_texts.text('onekey.settings.passive.memorial_boss_a')),
+    _plain(ocr_texts.text('onekey.settings.passive.memorial_boss_b')),
+}
 
 
 def _home_resources(words, reco):
@@ -262,11 +314,11 @@ class OneKeyPage(CustomRecognition):
                 raise ValueError('unreadable_number_in:' + str(roi))
             return text(word).replace(',', '')
         titles = {text(w) for w in words if w['score'] >= .8}
-        if one(words, '计划整理', [530, 30, 230, 60]):
+        if one(words, ocr_texts.text('schedule_onekey.settings_title'), [530, 30, 230, 60]):
             self.read_settings(words, reco, require, detail)
             return
         # Its schedule target and resource crops are fixed to the default layout.
-        home = ('日程表' in titles and '礼物' in titles and reco('ObserveHome').hit
+        home = (SCHEDULE_TAB in titles and GIFT_TAB in titles and reco('ObserveHome').hit
                 and reco('HomeDefaultTextLayout').hit)
         # Same-frame home anchors and unobstructed controls, independent of ad copy.
         if home:
@@ -279,13 +331,13 @@ class OneKeyPage(CustomRecognition):
             detail.update(state='home', reason=None, resources=resources)
             return
         for kind, title, roi in (
-                ('dungeon_finish', '完成地下城战斗1次吧', [530, 5, 215, 40]),
-                ('dungeon_confirm', '地下城跳过确认', [410, 165, 450, 65]),
-                ('mana_confirm', '玛那关卡跳过确认', [410, 165, 450, 65]),
-                ('exp_confirm', '经验值关卡跳过确认', [410, 165, 450, 65]),
-                ('sweep_result', '扫荡结果', [500, 15, 290, 65]),
-                ('like_result', '点赞完成', [480, 165, 320, 65]),
-                ('item_result', '收取报酬', [490, 15, 320, 65])):
+                ('dungeon_finish', ocr_texts.text('schedule_onekey.dungeon_finish_title'), [530, 5, 215, 40]),
+                ('dungeon_confirm', ocr_texts.text('schedule_onekey.dungeon_skip_confirm_title'), [410, 165, 450, 65]),
+                ('mana_confirm', ocr_texts.pattern('schedule_onekey.skip_confirm_title', {'category': MANA_CATEGORY}), [410, 165, 450, 65]),
+                ('exp_confirm', ocr_texts.pattern('schedule_onekey.skip_confirm_title', {'category': EXP_CATEGORY}), [410, 165, 450, 65]),
+                ('sweep_result', ocr_texts.text('common.sweep_result'), [500, 15, 290, 65]),
+                ('like_result', ocr_texts.text('schedule_onekey.like_complete'), [480, 165, 320, 65]),
+                ('item_result', ocr_texts.text('common.claim_rewards'), [490, 15, 320, 65])):
             if not one(words, title, roi):
                 continue
             require('OneKeyGuard_' + kind)
@@ -294,7 +346,7 @@ class OneKeyPage(CustomRecognition):
                 body = [text(w) for w in words if w['score'] >= .8
                         and 330 <= w['box'][0] < w['box'][0] + w['box'][2] <= 950
                         and 250 <= w['box'][1] < w['box'][1] + w['box'][3] <= 440]
-                if any('扫荡券' in t for t in body) and any('不足' in t or '不够' in t for t in body):
+                if any(TICKET_WORD in t for t in body) and any(ocr_texts.matches('onekey.risk.insufficient', t) for t in body):
                     raise ValueError('insufficient_sweep_tickets')
                 def quote_number(roi):
                     # Tiny digits are unreliable in whole-screen detection. Read
@@ -341,7 +393,7 @@ class OneKeyPage(CustomRecognition):
                 raise ValueError('dimmed_row:' + key)
             strike = reco('OneKeyStrike', [480, y-3, 390, 23])
             stamp = reco('OneKeyStamp', [925, y-40, 90, 74])
-            buttons = [w for w in words if text(w) == '执行' and 915 <= w['box'][0] < 1015
+            buttons = [w for w in words if text(w) == EXECUTE_LABEL and 915 <= w['box'][0] < 1015
                        and y-32 <= w['box'][1] <= y+8 and w['score'] >= .9]
             if strike.hit and stamp.hit and not buttons:
                 box = strike.raw_detail['best']['box']
@@ -357,7 +409,7 @@ class OneKeyPage(CustomRecognition):
             rows[key] = dict(state=state, y=y, label=label)
         # Every complete visible Execute row must have an allowed identity.
         for w in words:
-            if text(w) == '执行' and 915 <= w['box'][0] < 1015 and 150 <= w['box'][1] <= 530:
+            if text(w) == EXECUTE_LABEL and 915 <= w['box'][0] < 1015 and 150 <= w['box'][1] <= 530:
                 if not any(r['y']-32 <= w['box'][1] <= r['y']+8 for r in rows.values()):
                     raise ValueError('unrecognized_executable_row')
         detail.update(state='schedule', reason=None, rows=rows, date=md,
@@ -379,7 +431,7 @@ class OneKeyPage(CustomRecognition):
             clipped = max(0, 96 - y)
             if clipped and (height - clipped < 22 or clipped * 4 > height):
                 return False
-            return 70 <= x <= 90 and y < 580 and word['score'] >= .9 and text(word).endswith('设定')
+            return 70 <= x <= 90 and y < 580 and word['score'] >= .9 and ocr_texts.matches('onekey.settings.heading_suffix', text(word))
 
         headers = sorted(filter(visible_header, words), key=lambda w: w['box'][1])
         selections = {}
@@ -409,4 +461,4 @@ class OneKeyPage(CustomRecognition):
                 raise ValueError('unsafe_setting:' + label + ':' + ','.join(selected))
             selections[label] = expected
         detail.update(state='settings', reason=None, settings=selections,
-                      settings_top=bool(one(words, '活动的每日任务设定', [70,100,400,65])))
+                      settings_top=bool(one(words, ocr_texts.text('onekey.settings.passive.daily_event_tasks'), [70,100,400,65])))

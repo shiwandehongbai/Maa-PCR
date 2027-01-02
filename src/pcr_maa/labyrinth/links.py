@@ -11,7 +11,9 @@ quantities and remaining-choice counts are read from the current frame. Random i
 from contextlib import contextmanager
 from dataclasses import dataclass
 import re
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .pipeline_guard import pipeline_guard
 from .relics import (Word, obtained_item, obtained_pipeline, TITLE_ROI, SUBTITLE_ROI, REMAINING_ROI,
                      _ocr, _words, _normalized, _pattern, _inside, require_bright_button)
@@ -19,7 +21,13 @@ from .relics import (Word, obtained_item, obtained_pipeline, TITLE_ROI, SUBTITLE
 from .relics import (RESULT_TITLE_ROI as RESULT_TITLE_ROI, RESULT_MESSAGE_ROI as RESULT_MESSAGE_ROI,
                      RESULT_ITEM_ROI as RESULT_ITEM_ROI, RESULT_CLOSE_ROI as RESULT_CLOSE_ROI)
 
-ELEMENT_PRIORITY = ('火', '暗', '光', '风', '水')
+ELEMENT_PRIORITY = (ocr_texts.text('labyrinth.element.fire'), ocr_texts.text('labyrinth.element.dark'),
+                    ocr_texts.text('labyrinth.element.light'), ocr_texts.text('labyrinth.element.wind'),
+                    ocr_texts.text('labyrinth.element.water'))
+_NAME_CAPTURE = ocr_texts.text('labyrinth.link.name_capture')
+_QUANTITY_CAPTURE = ocr_texts.text('labyrinth.link.quantity_capture')
+_REMAINING_CAPTURE = ocr_texts.text('labyrinth.offer.remaining_capture')
+_SELECT_PATTERN = ocr_texts.text('labyrinth.select')
 def _positive(value):
     return type(value) is int and 1<=value<=2**63-1
 
@@ -29,6 +37,11 @@ def _positive_text(value):
     result=int(value)
     if not _positive(result):raise BatchStopped('link_quantity_unknown')
     return result
+
+def _imprint_name(element):
+    # Data attribute plus the configured item-name suffix.
+    return element+ocr_texts.text('labyrinth.link.imprint_suffix')
+
 NAME_ROIS = tuple((x,454,215,41) for x in (140,510,880))
 # Full card text line, including all quantity digits; never crop its last digit.
 QUANTITY_ROIS = tuple((x,450,275,47) for x in (135,505,875))
@@ -50,15 +63,15 @@ class LinkOffer:
 
 def link_pipeline():
     nodes = {
-        'LabyLinkTitle':_ocr('^获得道具的机会[！!]$',TITLE_ROI),
-        'LabyLinkSubtitle':_ocr('^请选择要获得的连结印记[。.]?$',SUBTITLE_ROI),
-        'LabyLinkRemaining':_ocr(r'^还剩\s*[1-9][0-9]{0,18}\s*次$',REMAINING_ROI),
+        'LabyLinkTitle':_ocr(ocr_texts.text('labyrinth.offer.title'),TITLE_ROI),
+        'LabyLinkSubtitle':_ocr(ocr_texts.text('labyrinth.link.subtitle'),SUBTITLE_ROI),
+        'LabyLinkRemaining':_ocr(ocr_texts.text('labyrinth.offer.remaining'),REMAINING_ROI),
         'LabyLinkGuardRequired':_ocr('^__qualified_link_offer_required__$',TITLE_ROI),
     }
     observed = ['LabyLinkTitle','LabyLinkSubtitle','LabyLinkRemaining']
     for slot in range(3):
-        for kind,expected,roi in (('Name',r'^[火暗光风水]属性的随机印记$',NAME_ROIS[slot]),
-                ('Quantity',r'^[火暗光风水]属性的随机印记[×?？xX*]?[0-9]+$',QUANTITY_ROIS[slot]),('Button','^选择$',BUTTON_ROIS[slot])):
+        for kind,expected,roi in (('Name',ocr_texts.text('labyrinth.link.name'),NAME_ROIS[slot]),
+                ('Quantity',ocr_texts.text('labyrinth.link.quantity'),QUANTITY_ROIS[slot]),('Button',ocr_texts.text('labyrinth.select'),BUTTON_ROIS[slot])):
             name=f'LabyLink{kind}{slot}';nodes[name]=_ocr(expected,roi)
             if kind=='Quantity':nodes[name]['only_rec']=True
             observed.append(name)
@@ -73,6 +86,13 @@ def link_pipeline():
     nodes['LabyLinkSelectOnce']=dict(recognition='And',all_of=['LabyLinkGuardRequired'],
         action='Click',target=True,max_hit=1,next=[],timeout=2500,rate_limit=250,
         pre_delay=0,post_delay=0)
+    _remember_evidence('LabyLinkTitle','labyrinth.offer.title')
+    _remember_evidence('LabyLinkSubtitle','labyrinth.link.subtitle')
+    _remember_evidence('LabyLinkRemaining','labyrinth.offer.remaining')
+    for slot in range(3):
+        _remember_evidence(f'LabyLinkName{slot}','labyrinth.link.name')
+        _remember_evidence(f'LabyLinkQuantity{slot}','labyrinth.link.quantity')
+        _remember_evidence(f'LabyLinkButton{slot}','labyrinth.select')
     return nodes
 
 
@@ -83,13 +103,13 @@ def _link_words(detail,roi,*,maximum=1):
 
 def _offer(slot,name_words,quantity_words,button_words,remaining=1):
     text=_normalized(''.join(w.text for w in name_words))
-    element=re.fullmatch(r'([火暗光风水])属性的随机印记',text)
+    element=re.fullmatch(_NAME_CAPTURE,text)
     if element is None:raise BatchStopped('link_element_unknown')
     quantity=_normalized(''.join(w.text for w in quantity_words))
-    count=re.fullmatch(r'([火暗光风水])属性的随机印记([×?？xX*]?)([0-9]+)',quantity)
+    count=re.fullmatch(_QUANTITY_CAPTURE,quantity)
     if count is None or count[1]!=element[1]:
         raise BatchStopped('link_quantity_unknown')
-    if _normalized(''.join(w.text for w in button_words))!='选择':
+    if re.fullmatch(_SELECT_PATTERN,_normalized(''.join(w.text for w in button_words))) is None:
         raise BatchStopped('link_button_unknown')
     return LinkOffer(slot,element[1],_positive_text(count[3]),count[2],name_words,quantity_words,button_words,remaining)
 
@@ -131,12 +151,12 @@ def link_offers(receipt):
             or len(raw)!=len(expected) or {r['name'] for r in raw}!=expected):
         raise BatchStopped('link_offers_unknown')
     rows={r['name']:r.get('detail') for r in raw}
-    for label,roi,text in (('Title',TITLE_ROI,'获得道具的机会!'),
-            ('Subtitle',SUBTITLE_ROI,'请选择要获得的连结印记.')):
+    for label,roi,pattern in (('Title',TITLE_ROI,ocr_texts.text('labyrinth.offer.title')),
+            ('Subtitle',SUBTITLE_ROI,ocr_texts.text('labyrinth.link.subtitle'))):
         words=_link_words(rows['LabyLink'+label],roi)
-        if _normalized(words[0].text).rstrip('.')!=text.rstrip('.'):raise BatchStopped('link_page_unknown')
+        if re.fullmatch(pattern,_normalized(words[0].text).rstrip('.')) is None:raise BatchStopped('link_page_unknown')
     words=_link_words(rows['LabyLinkRemaining'],REMAINING_ROI)
-    match=re.fullmatch(r'还剩([1-9][0-9]{0,18})次',_normalized(words[0].text))
+    match=re.fullmatch(_REMAINING_CAPTURE,_normalized(words[0].text))
     if match is None:raise BatchStopped('link_remaining_unknown')
     remaining=_positive_text(match[1])
     offers=[]
@@ -193,11 +213,15 @@ def selection_override(offers,slot):
     offers=_validate_offers(offers)
     if type(slot) is not int or slot not in (0,1,2):raise BatchStopped('link_guard_invalid')
     offer=offers[slot]
-    overrides={'LabyLinkRemaining':_ocr(r'^还剩\s*'+str(offer.remaining)+r'\s*次$',REMAINING_ROI)}
+    overrides={'LabyLinkRemaining':_ocr(ocr_texts.pattern('labyrinth.offer.remaining_exact',
+        {'remaining':offer.remaining}),REMAINING_ROI)}
+    _remember_evidence('LabyLinkRemaining','labyrinth.offer.remaining_exact',{'remaining':offer.remaining})
     name=f'LabyLinkGuardQuantity{slot}'
     # The full line binds attribute and quantity; separator OCR does not change either.
-    overrides[name]=dict(_ocr(r'^'+offer.element+r'属性的随机印记[×?？xX*]?'+str(offer.quantity)+r'$',
+    overrides[name]=dict(_ocr(ocr_texts.pattern('labyrinth.link.quantity_exact',
+        {'element':offer.element,'quantity':offer.quantity}),
         QUANTITY_ROIS[slot]),only_rec=True)
+    _remember_evidence(name,'labyrinth.link.quantity_exact',{'element':offer.element,'quantity':offer.quantity})
     first=f'LabyLinkButton{slot}'
     rest=['LabyLinkTitle','LabyLinkSubtitle','LabyLinkRemaining',name]
     rest += [f'LabyLinkBright{slot}']
@@ -235,7 +259,7 @@ def _result_quantity(selected,quantity=None):
 def result_pipeline(selected=None,*,quantity=None):
     element = '__qualified_link_element_required__' if selected is None else _result_element(selected)
     count = '__qualified_link_quantity_required__' if selected is None else str(_result_quantity(selected,quantity))
-    item = element+'属性的随机印记×'+count
+    item = _imprint_name(element)+'×'+count
     return obtained_pipeline('LabyLink', item)
 
 
@@ -244,7 +268,7 @@ def link_obtained(receipt, selected, *, quantity=None):
     element = _result_element(selected);quantity = _result_quantity(selected,quantity)
     expected = set(result_pipeline()['LabyLinkObtainedObserved']['all_of'])
     text, _ = obtained_item(receipt, 'LabyLinkObtained', expected, 'link_result_unknown')
-    name = element+'属性的随机印记'
+    name = _imprint_name(element)
     if text != name+'×'+str(quantity):
         raise BatchStopped('link_result_mismatch')
     return dict(verified=True, element=element, imprint_name=name, quantity=quantity,
@@ -253,7 +277,7 @@ def link_obtained(receipt, selected, *, quantity=None):
 
 @contextmanager
 def obtained_guard(tasker, selected, *, quantity=None):
-    item = _result_element(selected)+'属性的随机印记×'+str(_result_quantity(selected,quantity))
+    item = _imprint_name(_result_element(selected))+'×'+str(_result_quantity(selected,quantity))
     overrides = {'LabyLinkObtainedItem':dict(expected=_pattern(item))}
     with pipeline_guard(tasker.resource, overrides, 'link_result'):
         yield
@@ -309,7 +333,7 @@ class MaaLinkReward:
             else:
                 selected = preferred_choice(offers, ordered_elements)
         fields = dict(enter_id=enter_id, reward_id=reward_id, slot=selected.slot,
-                      element=selected.element, imprint_name=selected.element+'属性的随机印记',
+                      element=selected.element, imprint_name=_imprint_name(selected.element),
                       quantity=selected.quantity)
         self.attempted.add(key)
         def send(operation_id):

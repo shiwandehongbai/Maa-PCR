@@ -12,10 +12,22 @@ import re
 from contextvars import ContextVar
 
 from .preset_execution import Journal
+from . import ocr_texts
 # Public compatibility alias for ordinary and historical evidence paths.
 from .onekey_history import decode, path_in, require, sha
 
 DISPOSITION = 'verified_pre_input_abort'
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+SETTINGS_TITLE_LABEL = _plain(ocr_texts.text('schedule_onekey.settings_title'))
+CLOSE_LABEL = _plain(ocr_texts.text('common.close'))
+LABYRINTH_GROUP_LABEL = _plain(ocr_texts.text('onekey.settings.group.labyrinth_maze'))
 RUN = re.compile(r'run-[0-9a-f]{32}\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
@@ -411,7 +423,7 @@ CONSUMER_DISPOSITION = 'verified_pre_consumer_abort'
 SETTINGS_DISPOSITION = 'verified_settings_navigation_abort'
 SETTINGS_ABORT_RUN = 'run-a52dd2c251f941dfa8490fbb29b4f52b'
 SETTINGS_ABORT_DAY = '2026-09-25'
-SETTINGS_ABORT_REASON = 'unknown_settings_group:黎明界迷宫设定'
+SETTINGS_ABORT_REASON = 'unknown_settings_group:' + LABYRINTH_GROUP_LABEL
 NAVIGATION = {'enter': ('home','schedule','Click'),
               'settings_open': ('schedule','settings','Click'),
               'settings_down': ('settings','settings','Swipe'),
@@ -829,8 +841,7 @@ def validate_no_consumer_locked(root,ledger,actions,run_id,game_day,pin,*,settin
     require(path_in(root,final['screenshot']) not in
             {path_in(root,r['screenshot']) for r in readings[:-1]},'stale_final_capture')
     require(isinstance(final.get('words'),list),'final_words_missing')
-    require(not any(re.search(
-        '确认|确定|取消|购买|充值|重置|宝石|钻石|付费|有偿|额外战斗|战斗开始|日期.*变更|连接|通信|重试|重新登录|计划整理|(?:扫荡券|券).*(?:不足|不够)|(?:不足|不够).*(?:扫荡券|券)',
+    require(not any(ocr_texts.matches('onekey_reconcile.risk.final_words',
         re.sub(r'\s+','',word['text'])) for word in final['words']),'final_risk_text')
     audit=result['settings_audit']
     require(audit==events[-1].get('settings_audit') and audit.get('verified') is True
@@ -864,7 +875,7 @@ def validate_no_consumer_locked(root,ledger,actions,run_id,game_day,pin,*,settin
         for intermediate in observed[:-1]:
             require(intermediate['state']=='unknown' and intermediate.get('reason') in transient
                     and isinstance(intermediate.get('words'),list),'unverified_transition_frame')
-            require(not any(re.search('确认|购买|充值|重置|钻石|付费|有偿|额外战斗|战斗开始|日期.*变更|连接|通信|重试|重新登录',
+            require(not any(ocr_texts.matches('onekey_reconcile.risk.transition_words',
                         word['text']) for word in intermediate['words']),'transition_risk_text')
         after=observed[-1]
         require(events[2*j+1].get('operation')==op and events[2*j+1].get('image_sha256')==after['image_sha256'],
@@ -1043,13 +1054,13 @@ def validate_settings_abort_locked(root,ledger,actions,run_id,game_day,pin):
         word=matches[0];box=word['box']
         return (word['score']>=.9 and len(box)==4 and box[2]>0 and box[3]>0
                 and x<=box[0] and y<=box[1] and box[0]+box[2]<=x+w and box[1]+box[3]<=y+h)
-    require(anchor('计划整理',(0,0,1280,96)) and anchor('关闭',(480,590,320,120))
-            and anchor('黎明界迷宫设定',(70,96,500,496)), 'settings_abort_boundary_unproven')
+    require(anchor(SETTINGS_TITLE_LABEL,(0,0,1280,96)) and anchor(CLOSE_LABEL,(480,590,320,120))
+            and anchor(LABYRINTH_GROUP_LABEL,(70,96,500,496)), 'settings_abort_boundary_unproven')
     known_labels=set(SETTINGS)|{option for options,_ in SETTINGS.values() for option in options}
     for word in words:
         value=re.sub(r'\s+','',word['text'])
-        require(value in known_labels or not re.search(
-            '确认|确定|取消|购买|充值|重置|宝石|钻石|付费|有偿|额外战斗|战斗开始|日期.*变更|连接|通信|重试|重新登录|不足|不够',value),
+        require(value in known_labels or not ocr_texts.matches(
+            'onekey_reconcile.risk.settings_abort_words', value),
             'settings_abort_risk_text')
     native_no_consumer(log_bytes,receipts,game_day,settings_abort=True)
     return dict(parent=parent,root_end=root_end,action_end=action_end,

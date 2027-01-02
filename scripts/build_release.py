@@ -353,6 +353,7 @@ def require_payload(player, metadata):
         'vendor/autopcr_sync/autopcr_sync/__init__.py',
         'assets/labyrinth/protocol-version.json', 'assets/labyrinth/event-recognition.json',
         'assets/labyrinth/labyrinth-event-ocr.json', 'assets/labyrinth/labyrinth-role-decision.json',
+        'assets/ocr-texts/ocr-texts.json',
         'assets/labyrinth/scoring-defaults.json', 'assets/labyrinth/labyrinth-bosses.json',
         'assets/labyrinth/boss-pack/PROVENANCE.json',
         'assets/labyrinth/labyrinth-relics.json', 'assets/labyrinth/relic-pack/PROVENANCE.json',

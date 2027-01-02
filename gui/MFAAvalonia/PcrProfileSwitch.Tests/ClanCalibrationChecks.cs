@@ -671,6 +671,78 @@ internal static class ClanCalibrationChecks
             var profile = AutoProfile(); change.Change((JObject)profile["auto_battle"]!["inheritance"]!["ub_auto_clear"]!);
             Unavailable(Load(Index(2, profile, "simulation")), "set_reset_" + change.Name);
         }
+        // Phase 3: OCR calibration markers carry either ocrKey (+optional ocrParams) or legacy expected.
+        JObject OcrNode(string key, JObject? parameters = null)
+        {
+            var node = new JObject { ["recognition"] = "OCR", ["roi"] = new JArray(1, 1, 8, 8), ["ocrKey"] = key };
+            if (parameters is not null) node["ocrParams"] = parameters;
+            return node;
+        }
+        JObject KeyedAutoProfile()
+        {
+            var profile = AutoProfile();
+            ((JArray)profile["auto_battle"]!["paused_guards"]!)[0] =
+                OcrNode("common.speed_label", new JObject { ["speed"] = "1" });
+            ((JArray)profile["daily"]!["execution"]!["opening"]!["paused_guards"]!)[0] =
+                OcrNode("common.speed_label", new JObject { ["speed"] = "2" });
+            ((JArray)profile["daily"]!["pages"]!["lobby"]!["labels"]!)[0] =
+                OcrNode("clan_battle.lobby_title");
+            ((JObject)profile["auto_battle"]!["inheritance"]!["ub_auto_clear"]!)["description"] =
+                OcrNode("clan_battle.inheritance.ub_auto_clear.description");
+            return profile;
+        }
+        void RejectKeyed(string name, Action<JObject> change)
+        {
+            var profile = KeyedAutoProfile();
+            change(profile);
+            Unavailable(Load(Index(2, profile, "simulation")), "ocr_key_" + name);
+        }
+        var keyedProfile = Load(Index(2, KeyedAutoProfile(), "simulation", "formal"));
+        Check(keyedProfile.Error == null && keyedProfile.Supports("simulation") && keyedProfile.Supports("formal"),
+            "ocr_key_and_params_markers_accepted");
+        var mixedLegacy = KeyedAutoProfile();
+        ((JArray)mixedLegacy["daily"]!["pages"]!["lobby"]!["labels"]!)[0] =
+            new JObject { ["recognition"] = "OCR", ["roi"] = new JArray(1, 1, 8, 8), ["expected"] = "^团队战$" };
+        Check(Load(Index(2, mixedLegacy, "simulation", "formal")).Supports("simulation"), "legacy_expected_only_marker_accepted");
+        RejectKeyed("both_expected_and_key", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![0]!)["expected"] = "^额外文案$");
+        RejectKeyed("missing_key_and_expected", profile =>
+        {
+            var marker = (JObject)profile["auto_battle"]!["paused_guards"]![0]!;
+            marker.Remove("ocrKey");
+            marker.Remove("ocrParams");
+        });
+        RejectKeyed("bad_key", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![0]!)["ocrKey"] = "Bad Key");
+        RejectKeyed("bad_param_name", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![0]!)["ocrParams"] = new JObject { ["Bad"] = "x" });
+        RejectKeyed("bad_param_type", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![0]!)["ocrParams"] = new JObject { ["speed"] = true });
+        RejectKeyed("params_not_object", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![0]!)["ocrParams"] = new JArray());
+        RejectKeyed("params_without_key", profile =>
+        {
+            var marker = (JObject)profile["auto_battle"]!["paused_guards"]![0]!;
+            marker.Remove("ocrKey");
+            marker["expected"] = "^额外文案$";
+            marker["ocrParams"] = new JObject { ["speed"] = "1" };
+        });
+        RejectKeyed("opening_missing_key", profile =>
+        {
+            var marker = (JObject)profile["daily"]!["execution"]!["opening"]!["paused_guards"]![0]!;
+            marker.Remove("ocrKey");
+            marker.Remove("ocrParams");
+        });
+        // Daily-page markers are validated when formal/carryover execution is declared.
+        var dailyBadKey = KeyedAutoProfile();
+        ((JObject)dailyBadKey["daily"]!["pages"]!["lobby"]!["labels"]![0]!)["ocrKey"] = "Bad Key";
+        Unavailable(Load(Index(2, dailyBadKey, "simulation", "formal")), "ocr_key_daily_bad_key");
+        RejectKeyed("ub_missing_key", profile =>
+            ((JObject)profile["auto_battle"]!["inheritance"]!["ub_auto_clear"]!["description"]!).Remove("ocrKey"));
+        RejectKeyed("clock_unanchored", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![2]!)["expected"] = "unanchored");
+        RejectKeyed("clock_missing_expected", profile =>
+            ((JObject)profile["auto_battle"]!["paused_guards"]![2]!).Remove("expected"));
         Check(full.Summary.Contains("模拟战：校准资料已登记") && full.Summary.Contains("秒数轴：测量资料齐全，开始前核对时限")
             && full.Summary.Contains("正式三刀：校准资料已登记") && full.Summary.Contains("补偿刀：校准资料已登记"), "summary_describes_all_capabilities");
         Check(full.Summary.Contains("不代表当前阶段已通过正常 Start 全程验收") && !full.Summary.Contains("：已校准"),

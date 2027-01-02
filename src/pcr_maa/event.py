@@ -4,8 +4,22 @@ import time
 from datetime import date, datetime
 from .game_day import current_game_day, observation_guard
 from .preset_scan import key
+from . import ocr_texts
 
 SCOPE = 'event-hard'
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+CATEGORY_TITLE = _plain(ocr_texts.text('event.title'))
+DIFFICULTY_HARD = _plain(ocr_texts.text('common.hard'))
+LEADING_GLYPH = _plain(ocr_texts.text('event.map_leading_glyph'))
 UNAVAILABLE_HOME_OUTCOMES = {
     'skipped_event_unavailable': 'closed_home_unverified',
     'skipped_no_selection': 'empty_selection_home_unverified',
@@ -14,7 +28,7 @@ UNAVAILABLE_HOME_OUTCOMES = {
 
 
 def is_story_h_title(title):
-    return isinstance(title, str) and re.fullmatch(r'活动关卡H-[1-9]\d*', title) is not None
+    return isinstance(title, str) and ocr_texts.fullmatches('event.hard_title', title)
 
 
 def read_map_stage_word(word, map_name, recognize, node):
@@ -24,7 +38,7 @@ def read_map_stage_word(word, map_name, recognize, node):
         return word
     compact = re.sub(r'\s+', '', word['text']).replace('－', '-').replace('—', '-').replace('–', '-')
     # The detector can also keep the stroke and transcribe it as a dash.
-    leading = '-?' if map_name.startswith('一') else ''
+    leading = '-?' if map_name.startswith(LEADING_GLYPH) else ''
     stage = re.fullmatch(leading + re.escape(map_name[1:]) + r'(\d+-\d+)', compact)
     if not stage:
         return word
@@ -47,7 +61,7 @@ def valid_event_identity(value):
     if (not isinstance(value, dict) or set(value) != {'layout', 'period'}
             or value['layout'] != 'story_event_h' or not isinstance(value['period'], str)):
         return False
-    match = re.fullmatch(r'举办时间：(\d{2}/\d{2})(\d{2}:\d{2})~(\d{2}/\d{2})(\d{2}:\d{2})', value['period'])
+    match = re.fullmatch(ocr_texts.text('event.period_raw'), value['period'])
     if not match:
         return False
     try:
@@ -85,13 +99,13 @@ def assess_event(reading, context):
     if len({key(r) for r in rows}) != len(rows):
         return 'identity_mismatch'
     for r in rows:
-        if (r.get('category') != '活动' or r.get('difficulty') != '困难'
+        if (r.get('category') != CATEGORY_TITLE or r.get('difficulty') != DIFFICULTY_HARD
                 or type(r.get('limit')) is not int or r['limit'] != 3
                 or type(r.get('remaining')) is not int or not 0 <= r['remaining'] <= 3
                 or r.get('checked') is not True or r.get('title_score', 0) < .9
                 or not (is_story_h_title(r.get('title')) if modern else
                         re.fullmatch(r'[^\d]+\d+-\d+', r.get('title', '')))
-                or re.search('首领|BOSS|普通|高难', r['title'], re.I)):
+                or ocr_texts.matches('event.title_risk', r['title'])):
             return 'identity_mismatch'
     return 'skipped_goal_met' if all(r['remaining'] == 0 for r in rows) else 'needs_execution'
 

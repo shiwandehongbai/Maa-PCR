@@ -167,7 +167,8 @@ def formal_flow(daily_request,tmp_path,monkeypatch):
     monkeypatch.setattr(supported_daily,'CONTROL_ROOT',tmp_path/'reports');monkeypatch.setattr(native,'ROOT',tmp_path)
     old=tmp_path/'old-guide.jsonl';old.write_bytes(b'SYNTHETIC OLD UNKNOWN\n');old_bytes=old.read_bytes()
     owner=NS(inited=True,stopping=False,controller=NS(uuid='synthetic-controller'))
-    context=NS(tasker=owner,get_task_job=lambda:NS(job_id=1));events=[]
+    context=NS(tasker=owner,get_task_job=lambda:NS(job_id=1),
+        override_pipeline=lambda payload:True);events=[]
     @contextmanager
     def scope(actual,**kwargs):
         assert actual is context

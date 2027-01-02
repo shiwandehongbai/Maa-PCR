@@ -11,6 +11,8 @@ from threading import Lock, Thread
 from uuid import uuid4
 
 SCHEMA = 'pcr-ocr-failure-v1'
+EVIDENCE_SCHEMA = 'pcr-ocr-evidence-v1'
+EVIDENCE_MANIFEST_ENV = 'PCR_OCR_EVIDENCE_MANIFEST'
 CACHE_FRAMES = 16
 RUN_BYTES = 16 * 1024 * 1024
 TOTAL_BYTES = 512 * 1024 * 1024
@@ -38,6 +40,87 @@ def fingerprints(resource):
             if path.is_file():
                 rows[path.relative_to(resource).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     return rows
+
+
+def evidence_fields(entries):
+    """Additive {ocrKey, language, expected} fields for one node's evidence."""
+    rows = []
+    for entry in entries or ():
+        if type(entry) is not dict:
+            continue
+        key, language, expected = entry.get('ocrKey'), entry.get('language'), entry.get('expected')
+        if not all(type(value) is str and value for value in (key, language, expected)):
+            continue
+        row = dict(ocrKey=key, language=language, expected=expected)
+        if row not in rows:
+            rows.append(row)
+    if not rows:
+        return {}
+    if len(rows) == 1:
+        return rows[0]
+    return dict(ocrKeys=[row['ocrKey'] for row in rows],
+                languages=[row['language'] for row in rows],
+                expectedList=[row['expected'] for row in rows])
+
+
+def node_evidence(name):
+    """Evidence recorded for a node; unknown or broken lookups yield nothing."""
+    try:
+        from . import ocr_texts
+        return evidence_fields(ocr_texts.evidence_for(name))
+    except Exception:
+        return {}
+
+
+def evidence_manifest(*, owner='daily', entries=None):
+    """Session evidence map: node name -> additive ocrKey/language/expected."""
+    from . import ocr_texts
+    table = ocr_texts.all_evidence() if entries is None else entries
+    manifest = dict(schema=EVIDENCE_SCHEMA, owner=owner, nodes={})
+    if type(table) is dict:
+        for name in sorted(name for name in table if type(name) is str and name):
+            fields = evidence_fields(table[name])
+            if fields:
+                manifest['nodes'][name] = fields
+    try:
+        language = ocr_texts.current_language()
+    except Exception:
+        language = None
+    if type(language) is str and language:
+        manifest['language'] = language
+    return manifest
+
+
+def evidence_manifest_path():
+    value = os.environ.get(EVIDENCE_MANIFEST_ENV)
+    return Path(value) if value and value.strip() else None
+
+
+def write_evidence_manifest(path=None, *, owner='daily'):
+    """Atomically overwrite the session evidence manifest; never fatal.
+
+    The GUI starts the daily Agent with PCR_OCR_EVIDENCE_MANIFEST pointing at
+    the file its failure rows read. Without that handshake evidence stays
+    process-local (Python rows already carry it from the registry).
+    """
+    try:
+        target = Path(path) if path is not None else evidence_manifest_path()
+        if target is None or target.is_dir():
+            return None
+        data = json.dumps(evidence_manifest(owner=owner), ensure_ascii=False, separators=(',', ':'))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(target.name + '.' + str(os.getpid()) + '.' + uuid4().hex + '.tmp')
+        try:
+            temporary.write_text(data, encoding='utf-8')
+            os.replace(temporary, target)
+        finally:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+        return target
+    except Exception:
+        return None
 
 
 class FailureDiagnostics:
@@ -96,6 +179,9 @@ class FailureDiagnostics:
                     node = tasker.resource.get_node_data(detail.name)
                     row['pipeline'] = node
                     row['roi'] = (node or {}).get('recognition', {}).get('param', {}).get('roi') if isinstance((node or {}).get('recognition'), dict) else (node or {}).get('roi')
+                    # Config-derived evidence; the owner Resource snapshot above
+                    # still holds the base node, so never infer keys from it.
+                    row.update(node_evidence(detail.name))
                     if detail.raw_image is not None and detail.raw_image.size:
                         frame = detail.raw_image.copy()
                         row.update(image_status='pending', image_reason=None)

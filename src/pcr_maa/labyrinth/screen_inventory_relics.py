@@ -2,10 +2,11 @@
 
 from functools import lru_cache
 import json
+import re
 
 from maa.custom_recognition import CustomRecognition
 
-from .. import native
+from .. import native, ocr_texts
 from ..frame_recognition import same_frame_context
 from .batch import BatchStopped
 from .game_session import _root
@@ -76,7 +77,7 @@ def _card_name(text, box, words, names):
     if type(names.get(canonical)) is not int:
         return None
     effects = [found for word, found in _words_in(words, _BODY_ROI)
-               if word.replace('−', '-').replace('－', '-').replace('％', '%') == '商店的贩卖价格-10%'
+               if word.replace('−', '-').replace('－', '-').replace('％', '%') == ocr_texts.plain('labyrinth.shop.price_discount_label')
                and 65 <= found[0] - box[0] <= 135 and 22 <= found[1] - box[1] <= 61]
     return canonical if len(effects) == 1 else None
 
@@ -85,13 +86,14 @@ def _panel(words, count, names, *, relic_tab_selected=False):
     if type(count) is not int or count <= 0 or type(words) is not list:
         return None
     titles = [box for text, box in _words_in(words, _TITLE_ROI) if text in _TITLES]
-    closers = [box for text, box in _words_in(words, _CLOSE_ROI) if text == '关闭']
+    closers = [box for text, box in _words_in(words, _CLOSE_ROI) if text == ocr_texts.plain('common.close')]
     # Both buttons can open tabs of the same "现在的状况" window. The tab
     # labels themselves are always present, even with the role tab selected.
     shared = {}
     for key in ('Title', 'RoleTab', 'RelicTab', 'Close'):
-        roi, label = _PAGE[key]
-        hits = [box for text, box in _words_in(words, roi) if text == label]
+        roi, pattern = _PAGE[key]
+        hits = [box for text, box in _words_in(words, roi)
+                if re.fullmatch(pattern, text) is not None]
         if len(hits) == 1:
             shared[key] = hits[0]
     if len(shared) == 4:

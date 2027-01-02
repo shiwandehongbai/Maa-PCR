@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.ocr_inventory import inventory
+from pcr_maa import ocr_texts
 INPUTS = {'Click', 'Swipe', 'LongPress', 'ClickKey', 'InputText', 'TouchDown', 'TouchMove', 'TouchUp'}
 
 
@@ -18,7 +19,12 @@ def audit(root=ROOT):
     for path in sorted((root / 'assets/resource/pipeline').glob('*.json')):
         relative = path.relative_to(root).as_posix()
         fingerprints[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
-        for name, value in json.loads(path.read_text(encoding='utf-8')).items():
+        document = json.loads(path.read_text(encoding='utf-8'))
+        for name, fields in ocr_texts.expand_pipeline_nodes(document, source=path.name).items():
+            document[name].update(fields)
+            document[name].pop('ocrKey', None)
+            document[name].pop('ocrParams', None)
+        for name, value in document.items():
             if name in nodes:
                 raise ValueError('Duplicate pipeline node: ' + name)
             nodes[name], sources[name] = value, relative

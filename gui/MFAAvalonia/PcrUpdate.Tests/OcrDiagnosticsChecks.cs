@@ -57,6 +57,43 @@ internal static class OcrDiagnosticsChecks
         if ((string?)recovered["image_status"] != "saved" || recovered["images"]?["roi"] == null
             || File.ReadAllText(quota) != "synthetic_other_writer")
             throw new Exception("abandoned_quota_lock_prevented_recovery_or_changed_history");
-        Console.WriteLine("PCR OCR diagnostics checks passed: bounded callback, success quiet, exact frame+ROI, active writer exclusion, interrupted child recovery; game inputs=0");
+        // The Python Agent manifest adds only config-derived ocrKey/language/expected.
+        var manifestDir = Path.Combine(directory, "ocr-evidence");
+        Directory.CreateDirectory(manifestDir);
+        var manifest = Path.Combine(manifestDir, "daily.json");
+        var evidenceFor = type.GetMethod("EvidenceFor", BindingFlags.Static | BindingFlags.NonPublic)!;
+        JObject Evidence(string node) => (JObject)evidenceFor.Invoke(null, [node, manifest])!;
+        File.WriteAllText(manifest, new JObject { ["schema"] = "pcr-ocr-evidence-v1", ["owner"] = "daily",
+            ["nodes"] = new JObject {
+                ["Word"] = new JObject { ["ocrKey"] = "home.tab.adventure", ["language"] = "zh-Hans",
+                    ["expected"] = "^冒险$", ["pipeline"] = "PRIVATE_SECRET" },
+                ["Combo"] = new JObject { ["ocrKeys"] = new JArray("common.close", "schedule.list_setting"),
+                    ["languages"] = new JArray("zh-Hans", "zh-Hans"), ["expectedList"] = new JArray("^关闭$", "^列表设置$") },
+                ["BadKey"] = new JObject { ["ocrKey"] = "Not A Key", ["language"] = "zh-Hans", ["expected"] = "^x$" },
+                ["Short"] = new JObject { ["ocrKey"] = "home.tab.adventure", ["language"] = "zh-Hans" },
+                ["BadList"] = new JObject { ["ocrKeys"] = new JArray("common.close"), ["languages"] = new JArray("zh-Hans"),
+                    ["expectedList"] = new JArray() } } }.ToString());
+        var word = Evidence("Word");
+        if ((string?)word["ocrKey"] != "home.tab.adventure" || (string?)word["language"] != "zh-Hans"
+            || (string?)word["expected"] != "^冒险$" || word["pipeline"] != null || word.Count != 3)
+            throw new Exception("ocr_evidence_manifest_single_merge");
+        var combo = Evidence("Combo");
+        if ((string?)combo["ocrKeys"]?[1] != "schedule.list_setting" || (string?)combo["expectedList"]?[0] != "^关闭$"
+            || combo["ocrKey"] != null || combo["languages"] is not JArray { Count: 2 })
+            throw new Exception("ocr_evidence_manifest_multi_merge");
+        foreach (var invalid in new[] { "BadKey", "Short", "BadList", "Unknown" })
+            if (Evidence(invalid).Count != 0) throw new Exception("ocr_evidence_manifest_rejected_" + invalid);
+        var wrongOwner = JObject.Parse(File.ReadAllText(manifest));
+        wrongOwner["owner"] = "labyrinth"; File.WriteAllText(manifest, wrongOwner.ToString());
+        if (Evidence("Word").Count != 0) throw new Exception("ocr_evidence_manifest_owner_checked");
+        File.WriteAllText(manifest, "{broken");
+        if (Evidence("Word").Count != 0) throw new Exception("ocr_evidence_manifest_corrupt_ignored");
+        var environment = (IReadOnlyDictionary<string, string?>)typeof(PcrAlphaOwner)
+            .GetMethod("AgentEnvironment", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null)!;
+        var declared = (string?)type.GetProperty("EvidenceManifest", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null);
+        if (!environment.TryGetValue("PCR_OCR_EVIDENCE_MANIFEST", out var manifestPath) || string.IsNullOrEmpty(manifestPath)
+            || manifestPath != declared)
+            throw new Exception("ocr_evidence_manifest_agent_handshake");
+        Console.WriteLine("PCR OCR diagnostics checks passed: bounded callback, success quiet, exact frame+ROI, active writer exclusion, interrupted child recovery, evidence manifest merge and Agent handshake; game inputs=0");
     }
 }

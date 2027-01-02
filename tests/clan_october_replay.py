@@ -6,7 +6,7 @@ from pcr_maa.clan_battle_calibration_data import _read, parse_index, read_profil
 
 
 INDEX_PATH = 'tests/data/clan-october-index.json'
-INDEX_SHA256 = '18d62c1d3c5e9c43f1771a281815cf46c7c65f621a8e3589e329d9eb05646c0e'
+INDEX_SHA256 = '9ed0a43018a9a7066200dfaa5f98c734e4c7c6578fd93f6ec2eb5df9760ae080'
 
 
 def october_entry():

@@ -16,6 +16,8 @@ public sealed record PcrClanCalibration(int Version, IReadOnlySet<string> Capabi
     public const string IndexSha256 = PcrClanCalibrationPin.IndexSha256;
     private static readonly string[] Names = { "simulation", "timed", "formal", "carryover" };
     private static readonly string[] Labels = { "模拟战", "秒数轴", "正式三刀", "补偿刀" };
+    private static readonly Regex OcrKeySyntax = new(@"\A[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\z");
+    private static readonly Regex OcrParamName = new(@"\A[a-z][a-z0-9_]*\z");
     internal string? LayoutVersion { get; private init; }
     internal string? LayoutPeriod { get; private init; }
     private IReadOnlySet<string> Stages { get; init; } = new HashSet<string>();
@@ -408,8 +410,7 @@ public sealed record PcrClanCalibration(int Version, IReadOnlySet<string> Capabi
                     || node["roi"] is not JArray { Count: 4 } roi || roi.Any(v => v.Type != JTokenType.Integer)
                     || (int)roi[0] < 0 || (int)roi[1] < 0 || (int)roi[2] <= 0 || (int)roi[3] <= 0
                     || (long)roi[0] + (long)roi[2] > 1280 || (long)roi[1] + (long)roi[3] > 720
-                    || (string?)node["recognition"] == "OCR" && (node["expected"]?.Type != JTokenType.String
-                        || !((string)node["expected"]!).StartsWith('^') || !((string)node["expected"]!).EndsWith('$')))
+                    || (string?)node["recognition"] == "OCR" && !OcrPattern(node))
                     throw new InvalidDataException("开场设置页面锚点无效。[clan_battle_auto_calibration_invalid]");
             }
             sections.Add(autoBattle);
@@ -642,7 +643,7 @@ public sealed record PcrClanCalibration(int Version, IReadOnlySet<string> Capabi
     private static bool DailyNode(JToken? value) => value is JObject node && Roi(node["roi"])
         && ((string?)(node.ContainsKey("recognition") ? node["recognition"] : new JValue("OCR")) == "TemplateMatch"
             || (string?)(node.ContainsKey("recognition") ? node["recognition"] : new JValue("OCR")) == "OCR"
-                && node["expected"]?.Type == JTokenType.String && ((string)node["expected"]!).StartsWith('^') && ((string)node["expected"]!).EndsWith('$'));
+                && OcrPattern(node));
     private static bool Roi(JToken? value) => value is JArray { Count: 4 } roi
         && roi.All(item => item is JValue { Type: JTokenType.Integer, Value: not System.Numerics.BigInteger })
         && (long)roi[0] is >= 0 and < 1280 && (long)roi[1] is >= 0 and < 720
@@ -654,7 +655,32 @@ public sealed record PcrClanCalibration(int Version, IReadOnlySet<string> Capabi
         && (int)inner[1] + (int)inner[3] <= (int)outer[1] + (int)outer[3];
     private static bool OpeningNode(JToken? value) => value is JObject node && Roi(node["roi"])
         && ((string?)node["recognition"] == "TemplateMatch" || (string?)node["recognition"] == "OCR"
-            && node["expected"]?.Type == JTokenType.String && ((string)node["expected"]!).StartsWith('^') && ((string)node["expected"]!).EndsWith('$'));
+            && OcrPattern(node));
+    // OCR markers carry either a legacy `expected` regex or `ocrKey` (+ optional `ocrParams`).
+    // Python resolves keys against assets/ocr-texts; C# only validates their shape.
+    private static bool OcrPattern(JObject node)
+    {
+        var hasKey = node.ContainsKey("ocrKey");
+        var hasExpected = node.ContainsKey("expected");
+        if (node.ContainsKey("ocrParams") && !hasKey) return false;
+        if (hasKey && hasExpected) return false;
+        if (hasKey)
+        {
+            if (node["ocrKey"]?.Type != JTokenType.String || !OcrKeySyntax.IsMatch((string)node["ocrKey"]!)) return false;
+            if (node.TryGetValue("ocrParams", out var parameters))
+            {
+                if (parameters is not JObject map) return false;
+                foreach (var property in map.Properties())
+                {
+                    if (!OcrParamName.IsMatch(property.Name)) return false;
+                    if (property.Value.Type != JTokenType.String && property.Value.Type != JTokenType.Integer) return false;
+                }
+            }
+            return true;
+        }
+        return hasExpected && node["expected"]?.Type == JTokenType.String
+            && ((string)node["expected"]!).StartsWith('^') && ((string)node["expected"]!).EndsWith('$');
+    }
     private static string Local(string root, string relative)
     {
         if (string.IsNullOrWhiteSpace(relative) || relative.Contains('\\') || relative.Contains(':') || Path.IsPathRooted(relative)

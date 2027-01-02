@@ -6,6 +6,8 @@ import re
 
 INDEX_PATH = 'assets/resource/clan-battle-calibrations/index.json'
 HEX = re.compile(r'[0-9a-f]{64}')
+OCR_KEY = re.compile(r'[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+')
+OCR_PARAM = re.compile(r'[a-z][a-z0-9_]*')
 ENTRY_KEYS = {'calibration_id', 'server', 'content_version', 'frame_size', 'profile_path', 'profile_sha256'}
 CAPABILITIES = {'simulation', 'timed', 'formal', 'carryover'}
 PROFILE_KEYS = {'version', 'server', 'frame_size', 'calibration_id', 'evidence_kind',
@@ -97,6 +99,81 @@ def valid_period(value):
     return type(value) is str and re.fullmatch(r'[0-9]{4}-(?:0[1-9]|1[0-2])', value) is not None
 
 
+def _validate_markers(calibration):
+    """Check OCR markers carry exactly one of `expected` or `ocrKey` (+ocrParams)."""
+    def invalid():
+        raise ValueError('clan_battle_calibration_marker_invalid')
+
+    def keyed(node):
+        key = node.get('ocrKey')
+        if type(key) is not str or OCR_KEY.fullmatch(key) is None:
+            raise ValueError('clan_battle_calibration_ocr_key_invalid')
+        if 'ocrParams' in node:
+            params = node['ocrParams']
+            if type(params) is not dict:
+                raise ValueError('clan_battle_calibration_ocr_params_invalid')
+            for name, value in params.items():
+                if type(name) is not str or OCR_PARAM.fullmatch(name) is None:
+                    raise ValueError('clan_battle_calibration_ocr_params_invalid')
+                if type(value) is not str and type(value) is not int:
+                    raise ValueError('clan_battle_calibration_ocr_params_invalid')
+
+    def walk(value):
+        if isinstance(value, dict):
+            recognition = value.get('recognition')
+            has_key, has_expected = 'ocrKey' in value, 'expected' in value
+            ocr_marker = recognition == 'OCR' or (
+                recognition is None and 'roi' in value and (has_key or has_expected))
+            if ocr_marker:
+                if has_key and has_expected:
+                    invalid()
+                if has_key:
+                    keyed(value)
+                elif has_expected:
+                    if 'ocrParams' in value or type(value.get('expected')) is not str:
+                        invalid()
+                else:
+                    invalid()
+            elif has_key or 'ocrParams' in value:
+                invalid()
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(calibration)
+
+
+def resolve_markers(calibration, *, catalog=None):
+    """Resolve OCR markers' `ocrKey`/`ocrParams` into `expected` (keeps ocrKey)."""
+    from . import ocr_texts
+
+    catalog = catalog or ocr_texts.load_catalog()
+
+    def walk(value):
+        if isinstance(value, dict):
+            recognition = value.get('recognition')
+            if 'ocrKey' in value and (recognition == 'OCR' or (
+                    recognition is None and 'roi' in value)):
+                key, params = value['ocrKey'], value.get('ocrParams')
+                try:
+                    resolved = ocr_texts.pattern(key, params, catalog=catalog)
+                except ocr_texts.OcrTextError as exc:
+                    raise ValueError('clan_battle_calibration_ocr_key_invalid') from exc
+                if 'expected' in value and value['expected'] != resolved:
+                    raise ValueError('clan_battle_calibration_label_invalid')
+                value['expected'] = resolved
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(calibration)
+    return calibration
+
+
 def read_profile(root, entry):
     _, data = _read(root, entry['profile_path'], entry['profile_sha256'], limit=4 * 1024 * 1024)
     calibration = _json(data)
@@ -119,6 +196,7 @@ def read_profile(root, entry):
             or not calibration.get('pages', {}).get('boss_detail', {}).get('nameplate_levels')
             or calibration.get('support_modes') != ['none']):
         raise ValueError('clan_battle_layout_invalid')
+    _validate_markers(calibration)
     return calibration
 
 

@@ -11,7 +11,7 @@ from uuid import uuid4
 from maa.custom_recognition import CustomRecognition
 from copy import deepcopy
 
-from . import native
+from . import native, ocr_texts
 from .clan_trial_target_health import HEALTH_PATTERN, observe_target_health, target_health_roi
 from .frame_recognition import same_frame_context
 from .guide_trial_native import NativeGuideTrial
@@ -20,16 +20,57 @@ from .labyrinth.game_session import game_session_pipeline
 from .labyrinth.profile import PROFILE_NODE, profile_player_id
 
 
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
+
+
+def _keyed(name, key, params=None):
+    """Remember which catalog entry produced a generated node (diagnostic evidence)."""
+    ocr_texts.remember_evidence(name, key, params=params, catalog=_catalog())
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Raw-reader constants: the OCR period units/range pattern and the simulation
+# field wording come from the catalog; the profile still owns the data names.
+PERIOD_YEAR_UNIT = _plain(ocr_texts.text('clan_battle.period.year_unit', catalog=_catalog()))
+PERIOD_MONTH_UNIT = _plain(ocr_texts.text('clan_battle.period.month_unit', catalog=_catalog()))
+PERIOD_RANGE_PATTERN = ocr_texts.text('clan_battle.period.range_raw', catalog=_catalog())
+SIMULATION_FIELD_LABEL = _plain(ocr_texts.text('clan_battle.field.simulation', catalog=_catalog()))
+SIMULATION_RESULT_PREFIX = ocr_texts.text('clan_battle.simulation.result_prefix', catalog=_catalog())
+SIMULATION_SETTING_PREFIX = ocr_texts.text('clan_battle.simulation.setting_prefix', catalog=_catalog())
+
+
 PAGES = ('adventure', 'lobby', 'target', 'formation', 'support', 'battle', 'result', 'closed')
 V2_PAGES = (*PAGES, 'boss_detail', 'difficulty')
 FIELDS = {
-    'period': r'^20[0-9]{2}[-年](?:0[1-9]|1[0-2])月?$',
-    'phase': r'^(?:B|C|BC|D|E)$',
-    'round': r'^(?:第\s*)?[1-9][0-9]*(?:\s*(?:周目|轮))?$',
-    'boss': r'^(?:BOSS\s*)?[1-5]$',
-    'simulation': r'^模拟战$',
+    'period': ocr_texts.text('clan_battle.field.period', catalog=_catalog()),
+    'phase': ocr_texts.text('clan_battle.field.phase', catalog=_catalog()),
+    'round': ocr_texts.text('clan_battle.field.round', catalog=_catalog()),
+    'boss': ocr_texts.text('clan_battle.field.boss', catalog=_catalog()),
+    'simulation': ocr_texts.text('clan_battle.field.simulation', catalog=_catalog()),
     'damage': r'^[0-9][0-9,，\s]*$',
     'remaining_seconds': r'^(?:1[:：](?:[0-2][0-9]|30)|0[:：][0-5][0-9])$',
+}
+FIELD_KEYS = {
+    'period': 'clan_battle.field.period',
+    'phase': 'clan_battle.field.phase',
+    'round': 'clan_battle.field.round',
+    'boss': 'clan_battle.field.boss',
+    'simulation': 'clan_battle.field.simulation',
 }
 OPENING_CLOCK_PATTERN = r'^(?:1[:：]?(?:[0-2][0-9]|30)|0[:：]?[0-5][0-9])$'
 RESULT_DAMAGE_LINE_PATTERN = r'^\s*([0-9]+(?:[,，][0-9]{3})*)\s*[×xX]\s*([0-9]+[.．][0-9]+)\s*$'
@@ -128,18 +169,32 @@ def _scroll_action(name, spec):
     return gesture
 
 
-def _node(spec, *, expected=None, ocr_threshold=.9):
+def _marker_pattern(spec):
+    """Resolve one calibration OCR marker: catalog key first, legacy expected second."""
+    key = spec.get('ocrKey')
+    if key is not None:
+        params = spec.get('ocrParams')
+        return ocr_texts.pattern(key, params, catalog=_catalog()), key, params
+    return spec.get('expected'), None, None
+
+
+def _node(spec, *, expected=None, ocr_threshold=.9, name=None):
     if type(spec) is not dict:
         raise ValueError('clan_battle_calibration_node_invalid')
     algorithm = spec.get('recognition', 'OCR')
     value = dict(recognition=algorithm, roi=_roi(spec.get('roi')), action='DoNothing', next=[],
                  timeout=1000, pre_delay=0, post_delay=0)
     if algorithm == 'OCR':
-        text = expected if expected is not None else spec.get('expected')
+        if expected is not None:
+            text, key, params = expected, None, None
+        else:
+            text, key, params = _marker_pattern(spec)
         if type(text) is not str or not text.startswith('^') or not text.endswith('$'):
             raise ValueError('clan_battle_calibration_label_invalid')
         re.compile(text)
         value.update(expected=text, threshold=ocr_threshold)
+        if name is not None and key is not None:
+            ocr_texts.remember_evidence(name, key, params=params, catalog=_catalog())
     elif algorithm == 'TemplateMatch' and expected is None:
         name, digest = spec.get('template'), spec.get('sha256')
         names, digests = (name, digest) if type(name) is list else ([name], [digest])
@@ -158,11 +213,12 @@ def _node(spec, *, expected=None, ocr_threshold=.9):
     return value
 
 
-def _page_label(page, label):
-    node = _node(label, ocr_threshold=.8 if page == 'adventure' else .9)
+def _page_label(page, label, *, name=None):
+    node = _node(label, ocr_threshold=.8 if page == 'adventure' else .9, name=name)
     # The calibrated title already fills this ROI. Detecting the line again
     # clips its strokes on the moving background. Keep all other page guards.
-    if (page == 'adventure' and node.get('expected') == '^冒险$'
+    if (page == 'adventure'
+            and node.get('expected') == ocr_texts.text('home.tab.adventure', catalog=_catalog())
             and node['roi'] == [70, 10, 101, 55]):
         node['only_rec'] = True
     return node
@@ -293,23 +349,28 @@ def auto_battle_pipeline(calibration, plan):
         if type(spec[group]) is not list or len(spec[group]) not in ((3, 4) if group == 'paused_guards' else (count,)):
             raise ValueError('clan_battle_auto_calibration_invalid')
         for index, marker in enumerate(spec[group]):
-            nodes[f'CBOpening_{group}_{index}'] = _node(marker)
+            nodes[f'CBOpening_{group}_{index}'] = _node(marker, name=f'CBOpening_{group}_{index}')
     clock = spec['paused_guards'][2]
     nodes['CBOpeningClock'] = _node({'roi': _roi(clock['roi'])}, expected=OPENING_CLOCK_PATTERN)
     nodes['CBOpeningClockScaled'] = _node({'roi': [0, 0, clock['roi'][2]*2, clock['roi'][3]*2]}, expected=OPENING_CLOCK_PATTERN)
     if 'paused_clock_alternate_roi' in spec:
         nodes['CBOpeningClockAlternate'] = _node({'roi': spec['paused_clock_alternate_roi']}, expected=OPENING_CLOCK_PATTERN)
+    catalog = _catalog()
+    boss_name = calibration['boss_targets'][str(plan['boss'])]['name']
     nodes['CBOpeningBoss'] = _node(dict(roi=spec.get('paused_boss_roi', [805, 160, 135, 33])),
-        expected='^' + re.escape(calibration['boss_targets'][str(plan['boss'])]['name']) + '$')
+        expected=ocr_texts.pattern('clan_battle.boss_name', {'boss': boss_name}, catalog=catalog))
+    _keyed('CBOpeningBoss', 'clan_battle.boss_name', {'boss': boss_name})
     for name in ('auto_on', 'auto_off'):
-        nodes['CBOpening_'+name] = _node(spec[name])
+        nodes['CBOpening_'+name] = _node(spec[name], name='CBOpening_'+name)
     for speed, marker in spec['speed'].items():
-        nodes['CBOpeningSpeed'+speed] = _node(marker, expected='^'+speed+'倍速$')
+        nodes['CBOpeningSpeed'+speed] = _node(marker,
+            expected=ocr_texts.pattern('common.speed_label', {'speed': speed}, catalog=catalog))
+        _keyed('CBOpeningSpeed'+speed, 'common.speed_label', {'speed': speed})
     for index in range(5):
         marker = deepcopy(spec['set_badge'])
         marker['roi'] = _roi(marker['roi']).copy()
         marker['roi'][0] += 116*index
-        nodes['CBOpeningSet'+str(index)] = _node(marker)
+        nodes['CBOpeningSet'+str(index)] = _node(marker, name='CBOpeningSet'+str(index))
     nodes.update(opening_control_nodes())
     nodes['CBOpeningObserve'] = dict(recognition='Custom', custom_recognition='ClanBattleCharacters',
         custom_recognition_param=dict(mode='opening_observe'), action='DoNothing', next=[],
@@ -350,7 +411,9 @@ def auto_battle_pipeline(calibration, plan):
         guards = [f'CBLabel_formation_{i}' for i in range(len(calibration['pages']['formation']['labels']))]
         nodes['CBInheritanceFormationObserved'] = dict(recognition='And', all_of=guards,
             action='DoNothing', next=[], timeout=1000, pre_delay=0, post_delay=0)
-        nodes['CBInheritanceFormationCancelLabel'] = _node(dict(roi=[855, 560, 190, 75], expected='^取消$'))
+        nodes['CBInheritanceFormationCancelLabel'] = _node(dict(roi=[855, 560, 190, 75],
+            expected=ocr_texts.text('common.cancel', catalog=_catalog())))
+        _keyed('CBInheritanceFormationCancelLabel', 'common.cancel')
         nodes['CBInheritanceFormationCancel'] = dict(recognition='And',
             all_of=['CBInheritanceFormationCancelLabel', *guards], action='Click', target=True,
             next=[], max_hit=1, timeout=3000, pre_delay=0, post_delay=500)
@@ -401,11 +464,18 @@ def _restart_navigation_budget(budget, popup):
 
 # Real 2026-10-26 difficulty-increase popup, replayed with the shared OCR model.
 _DIFFICULTY_NOTICE_LABELS = (
-    ([458, 175, 194, 40], r'^首领魔物\s*等级$'),
-    ([638, 175, 120, 40], r'^[（(]难度[）)]$'),
-    ([747, 175, 75, 40], r'^提升$'),
-    ([480, 308, 310, 37], r'^魔物的等级\s*[（(]难度[）)]\s*提升了[。.]$'),
-    ([560, 372, 160, 35], r'^进行模拟战[。.]$'),
+    ([458, 175, 194, 40], ocr_texts.text('clan_battle.difficulty_notice.title', catalog=_catalog())),
+    ([638, 175, 120, 40], ocr_texts.text('clan_battle.difficulty_notice.difficulty', catalog=_catalog())),
+    ([747, 175, 75, 40], ocr_texts.text('clan_battle.difficulty_notice.upgrade', catalog=_catalog())),
+    ([480, 308, 310, 37], ocr_texts.text('clan_battle.difficulty_notice.body', catalog=_catalog())),
+    ([560, 372, 160, 35], ocr_texts.text('clan_battle.difficulty_notice.simulate', catalog=_catalog())),
+)
+_DIFFICULTY_NOTICE_KEYS = (
+    'clan_battle.difficulty_notice.title',
+    'clan_battle.difficulty_notice.difficulty',
+    'clan_battle.difficulty_notice.upgrade',
+    'clan_battle.difficulty_notice.body',
+    'clan_battle.difficulty_notice.simulate',
 )
 _DIFFICULTY_NOTICE_CONTENT_ROI = [330, 225, 610, 215]
 
@@ -420,6 +490,7 @@ def _navigation_popup_key(reading):
 
 def _boss_name_pattern(calibration, slots, *, phase=None, with_level=True):
     levels = calibration['pages']['boss_detail'].get('nameplate_levels') if with_level else None
+    level_word = ocr_texts.text('clan_battle.boss_level_word', catalog=_catalog())
     alternatives = []
     for slot in slots:
         name = re.escape(calibration['boss_targets'][str(slot)]['name'])
@@ -427,7 +498,7 @@ def _boss_name_pattern(calibration, slots, *, phase=None, with_level=True):
             allowed = [row[slot-1] for stage, row in levels.items() if phase is None or stage == phase]
             if not allowed:
                 continue
-            name += r'\s*-?\s*等级\s*[.．]?\s*(?:' + '|'.join(map(str, sorted(set(allowed)))) + ')'
+            name += r'\s*-?\s*' + level_word + r'\s*[.．]?\s*(?:' + '|'.join(map(str, sorted(set(allowed)))) + ')'
         alternatives.append(name)
     return '^(?:'+'|'.join(alternatives)+')$' if alternatives else r'^(?!)$'
 
@@ -452,13 +523,16 @@ def simulation_navigation_pipeline(calibration):
     for boss, spec in slots.items():
         if type(spec) is not dict or set(spec) != {'round', 'defeated'}:
             raise ValueError('clan_battle_simulation_navigation_invalid')
-        nodes['CBNavRound'+boss] = _node(dict(roi=spec['round']), expected=r'^第\s*[1-9][0-9]*\s*轮$')
-        nodes['CBNavDefeated'+boss] = _node(spec['defeated'])
+        nodes['CBNavRound'+boss] = _node(dict(roi=spec['round']),
+            expected=ocr_texts.text('clan_battle.round_label', catalog=_catalog()))
+        _keyed('CBNavRound'+boss, 'clan_battle.round_label')
+        nodes['CBNavDefeated'+boss] = _node(spec['defeated'], name='CBNavDefeated'+boss)
     for direction, marker in arrows.items():
-        nodes['CBNavArrow_'+direction] = _node(marker)
+        nodes['CBNavArrow_'+direction] = _node(marker, name='CBNavArrow_'+direction)
     nodes['CBNavBoss'] = _boss_name_node(calibration, calibration['pages']['boss_detail']['fields']['boss'], range(1, 6))
     nodes['CBNavSimulation'] = _node(dict(roi=calibration['pages']['target']['fields']['simulation']),
-        expected=r'^设定为模拟战[。.]?$')
+        expected=ocr_texts.text('clan_battle.simulation_notice_plain', catalog=_catalog()))
+    _keyed('CBNavSimulation', 'clan_battle.simulation_notice_plain')
     modes = dict(CBNavDetail='read', CBNavOpenBoss='open_boss',
                  CBNavSelectSimulation='select_simulation', CBNavStep='next')
     if reward is not None:
@@ -467,12 +541,16 @@ def simulation_navigation_pipeline(calibration):
             raise ValueError('clan_battle_simulation_reward_invalid')
         _roi(reward['content_roi'])
         for index, marker in enumerate(reward['labels']):
-            nodes['CBNavRewardLabel'+str(index)] = _node(marker)
-        nodes['CBNavRewardConfirmLabel'] = _node(reward['confirm'])
+            nodes['CBNavRewardLabel'+str(index)] = _node(marker, name='CBNavRewardLabel'+str(index))
+        nodes['CBNavRewardConfirmLabel'] = _node(reward['confirm'], name='CBNavRewardConfirmLabel')
         modes.update(CBNavRewardObserved='reward_read', CBNavRewardConfirm='reward_confirm')
     for index, (roi, expected) in enumerate(_DIFFICULTY_NOTICE_LABELS):
-        nodes['CBNavDifficultyNoticeLabel'+str(index)] = _node(dict(roi=roi), expected=expected)
-    nodes['CBNavDifficultyNoticeCloseLabel'] = _node(dict(roi=[595, 475, 90, 40]), expected=r'^关闭$')
+        name = 'CBNavDifficultyNoticeLabel'+str(index)
+        nodes[name] = _node(dict(roi=roi), expected=expected)
+        _keyed(name, _DIFFICULTY_NOTICE_KEYS[index])
+    nodes['CBNavDifficultyNoticeCloseLabel'] = _node(dict(roi=[595, 475, 90, 40]),
+        expected=ocr_texts.text('common.close', catalog=_catalog()))
+    _keyed('CBNavDifficultyNoticeCloseLabel', 'common.close')
     modes.update(CBNavDifficultyNoticeObserved='difficulty_notice_read',
                  CBNavDifficultyNoticeClose='difficulty_notice_close')
     for name, mode in modes.items():
@@ -494,7 +572,7 @@ def page_recognition_nodes(calibration, plan, page, *, simulation=True):
     if type(spec) is not dict or type(spec.get('labels')) is not list or len(spec['labels']) < 2:
         raise ValueError('clan_battle_calibration_page_guards_missing')
     for index, label in enumerate(spec['labels']):
-        nodes[f'CBLabel_{page}_{index}'] = _page_label(page, label)
+        nodes[f'CBLabel_{page}_{index}'] = _page_label(page, label, name=f'CBLabel_{page}_{index}')
     fields = spec.get('fields', {})
     if type(fields) is not dict:
         raise ValueError('clan_battle_calibration_fields_missing:' + page)
@@ -502,9 +580,11 @@ def page_recognition_nodes(calibration, plan, page, *, simulation=True):
     if nameplate:
         # Replace only the declared full-name label, leaving every independent
         # detail, mode and period guard in place.
+        expected_names = _boss_name_pattern(calibration, range(1, 6), with_level=False)
         labels = [i for i, label in enumerate(spec['labels'])
                   if label.get('roi') == fields.get('boss')
-                  and label.get('expected') == _boss_name_pattern(calibration, range(1, 6), with_level=False)]
+                  and (ocr_texts.pattern(label['ocrKey'], label.get('ocrParams'), catalog=_catalog())
+                       if 'ocrKey' in label else label.get('expected')) == expected_names]
         if len(labels) != 1:
             raise ValueError('clan_battle_nameplate_guard_missing')
         nodes[f'CBLabel_{page}_{labels[0]}'] = _boss_name_node(calibration, fields['boss'], range(1, 6))
@@ -535,37 +615,54 @@ def page_recognition_nodes(calibration, plan, page, *, simulation=True):
             nodes[f'CBField_{page}_boss'] = _boss_name_node(calibration, roi, [plan['boss']])
             continue
         expected = FIELDS.get(field)
+        key, params = (FIELD_KEYS.get(field), None) if not modern else (None, None)
         if modern:
             if field == 'boss':
-                expected = '^' + re.escape(calibration['boss_targets'][str(plan['boss'])]['name']) + '$'
+                boss_name = calibration['boss_targets'][str(plan['boss'])]['name']
+                params = {'boss': boss_name}
+                expected = ocr_texts.pattern('clan_battle.boss_name', params, catalog=_catalog())
+                key = 'clan_battle.boss_name'
             elif field == 'phase':
-                expected = '^(?:' + '|'.join(re.escape(key) for key in calibration['phase_labels'])
-                expected += r'|第[1-5]阶段)$' if page == 'boss_detail' else ')$'
+                phase_fragment = ocr_texts.text('clan_battle.phase_stage_fragment', catalog=_catalog())
+                expected = '^(?:' + '|'.join(re.escape(label) for label in calibration['phase_labels'])
+                expected += ('|' + phase_fragment + ')$') if page == 'boss_detail' else ')$'
             elif field == 'simulation':
-                expected = (r'^模拟战的战斗结果不会显示在团队战成绩中[。.]?$' if page == 'result'
-                            else r'^设定为模拟战[。.]?$')
+                if page == 'result':
+                    key = 'clan_battle.result_no_score_notice'
+                    expected = ocr_texts.text('clan_battle.result_no_score_notice', catalog=_catalog())
+                else:
+                    key = 'clan_battle.simulation_notice_plain'
+                    expected = ocr_texts.text('clan_battle.simulation_notice_plain', catalog=_catalog())
             elif field == 'period':
-                expected = r'^(?:20[0-9]{2}[-年](?:0[1-9]|1[0-2])月?|[0-1]?[0-9]/[0-3]?[0-9]\s*[:：]?\s*[0-2][0-9]:[0-5][0-9]\s*[~～〜至—－-]\s*[0-1]?[0-9]/[0-3]?[0-9]\s*[:：]?\s*[0-2][0-9]:[0-5][0-9])$'
+                key = 'clan_battle.period_range'
+                expected = ocr_texts.text('clan_battle.period_range', catalog=_catalog())
         if modern and simulation and page == 'result' and field == 'damage':
             nodes.update(_simulation_damage_nodes(calibration, spec, roi, plan.get('content_version')))
             continue
-        nodes[f'CBField_{page}_{field}'] = _node(dict(roi=roi), expected=expected)
+        name = f'CBField_{page}_{field}'
+        nodes[name] = _node(dict(roi=roi), expected=expected)
+        if key is not None:
+            _keyed(name, key, params)
         if modern and page == 'lobby' and field == 'period':
             # Read the whole date row; detector splits can duplicate boundary digits.
             nodes[f'CBField_{page}_{field}']['only_rec'] = True
     if modern and page == 'battle':
-        nodes['CBOneSpeed'] = _node(spec.get('speed_one'))
-        for speed, key in ((2, 'speed_two'), (4, 'speed_four')):
-            if key in spec:
-                nodes['CBBattleSpeed'+str(speed)] = _node(spec[key])
+        nodes['CBOneSpeed'] = _node(spec.get('speed_one'), name='CBOneSpeed')
+        for speed, marker_key in ((2, 'speed_two'), (4, 'speed_four')):
+            if marker_key in spec:
+                nodes['CBBattleSpeed'+str(speed)] = _node(spec[marker_key],
+                    name='CBBattleSpeed'+str(speed))
     if modern and page == 'target':
         states = spec.get('live_state')
         if type(states) is not dict or set(states) != {'on', 'off', 'absent'}:
             raise ValueError('clan_battle_calibration_simulation_settings_missing')
         for state, marker in states.items():
-            nodes['CBLiveState_'+state] = _node(marker)
+            nodes['CBLiveState_'+state] = _node(marker, name='CBLiveState_'+state)
     if page in ('formation', 'support'):
-        nodes[f'CBFormal_{page}'] = _node(spec.get('formal'), expected=r'^(?:实战|设定为实战[。.]?|正式战|正式挑战|消耗挑战次数)$')
+        name = f'CBFormal_{page}'
+        nodes[name] = _node(spec.get('formal'),
+            expected=ocr_texts.text('clan_battle.formal_marker', catalog=_catalog()))
+        _keyed(name, 'clan_battle.formal_marker')
     nodes['CBPage_'+page] = dict(recognition='Custom', custom_recognition='ClanBattlePage',
         custom_recognition_param=dict(page=page), action='DoNothing', next=[], timeout=1000,
         pre_delay=0, post_delay=0)
@@ -577,19 +674,30 @@ def page_recognition_nodes(calibration, plan, page, *, simulation=True):
 
 def action_label_node(name, spec, plan, selected=None):
     label = dict(selected['label'] if selected is not None else spec.get('label', {}))
+    key, params = None, None
     if name == 'open_simulation':
-        label['expected'] = '^模拟战$'
+        key = 'clan_battle.field.simulation'
+        label['expected'] = ocr_texts.text('clan_battle.field.simulation', catalog=_catalog())
     elif name == 'open_boss':
-        label['expected'] = rf'^BOSS\s*{plan["boss"]}$'
+        key, params = 'clan_battle.boss_action', {'boss': plan['boss']}
+        label['expected'] = ocr_texts.pattern('clan_battle.boss_action', params, catalog=_catalog())
     elif name == 'start':
-        label['expected'] = '^(?:模拟战开始|开始模拟战|战斗开始)$'
+        key = 'clan_battle.start_label_sim'
+        label['expected'] = ocr_texts.text('clan_battle.start_label_sim', catalog=_catalog())
     elif name == 'open_formation':
-        label['expected'] = '^挑战$'
+        key = 'common.challenge'
+        label['expected'] = ocr_texts.text('common.challenge', catalog=_catalog())
     elif name == 'open_difficulty':
-        label['expected'] = '^难度变更$'
+        key = 'clan_battle.difficulty_change'
+        label['expected'] = ocr_texts.text('clan_battle.difficulty_change', catalog=_catalog())
     elif name == 'confirm_difficulty':
-        label['expected'] = '^确认$'
-    return _node(label)
+        key = 'common.confirm'
+        label['expected'] = ocr_texts.text('common.confirm', catalog=_catalog())
+    if key is not None:
+        label.pop('ocrKey', None)
+        label.pop('ocrParams', None)
+        _keyed('CBActionLabel_' + name, key, params)
+    return _node(label, name='CBActionLabel_' + name)
 
 
 def calibration_pipeline(calibration, plan, *, capability='simulation'):
@@ -691,7 +799,7 @@ def calibration_pipeline(calibration, plan, *, capability='simulation'):
         raise ValueError('clan_battle_calibration_actions_missing')
     if modern and simulation:
         selected = _difficulty_choice(calibration, plan)
-        nodes['CBDifficultySelected'] = _node(selected['selected'])
+        nodes['CBDifficultySelected'] = _node(selected['selected'], name='CBDifficultySelected')
     for name, page in action_pages.items():
         if not simulation and name not in ('characters_top', 'characters_next', 'support_top', 'support_next'):
             continue
@@ -746,7 +854,7 @@ def calibration_pipeline(calibration, plan, *, capability='simulation'):
                 for key, prefix in (('empty', 'CBEmpty'), ('owned', 'CBOwned'), ('borrowed', 'CBSupport')):
                     if modern and key == 'owned':
                         continue
-                    nodes[prefix+str(index)] = _node(layout[key][index])
+                    nodes[prefix+str(index)] = _node(layout[key][index], name=prefix+str(index))
                 for star in range(1, 7):
                     nodes[f'CBStar{index}_{star}'] = _node(dict(roi=layout['stars'][index]), expected=rf'^{star}$')
         else:
@@ -755,12 +863,15 @@ def calibration_pipeline(calibration, plan, *, capability='simulation'):
                     raise ValueError('clan_battle_calibration_support_invalid')
             for index in range(len(layout['slots'])):
                 nodes[f'CBSupportId{index}'] = _node(dict(roi=layout['ids'][index]), expected=r'^[0-9]{1,19}$')
-                nodes[f'CBSupportAvailable{index}'] = _node(layout['available'][index])
-                nodes[f'CBSupportUnavailable{index}'] = _node(layout['unavailable'][index])
+                nodes[f'CBSupportAvailable{index}'] = _node(layout['available'][index],
+                    name=f'CBSupportAvailable{index}')
+                nodes[f'CBSupportUnavailable{index}'] = _node(layout['unavailable'][index],
+                    name=f'CBSupportUnavailable{index}')
                 for star in range(1, 7):
                     nodes[f'CBSupportStar{index}_{star}'] = _node(dict(roi=layout['stars'][index]), expected=rf'^{star}$')
         for position in ('top', 'bottom'):
-            nodes[f'CBList_{section}_{position}'] = _node(layout.get(position))
+            nodes[f'CBList_{section}_{position}'] = _node(layout.get(position),
+                name=f'CBList_{section}_{position}')
     for name, mode, click in (('CBReadTeam', 'read', False), ('CBEditTeam', 'read', True),
                               ('CBReadSupport', 'support_read', False), ('CBAddSupport', 'support_add', True),
                               ('CBStart', 'start', True), ('CBReadSettings', 'battle_read', False),
@@ -803,9 +914,8 @@ def require_target_identity(plan, reading):
 
 def _current_period(text):
     if '/' not in text:
-        return text.replace('年', '-').replace('月', '')
-    match = re.fullmatch(r'([0-1]?[0-9])/([0-3]?[0-9])\s*[:：]?\s*([0-2][0-9]):([0-5][0-9])\s*[~～〜至—－-]\s*'
-                         r'([0-1]?[0-9])/([0-3]?[0-9])\s*[:：]?\s*([0-2][0-9]):([0-5][0-9])', text)
+        return text.replace(PERIOD_YEAR_UNIT, '-').replace(PERIOD_MONTH_UNIT, '')
+    match = re.fullmatch(PERIOD_RANGE_PATTERN, text)
     if match is None:
         raise RuntimeError('clan_battle_period_unknown')
     now = datetime.now(timezone(timedelta(hours=8)))
@@ -935,13 +1045,17 @@ class ClanBattlePage(ClanPageFields, CustomRecognition):
         for field in spec.get('fields', {}):
             text = self.word(context, image, f'CBField_{page}_{field}')
             if field == 'simulation':
-                value = (text.startswith('模拟战的战斗结果不会显示在团队战成绩中') if page == 'result'
-                         else text.startswith('设定为模拟战')) if self.modern else text == '模拟战'
+                if self.modern:
+                    value = (text.startswith(SIMULATION_RESULT_PREFIX) if page == 'result'
+                             else text.startswith(SIMULATION_SETTING_PREFIX))
+                else:
+                    value = text == SIMULATION_FIELD_LABEL
             elif field == 'damage' and self.modern:
                 verify = self.word(context, image, 'CBField_result_damage_verify')
                 value = result_damage_line(text, verify)
             elif field == 'period':
-                value = _current_period(text) if self.modern else text.replace('年', '-').replace('月', '')
+                value = (_current_period(text) if self.modern
+                         else text.replace(PERIOD_YEAR_UNIT, '-').replace(PERIOD_MONTH_UNIT, ''))
             elif field == 'phase':
                 value = self.calibration['phase_labels'].get(text) if self.modern else text
             elif field == 'boss' and self.modern and page in ('boss_detail', 'target') and 'nameplate_levels' in self.calibration['pages']['boss_detail']:

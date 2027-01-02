@@ -16,7 +16,7 @@ from collections import Counter
 from dataclasses import asdict,replace
 import hashlib,json,math,re
 from time import perf_counter
-from .. import player_log
+from .. import ocr_texts, player_log
 
 import cv2
 import numpy as np
@@ -25,6 +25,7 @@ from maa.custom_recognition import CustomRecognition
 
 from ..frame_recognition import same_frame_context
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 # Identity and the packed catalog live in the shared character layer; they are
 # re-exported here because every existing caller imports them from this module.
 from ..character.catalog import (PACK, IconCandidate, IconMask, IconMatch,
@@ -68,7 +69,28 @@ FILTER_RECTS=tuple((round(x*2/3),round(140*2/3),round(w*2/3),round(80*2/3))
     for x,w in _FILTER_X_BOUNDS)
 
 FILTER_ROIS={'opening':[45,120,850,55],'battle':[40,85,750,75],'boss':[40,180,750,75]}
-_FILTER_LABELS = ('全部', '火', '水', '风', '光', '暗', '有效效果')
+_FILTER_PATTERNS = {
+    'ALL': ocr_texts.text('common.filter_all'),
+    'FIRE': ocr_texts.text('labyrinth.filter.fire'),
+    'WATER': ocr_texts.text('labyrinth.filter.water'),
+    'WIND': ocr_texts.text('labyrinth.filter.wind'),
+    'LIGHT': ocr_texts.text('labyrinth.filter.light'),
+    'DARK': ocr_texts.text('labyrinth.filter.dark'),
+    'EFFECTIVE_EFFECT': ocr_texts.text('labyrinth.filter.effective_effect'),
+}
+_FILTER_KEYS = {
+    'ALL': 'common.filter_all',
+    'FIRE': 'labyrinth.filter.fire',
+    'WATER': 'labyrinth.filter.water',
+    'WIND': 'labyrinth.filter.wind',
+    'LIGHT': 'labyrinth.filter.light',
+    'DARK': 'labyrinth.filter.dark',
+    'EFFECTIVE_EFFECT': 'labyrinth.filter.effective_effect',
+}
+_FILTER_HEADER_PATTERNS = tuple(
+    _FILTER_PATTERNS[name] if name != 'EFFECTIVE_EFFECT'
+    else ocr_texts.text('labyrinth.filter.effective_label')
+    for name in FILTERS)
 _FILTER_THRESHOLD = .8
 
 BOSS_TABS=tuple(tuple(round(v*2/3) for v in box) for box in ((98,150,195,65),(334,150,195,65),(571,150,195,65)))
@@ -996,22 +1018,22 @@ def character_pipeline(namespace):
     # unreliable for one-digit values (measured 3-9 early runs).
     nodes[namespace+'PartyCount']=dict(recognition='OCR',roi=[190,628,40,26],expected='^[0-9]{1,3}$',threshold=.8,only_rec=True,
         action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
-    for name,text in zip(FILTERS, _FILTER_LABELS):
+    for name in FILTERS:
         for page in ('opening','battle','boss'):
 
             # Same-frame OCR locates the actual labelled control. Opening and
 
             # battle headers differ after scaling; never click reference boxes.
             roi=FILTER_ROIS[page]
-            nodes[namespace+page+'Filter'+name]=dict(recognition='OCR',roi=roi,expected=('^有效(?:效果)?$' if name=='EFFECTIVE_EFFECT' else '^'+text+'$'),threshold=_FILTER_THRESHOLD,
+            nodes[namespace+page+'Filter'+name]=dict(recognition='OCR',roi=roi,expected=_FILTER_PATTERNS[name],threshold=_FILTER_THRESHOLD,
                 action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
-    # The red alert icon can be read as ①. Still require the entire empty-list message.
-    nodes[namespace+'EffectiveEmptyNotice']=dict(recognition='OCR',roi=[525,250,260,230],
-        expected='^[!！①]?未搜索到该角色(?:。)?$',threshold=.8,action='DoNothing',next=[],
-        timeout=1000,pre_delay=0,post_delay=0)
+            _remember_evidence(namespace+page+'Filter'+name,_FILTER_KEYS[name])
+    nodes[namespace+'EffectiveEmptyNotice']=dict(recognition='OCR',roi=[525,250,260,230],expected=ocr_texts.text('labyrinth.filter.empty_notice'),threshold=.8,action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
+    _remember_evidence(namespace+'EffectiveEmptyNotice','labyrinth.filter.empty_notice')
     for i,box in enumerate(BOSS_TABS,1):
-        nodes[namespace+'BossTabLabel'+str(i)]=dict(recognition='OCR',roi=list(box),expected='^队伍'+str(i)+'$',threshold=.8,
+        nodes[namespace+'BossTabLabel'+str(i)]=dict(recognition='OCR',roi=list(box),expected=ocr_texts.pattern('labyrinth.team.boss_tab',{'tab':i}),threshold=.8,
             action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
+        _remember_evidence(namespace+'BossTabLabel'+str(i),'labyrinth.team.boss_tab',{'tab':i})
     from .arrivals import NAME_ROIS,_ocr
     nodes.update({namespace+'JoinedName'+str(i):_ocr('.+',roi) for i,roi in enumerate(NAME_ROIS)})
     from copy import deepcopy
@@ -1034,8 +1056,9 @@ def _complete_opening_header(result):
         return None
     left, top, width, height = FILTER_ROIS['opening']
     previous = left
-    for label, word in zip(_FILTER_LABELS, words):
-        if (type(word) is not dict or word.get('text') != label
+    for pattern, word in zip(_FILTER_HEADER_PATTERNS, words):
+        if (type(word) is not dict or type(word.get('text')) is not str
+                or re.fullmatch(pattern, word.get('text')) is None
                 or type(word.get('score')) not in (int, float) or not _FILTER_THRESHOLD < word['score'] <= 1
                 or type(word.get('box')) is not list or len(word['box']) != 4
                 or any(type(n) is not int for n in word['box'])):
@@ -1219,7 +1242,8 @@ class CharacterRecognition(CustomRecognition):
         observation=self.recognizer.reward_offers(image,slot=slot,name_words=names)
         if slot is None:
             remaining=_native_word(remaining_result)
-            match=re.fullmatch(r'还剩([1-9][0-9]*)次',remaining['text']) if remaining else None
+            match=(re.fullmatch(ocr_texts.text('labyrinth.role_reward.remaining_capture'),
+                                remaining['text']) if remaining else None)
             if match is None:return None
             observation['remaining']=int(match.group(1))
         if params.get('expected_role') is not None:

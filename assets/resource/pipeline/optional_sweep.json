@@ -1,6 +1,7 @@
 {
   "OptionalSweepWords": {
     "recognition": "OCR",
+    "ocrRaw": true,
     "roi": [0, 0, 1280, 720],
     "threshold": 0.75,
     "action": "DoNothing",

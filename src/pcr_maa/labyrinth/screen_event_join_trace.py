@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from .. import ocr_texts
 from .batch import BatchStopped
 from .profile import PROFILE_NODE, profile_player_id
 from .screen_archived_join import _content, _ID, _runs
@@ -150,12 +151,14 @@ def _inside(point, box):
             and box[0] <= point[0] < box[0]+box[2] and box[1] <= point[1] < box[1]+box[3])
 
 
-def _click(node, word_name, word_text):
+def _click(node, word_name, word_pattern):
     action = node['action_details']
     parts = node['reco_details']['detail']
     words = [part['detail']['best'] for part in parts if part.get('name') == word_name]
     point = action.get('detail', {}).get('point')
-    return point if (len(words) == 1 and words[0].get('text') == word_text
+    text = words[0].get('text') if len(words) == 1 else None
+    return point if (len(words) == 1 and type(text) is str
+                     and re.fullmatch(word_pattern, text) is not None
                      and action.get('box') == words[0].get('box') and _inside(point, action['box'])) else None
 
 
@@ -179,7 +182,7 @@ def _chain(tasks, first_read, before_read, owned):
     if not select:
         return None
     guard = _read(select, 'LabyEventSelectGuard')
-    point = _click(select, 'LabyEventSelectWord', '选择')
+    point = _click(select, 'LabyEventSelectWord', ocr_texts.text('labyrinth.select'))
     choices = [c['choice_id'] for c in guard.get('choices', ()) if _inside(point, c.get('box'))]
     if (guard.get('event_id') != 1112 or guard.get('trusted') is not True or guard.get('same_frame') is not True
             or not _digest(guard.get('frame_pixel_sha256')) or choices != [11122]):
@@ -196,7 +199,7 @@ def _chain(tasks, first_read, before_read, owned):
         if name == close_name:
             node = _action(task, 'Click')
             if (close or not node or old_ids != {first_read, before_read}
-                    or _click(node, 'LabyRoleRewardJoinedClose', '关闭') is None
+                    or _click(node, 'LabyRoleRewardJoinedClose', ocr_texts.text('common.close')) is None
                     or _joined(node, name.removesuffix('CloseOnce')+'Identity') != _OLD):
                 return None
             close, last_scene = task['id'], None

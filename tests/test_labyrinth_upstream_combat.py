@@ -320,10 +320,10 @@ def test_effective_empty_notice_covers_battle_boss_and_rejects_other_messages():
     for box in ([543,274,183,24],[534,351,198,25]):
         a,b,c,d=box
         assert x<=a and y<=b and a+c<=x+w and b+d<=y+h
-    for text in ('未搜索到该角色','未搜索到该角色。','！未搜索到该角色。','!未搜索到该角色。','①未搜索到该角色。'):
+    for text in ('未搜索到该角色','未搜索到该角色。','未搜索到该角色？','！未搜索到该角色。','!未搜索到该角色。','①未搜索到该角色。','②未搜索到该角色。'):
         assert re.fullmatch(node['expected'],text)
     for text in ('未搜索到该角色，加载中','未搜索到该角色技能。','请选择角色','网络连接错误','！！未搜索到该角色。',
-                 '①未搜索到该角色，加载中','①①未搜索到该角色。','②未搜索到该角色。'):
+                 '①未搜索到该角色，加载中','①①未搜索到该角色。','②②未搜索到该角色。'):
         assert not re.fullmatch(node['expected'],text)
     assert node['threshold']==.8 and node['timeout']==1000 and node['action']=='DoNothing'
 

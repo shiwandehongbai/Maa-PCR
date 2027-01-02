@@ -5,14 +5,17 @@ not a complete map, fresh account/new opening, or production handoff proof.
 """
 from copy import deepcopy
 from hashlib import sha256
+import re
 
 import cv2
 import numpy as np
 from maa.custom_recognition import CustomRecognition
 from maa.define import AlgorithmEnum
 
+from .. import ocr_texts
 from .map_collection import (TemplateMapping, _detect, _bind, _active,
                              _inside, _overlap, _center)
+from .ocr_evidence import remember as _remember_evidence
 from .world_marker import world_marker_readback
 from .start_gate import StartGateTemplate, MaaStartGateRecognition, start_gate_readback
 from .area import (area_pipeline, _rows as _area_rows, _stable_map,
@@ -123,7 +126,8 @@ def _apply_start_gate_type(report, gate):
 
 
 def normal_platform_label_pipeline():
-    return {'LabyPlatformNormalLabel':dict(recognition='OCR',expected=r'^普通$',
+    _remember_evidence('LabyPlatformNormalLabel','common.normal')
+    return {'LabyPlatformNormalLabel':dict(recognition='OCR',expected=ocr_texts.text('common.normal'),
         roi=list(_ROI),threshold=.85,action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)}
 
 
@@ -141,7 +145,9 @@ def _normal_label_kind(raw,box,*,hit):
     if len(words)!=1 or type(words[0]) is not dict or raw['best']!=words[0]:
         raise PartialMapFailure('normal_label_readback_unknown')
     word=words[0];score=word.get('score');actual=word.get('box')
-    if (word.get('text')!='普通' or type(score) not in (int,float) or not math.isfinite(score)
+    if (type(word.get('text')) is not str
+            or re.fullmatch(ocr_texts.text('common.normal'), word.get('text')) is None
+            or type(score) not in (int,float) or not math.isfinite(score)
             or not .85<=score<=1 or type(actual) is not list or len(actual)!=4
             or any(type(v) is not int for v in actual) or actual[2]<=0 or actual[3]<=0
             or not _inside(actual,box)):
@@ -189,7 +195,8 @@ def _area(detail):
     seen = {'LabyAreaObserved'}
     rows = _area_rows(detail.raw_detail, area_pipeline()['LabyAreaObserved']['all_of'], seen)
     _stable_map(rows['LabyMapStableObserved'], seen)
-    if _word(rows['LabyAreaLabel'], LABEL_ROI, strict_all=True) != '区域':
+    if re.fullmatch(ocr_texts.text('labyrinth.region_label'),
+                    _word(rows['LabyAreaLabel'], LABEL_ROI, strict_all=True)) is None:
         raise PartialMapFailure('current_area_unobserved')
     current = _word(rows['LabyAreaCurrent'], CURRENT_ROI, strict_all=True)
     if current not in ('1','2','3','4','5'):

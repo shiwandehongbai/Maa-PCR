@@ -1,4 +1,17 @@
 """Battle HUD settings, explicit paused recovery and bounded result reading."""
+from . import ocr_texts
+
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
+
+
 def battle_pipeline(stage='红焰深域 7-3'):
     from .guide_identity import SOURCE_HASHES
     if stage not in SOURCE_HASHES:
@@ -15,24 +28,26 @@ def battle_pipeline(stage='红焰深域 7-3'):
             node['max_hit'] = 1
         return node
 
+    catalog = _catalog()
     nodes = {
-        'GTPauseTitle': ocr('^主菜单$', [540,92,190,55]),
-        'GTPausedStage': ocr(rf'^红焰深域\s*{area}\s*[-－—]\s*{level}$', [775,157,170,42]),
+        'GTPauseTitle': ocr(ocr_texts.text('labyrinth.main_menu', catalog=catalog), [540,92,190,55]),
+        'GTPausedStage': ocr(ocr_texts.pattern('guide.stage_label',
+            {'area': area, 'level': level}, catalog=catalog), [775,157,170,42]),
         'GTPaused': group(['GTPauseTitle','GTPausedStage']),
-        'GTPauseReturn': ocr('^返回$', [365,550,165,55]),
-        'GTSetOn': ocr('(?i)^SET\\s*开启$', [355,455,178,45]),
-        'GTSetOff': ocr('(?i)^SET\\s*关闭$', [355,455,178,45]),
-        'GTSetDisabled': ocr('(?i)^SET\\s*无效$', [355,455,178,45]),
-        'GTAutoOn': ocr('(?i)^AUTO\\s*开启$', [550,455,180,45]),
-        'GTAutoOff': ocr('(?i)^AUTO\\s*关闭$', [550,455,180,45]),
-        'GTBattleMenu': ocr('^菜单$', [1130,10,145,55]),
+        'GTPauseReturn': ocr(ocr_texts.text('common.back', catalog=catalog), [365,550,165,55]),
+        'GTSetOn': ocr(ocr_texts.text('guide_trial.set_on', catalog=catalog), [355,455,178,45]),
+        'GTSetOff': ocr(ocr_texts.text('guide_trial.set_off', catalog=catalog), [355,455,178,45]),
+        'GTSetDisabled': ocr(ocr_texts.text('guide_trial.set_disabled', catalog=catalog), [355,455,178,45]),
+        'GTAutoOn': ocr(ocr_texts.text('guide_trial.auto_on', catalog=catalog), [550,455,180,45]),
+        'GTAutoOff': ocr(ocr_texts.text('guide_trial.auto_off', catalog=catalog), [550,455,180,45]),
+        'GTBattleMenu': ocr(ocr_texts.text('labyrinth.menu', catalog=catalog), [1130,10,145,55]),
         # shortcut: these stages start at 1:30; wait for the clock to move before clicking the menu.
         'GTBattleTimer': ocr(r'^(?:1\s*[:：]\s*[0-2][0-9]|0\s*[:：]\s*[0-5][0-9])$', [1060,12,70,45]),
         'GTPauseBattle': group(['GTBattleMenu','GTBattleTimer'],click=True),
-        'GTCnDefeatTitle': ocr('^战斗失败$', [470,5,340,115]),
-        'GTCnDamageReport': ocr('^伤害报告$', [860,20,235,60]),
-        'GTReturnDeepLabel': ocr('^前往深域关卡$', [945,620,285,80]),
-        'GTRewardsWin': ocr('(?i)^WIN!?$', [470,5,350,145]),
+        'GTCnDefeatTitle': ocr(ocr_texts.text('labyrinth.battle_defeat_title', catalog=catalog), [470,5,340,115]),
+        'GTCnDamageReport': ocr(ocr_texts.text('labyrinth.damage_report', catalog=catalog), [860,20,235,60]),
+        'GTReturnDeepLabel': ocr(ocr_texts.text('guide_trial.return_deep_label', catalog=catalog), [945,620,285,80]),
+        'GTRewardsWin': ocr(ocr_texts.text('common.win', catalog=catalog), [470,5,350,145]),
     }
     for i, x in enumerate((432,548,664,780,896), 1):
         nodes[f'GTSet{i}On'] = dict(recognition='TemplateMatch', template='guide-trial/set-on.png',
@@ -43,12 +58,12 @@ def battle_pipeline(stage='红焰深域 7-3'):
                         ('GTEnableSetFromDisabled','GTSetDisabled'),('GTEnableAuto','GTAutoOff')):
         nodes[name] = group([state,'GTPaused'],click=True)
     nodes['GTResumeBattle'] = group(['GTPauseReturn','GTFullSettings'],click=True)
-    nodes['GTAbandonLabel'] = ocr('^放弃$', [745,545,180,65])
+    nodes['GTAbandonLabel'] = ocr(ocr_texts.text('guide_trial.abandon_label', catalog=catalog), [745,545,180,65])
     nodes['GTAbandonBattle'] = group(['GTAbandonLabel','GTPaused'], click=True)
-    nodes['GTAbandonTitle'] = ocr('^放弃关卡$', [510,170,260,70])
-    nodes['GTAbandonText'] = ocr('^确定要退出吗[？?]?$', [440,385,400,55])
-    nodes['GTAbandonCancelLabel'] = ocr('^取消$', [350,460,285,80])
-    nodes['GTAbandonConfirmLabel'] = ocr('^放弃$', [650,460,285,80])
+    nodes['GTAbandonTitle'] = ocr(ocr_texts.text('guide_trial.abandon_title', catalog=catalog), [510,170,260,70])
+    nodes['GTAbandonText'] = ocr(ocr_texts.text('guide_trial.abandon_text', catalog=catalog), [440,385,400,55])
+    nodes['GTAbandonCancelLabel'] = ocr(ocr_texts.text('common.cancel', catalog=catalog), [350,460,285,80])
+    nodes['GTAbandonConfirmLabel'] = ocr(ocr_texts.text('guide_trial.abandon_label', catalog=catalog), [650,460,285,80])
     nodes['GTAbandonDialog'] = group(['GTAbandonTitle','GTAbandonText','GTAbandonCancelLabel','GTAbandonConfirmLabel'])
     nodes['GTAbandonConfirm'] = group(['GTAbandonConfirmLabel','GTAbandonDialog'], click=True)
     nodes['GTDefeat'] = group(['GTCnDefeatTitle','GTCnDamageReport','GTReturnDeepLabel'])
@@ -71,6 +86,26 @@ def battle_pipeline(stage='红焰深域 7-3'):
             custom_recognition_param=dict(mode=mode),action='Click' if click else 'DoNothing',target=True,
             next=['GTBattleSettingsConfirmed'] if click else [],timeout=4000,pre_delay=0,post_delay=200 if click else 0)
         if click:nodes[name]['max_hit']=1
+    for name, key, params in (
+            ('GTPauseTitle', 'labyrinth.main_menu', None),
+            ('GTPausedStage', 'guide.stage_label', {'area': area, 'level': level}),
+            ('GTPauseReturn', 'common.back', None),
+            ('GTSetOn', 'guide_trial.set_on', None),
+            ('GTSetOff', 'guide_trial.set_off', None),
+            ('GTSetDisabled', 'guide_trial.set_disabled', None),
+            ('GTAutoOn', 'guide_trial.auto_on', None),
+            ('GTAutoOff', 'guide_trial.auto_off', None),
+            ('GTBattleMenu', 'labyrinth.menu', None),
+            ('GTCnDefeatTitle', 'labyrinth.battle_defeat_title', None),
+            ('GTCnDamageReport', 'labyrinth.damage_report', None),
+            ('GTReturnDeepLabel', 'guide_trial.return_deep_label', None),
+            ('GTRewardsWin', 'common.win', None),
+            ('GTAbandonLabel', 'guide_trial.abandon_label', None),
+            ('GTAbandonTitle', 'guide_trial.abandon_title', None),
+            ('GTAbandonText', 'guide_trial.abandon_text', None),
+            ('GTAbandonCancelLabel', 'common.cancel', None),
+            ('GTAbandonConfirmLabel', 'guide_trial.abandon_label', None)):
+        ocr_texts.remember_evidence(name, key, params=params, catalog=catalog)
     return nodes
 
 

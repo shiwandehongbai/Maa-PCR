@@ -5,6 +5,19 @@ from .abyss_native import _NoMatch, _Words
 from .optional_sweep_count import adjust_button, button, enabled_button, extreme_button
 from .game_day import current_game_day
 from .optional_sweep_navigation import _counter, navigate, stage_frame, stage_identity
+from . import ocr_texts
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+TICKET_UNIT = ocr_texts.text('optional_sweep.unit.ticket')
+STAMINA_WORD = _plain(ocr_texts.text('common.stamina'))
 
 
 def _unique(words, pattern, region=None):
@@ -26,7 +39,9 @@ def _stage_controls(port, reading, count, *, adjust=False, expected=None, minimu
                 or current['remaining'] != reading['remaining']
                 or current.get('limit') != reading.get('limit')):
             return None
-        for resource, pattern in (('stamina', '体力不足'), ('tickets', '扫荡券不足')):
+        for resource, pattern in (
+                ('stamina', ocr_texts.text('optional_sweep.shortage.stamina')),
+                ('tickets', ocr_texts.text('preset_execution.ticket_shortage'))):
             shortage = _unique(words, pattern)
             if shortage:
                 if expected is not None:
@@ -59,7 +74,7 @@ def _amount(words, label_pattern):
     # Anchor a single value to its on-screen label, including the side-by-side
     # consumed/owned layout. A number from an adjacent column is never selected.
     region = (320, 235, 963, 463)
-    tagged = _unique(words, label_pattern + r'[：:]?\d{1,6}(?:张)?', region)
+    tagged = _unique(words, label_pattern + r'[：:]?\d{1,6}(?:' + re.escape(TICKET_UNIT) + r')?', region)
     label = _unique(words, label_pattern + r'[：:]?', region)
     if bool(label) == bool(tagged):
         return None
@@ -67,29 +82,28 @@ def _amount(words, label_pattern):
         return int(re.search(r'\d+', tagged['text']).group())
     x, y, w, h = label['box']
     boundary = 640 if x < 640 else region[2]
-    value = _unique(words, r'\d{1,6}(?:张)?', (x+w, y-2, boundary, y+h+2))
+    value = _unique(words, r'\d{1,6}(?:' + re.escape(TICKET_UNIT) + r')?', (x+w, y-2, boundary, y+h+2))
     return int(re.search(r'\d+', value['text']).group()) if value else None
 
 
 def _cloister_ticket(words, count):
     modal = (295, 138, 984, 558)
-    title = _unique(words, '扫荡券确认', (400, 135, 880, 260))
+    title = _unique(words, ocr_texts.text('abyss.ticket_title'), (400, 135, 880, 260))
     # Tower costs no stamina. Require that the actual question explicitly
     # describes a ticket-only action; absence of a readable stamina field alone
     # must never be treated as a zero-cost quote.
-    question = _unique(words, r'(?:是否|要)?(?:消耗|使用)(?:\d{1,3}张)?扫荡券'
-                              r'(?:[，,]?(?:进行|通关|扫荡)(?:回廊探索|回廊|关卡))?(?:吗|确认吗)?[？?]?', modal)
-    ok = _unique(words, '确认|确定|OK', (650, 410, 948, 550))
-    cancel = _unique(words, '取消', (324, 410, 625, 550))
+    question = _unique(words, ocr_texts.text('optional_sweep.quote.question'), modal)
+    ok = _unique(words, ocr_texts.text('optional_sweep.quote.ok'), (650, 410, 948, 550))
+    cancel = _unique(words, ocr_texts.text('common.cancel'), (324, 410, 625, 550))
     if not all((title, question, ok, cancel)):
         return None
-    if any('体力' in w['text'] for w in words if w.get('score', 0) >= .9
+    if any(STAMINA_WORD in w['text'] for w in words if w.get('score', 0) >= .9
            and modal[0] <= w['box'][0]+w['box'][2]/2 <= modal[2]
            and modal[1] <= w['box'][1]+w['box'][3]/2 <= modal[3]):
         return None
-    cost = _amount(words, r'(?:消耗扫荡券|消耗券)')
-    owned = _amount(words, r'(?:持有扫荡券|持有券|持有数|券)')
-    explicit_count = re.search(r'(\d+)张', question['text'])
+    cost = _amount(words, ocr_texts.text('optional_sweep.quote.cost_label'))
+    owned = _amount(words, ocr_texts.text('optional_sweep.quote.owned_label'))
+    explicit_count = re.search(r'(\d+)' + re.escape(TICKET_UNIT), question['text'])
     if (cost != count or owned is None or
             explicit_count and int(explicit_count.group(1)) != cost):
         return None
@@ -108,7 +122,7 @@ def _ticket(port, count, reading, *, expected=None, cancel=False):
             return None
         # The ticket dialog can overlay a recovery offer. Never operate on a
         # visible premium-currency confirmation, even if the quest remains visible.
-        if any(re.search('宝石|恢复次数|回复次数|要回复吗|要恢复吗|购买体力', w['text'])
+        if any(ocr_texts.matches('optional_sweep.risk.recovery_offer', w['text'])
                for w in words if w.get('score', 0) >= .9
                and 310 <= w['box'][0]+w['box'][2]/2 <= 980
                and 140 <= w['box'][1]+w['box'][3]/2 <= 550):
@@ -201,16 +215,16 @@ def submit(port, offer):
 def _result_guard(port, *, final_only=False):
     def guard(context, argv):
         words = port.words(context, argv)
-        title = _unique(words, '扫荡结果', (360, 0, 920, 120))
+        title = _unique(words, ocr_texts.text('common.sweep_result'), (360, 0, 920, 120))
         if title is None:
             return None
-        complete = _unique(words, '扫荡完成[！!]?', (120, 100, 1160, 560))
+        complete = _unique(words, ocr_texts.text('optional_sweep.result.complete'), (120, 100, 1160, 560))
         if complete:
-            confirm = _unique(words, '确认|确定|OK', (460, 550, 820, 690))
+            confirm = _unique(words, ocr_texts.text('optional_sweep.quote.ok'), (460, 550, 820, 690))
             if confirm:
                 return confirm['box'], dict(page='complete', text=complete['text'])
         if not final_only:
-            skip = _unique(words, '全部跳过|跳过', (400, 540, 900, 690))
+            skip = _unique(words, ocr_texts.text('optional_sweep.result.skip'), (400, 540, 900, 690))
             if skip:
                 return skip['box'], dict(page='skip')
             finish = context.run_recognition('ExecSweepSkipGuard', argv.image)

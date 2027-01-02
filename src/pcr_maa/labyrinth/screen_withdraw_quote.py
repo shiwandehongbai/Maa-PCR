@@ -3,33 +3,57 @@ from hashlib import sha256
 
 from maa.custom_recognition import CustomRecognition
 
-from .. import native
+from .. import native, ocr_texts
 from ..frame_recognition import same_frame_context
 from .autoplay import _detail
 from .game_session import _root
+from .ocr_evidence import remember as _remember_evidence
 from .scene import _primitive, runtime_resource
 
 
 _READ = 'LabySavedWithdrawQuote'
 _MAP = 'LabySavedWithdrawButton'
 _FIELDS = {
-    'Title': ([575, 177, 130, 35], '^结束确认$'),
-    'Forfeit': ([489, 231, 295, 32], '^将结束挑战且无法获得报酬[。.]?$'),
-    'Prompt': ([590, 277, 105, 30], '^确定吗[？?]?$'),
-    'Ticket': ([384, 335, 107, 27], '^迷宫通行证$'),
+    'Title': ([575, 177, 130, 35], ocr_texts.text('labyrinth.withdraw.title')),
+    'Forfeit': ([489, 231, 295, 32], ocr_texts.text('labyrinth.withdraw.forfeit')),
+    'Prompt': ([590, 277, 105, 30], ocr_texts.text('labyrinth.withdraw.prompt')),
+    'Ticket': ([384, 335, 107, 27], ocr_texts.text('labyrinth.withdraw.ticket')),
     'Before': ([729, 333, 52, 27], '^[0-9]{1,2}$'),
     'After': ([884, 333, 57, 27], '^[0-9]{1,2}$'),
-    'Refund': ([555, 413, 193, 36], '^将返还迷宫通行证[。.]?$'),
-    'Cancel': ([459, 475, 69, 39], '^取消$'),
-    'Confirm': ([748, 474, 75, 42], '^确认$'),
+    'Refund': ([555, 413, 193, 36], ocr_texts.text('labyrinth.withdraw.refund')),
+    'Cancel': ([459, 475, 69, 39], ocr_texts.text('common.cancel')),
+    'Confirm': ([748, 474, 75, 42], ocr_texts.text('common.confirm')),
 }
 _MAP_FIELDS = {
-    'MapTitle': ([80, 13, 177, 49], '^黎明界迷宫$'),
-    'Retreat': ([875, 628, 53, 23], '^撤退$'),
-    'NoReward': ([869, 650, 87, 24], '^[（(]?无报酬[)）]?$'),
-    'Return': ([1105, 628, 60, 23], '^返回$'),
-    'HasReward': ([1101, 650, 89, 24], '^[（(]?有报酬[)）]?$'),
+    'MapTitle': ([80, 13, 177, 49], ocr_texts.text('labyrinth.withdraw.map_title')),
+    'Retreat': ([875, 628, 53, 23], ocr_texts.text('labyrinth.withdraw.retreat')),
+    'NoReward': ([869, 650, 87, 24], ocr_texts.text('labyrinth.withdraw.no_reward')),
+    'Return': ([1105, 628, 60, 23], ocr_texts.text('common.back')),
+    'HasReward': ([1101, 650, 89, 24], ocr_texts.text('labyrinth.withdraw.has_reward')),
 }
+_FIELDS_EVIDENCE = {
+    'Title': 'labyrinth.withdraw.title',
+    'Forfeit': 'labyrinth.withdraw.forfeit',
+    'Prompt': 'labyrinth.withdraw.prompt',
+    'Ticket': 'labyrinth.withdraw.ticket',
+    'Refund': 'labyrinth.withdraw.refund',
+    'Cancel': 'common.cancel',
+    'Confirm': 'common.confirm',
+}
+_MAP_FIELDS_EVIDENCE = {
+    'MapTitle': 'labyrinth.withdraw.map_title',
+    'Retreat': 'labyrinth.withdraw.retreat',
+    'NoReward': 'labyrinth.withdraw.no_reward',
+    'Return': 'common.back',
+    'HasReward': 'labyrinth.withdraw.has_reward',
+}
+
+
+def _remember_withdraw_evidence():
+    for field, key in _FIELDS_EVIDENCE.items():
+        _remember_evidence(_READ + field, key)
+    for field, key in _MAP_FIELDS_EVIDENCE.items():
+        _remember_evidence(_MAP + field, key)
 
 
 class _WithdrawQuote(CustomRecognition):
@@ -71,6 +95,7 @@ class _WithdrawQuote(CustomRecognition):
 def _read(tasker, image, entry):
     if image is None or image.shape != (720, 1280, 3):
         return None
+    _remember_withdraw_evidence()
     resource = runtime_resource(tasker)
     if not hasattr(resource, '_withdraw_quote_reader'):
         reader = _WithdrawQuote()

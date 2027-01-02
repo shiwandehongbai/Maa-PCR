@@ -1,7 +1,8 @@
 {
   "GTDeepTitle": {
     "recognition": "OCR",
-    "expected": "^深域关卡$",
+    "expected": "(?!)",
+    "ocrKey": "adventure.deep_story",
     "roi": [
       80,
       8,
@@ -14,7 +15,8 @@
   },
   "GTFireLabel": {
     "recognition": "OCR",
-    "expected": "^红焰深域$",
+    "expected": "(?!)",
+    "ocrKey": "guide_trial.fire_domain",
     "roi": [
       100,
       350,
@@ -27,7 +29,8 @@
   },
   "GTWaterLabel": {
     "recognition": "OCR",
-    "expected": "^苍波深域$",
+    "expected": "(?!)",
+    "ocrKey": "guide_trial.water_domain",
     "roi": [
       345,
       525,
@@ -82,7 +85,8 @@
   },
   "GTFireMapLabel": {
     "recognition": "OCR",
-    "expected": "^红焰深域$",
+    "expected": "(?!)",
+    "ocrKey": "guide_trial.fire_domain",
     "roi": [
       118,
       70,
@@ -150,7 +154,9 @@
   },
   "GTDetailTitle": {
     "recognition": "OCR",
-    "expected": "^红焰深域\\s*7\\s*[-－—]\\s*3$",
+    "expected": "(?!)",
+    "ocrKey": "guide.stage_label",
+    "ocrParams": {"area": 7, "level": 3},
     "roi": [
       75,
       42,
@@ -163,7 +169,8 @@
   },
   "GTChallengeLabel": {
     "recognition": "OCR",
-    "expected": "^挑战$",
+    "expected": "(?!)",
+    "ocrKey": "common.challenge",
     "roi": [
       1020,
       580,
@@ -176,7 +183,8 @@
   },
   "GTCancelLabel": {
     "recognition": "OCR",
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "roi": [
       800,
       580,
@@ -546,7 +554,8 @@
   },
   "GTMapChallengeCount": {
     "recognition": "OCR",
-    "expected": "^剩余挑战次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.remaining_challenges",
     "roi": [
       638,
       567,
@@ -567,7 +576,8 @@
   },
   "GTStage75Next": {
     "recognition": "OCR",
-    "expected": "^NEXT$",
+    "expected": "(?!)",
+    "ocrKey": "common.next",
     "roi": [560,190,530,50],
     "threshold": 0.85,
     "action": "DoNothing",
@@ -578,7 +588,7 @@
     "threshold": 0.85, "action": "DoNothing", "next": []
   },
   "GTStage83Next": {
-    "recognition": "OCR", "expected": "^NEXT$", "roi": [265,130,980,210],
+    "recognition": "OCR", "expected": "(?!)", "ocrKey": "common.next", "roi": [265,130,980,210],
     "threshold": 0.85, "action": "DoNothing", "next": []
   },
   "GTStage84Label": {
@@ -586,7 +596,7 @@
     "threshold": 0.85, "action": "DoNothing", "next": []
   },
   "GTStage84Next": {
-    "recognition": "OCR", "expected": "^NEXT$", "roi": [265,130,980,210],
+    "recognition": "OCR", "expected": "(?!)", "ocrKey": "common.next", "roi": [265,130,980,210],
     "threshold": 0.85, "action": "DoNothing", "next": []
   },
   "GTStage82Label": {
@@ -599,7 +609,8 @@
   },
   "GTStage82Next": {
     "recognition": "OCR",
-    "expected": "^NEXT$",
+    "expected": "(?!)",
+    "ocrKey": "common.next",
     "roi": [570,207,145,52],
     "threshold": 0.85,
     "action": "DoNothing",
@@ -610,7 +621,7 @@
     "roi": [265,330,980,210], "threshold": 0.85, "action": "DoNothing", "next": []
   },
   "GTStage85Next": {
-    "recognition": "OCR", "expected": "^NEXT$",
+    "recognition": "OCR", "expected": "(?!)", "ocrKey": "common.next",
     "roi": [265,130,980,210], "threshold": 0.85, "action": "DoNothing", "next": []
   },
   "GTStage74Label": {
@@ -628,7 +639,8 @@
   },
   "GTStage74Next": {
     "recognition": "OCR",
-    "expected": "^NEXT$",
+    "expected": "(?!)",
+    "ocrKey": "common.next",
     "roi": [
       575,
       264,

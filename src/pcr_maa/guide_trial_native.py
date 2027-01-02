@@ -1,11 +1,22 @@
 """Maa port for source-bound single-stage trials, borrowed from the normal Start owner."""
 import json
 import time
-from . import native
+from . import native, ocr_texts
 from .guide_trial import STAGE, correct_team, team_matches, planned_sets, settings_plan
 from .labyrinth.game_session import game_session_pipeline
 from .labyrinth.session import title_player_id
 from .labyrinth.profile import PROFILE_NODE, profile_player_id
+
+
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
 
 
 class NativeGuideTrial:
@@ -107,8 +118,12 @@ class NativeGuideTrial:
         self.tasker.resource.override_pipeline({'GTBattleStart': dict(next=['GTBattleReadSettings'],timeout=30000)})
         if self.stage != STAGE:
             area, level = self.stage.split()[-1].split('-')
+            title = ocr_texts.pattern('guide.stage_label', {'area': area, 'level': level},
+                                      catalog=_catalog())
+            ocr_texts.remember_evidence('GTDetailTitle', 'guide.stage_label',
+                                        params={'area': area, 'level': level}, catalog=_catalog())
             self.tasker.resource.override_pipeline({
-                'GTDetailTitle': dict(expected=rf'^红焰深域\s*{area}\s*[-－—]\s*{level}$'),
+                'GTDetailTitle': dict(expected=title),
                 'GTOpenStage': dict(recognition='Custom', custom_recognition='GuideTrialCharacters',
                     custom_recognition_param=dict(mode='open_stage'))})
         from .guide_trial_characters import GuideTrialCharacters

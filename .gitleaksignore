@@ -1,2 +1,7 @@
 # SHA-256 of the R83 CI log in the release acceptance manifest.
 4be80b1aef5130b20951ea13b6f550ffb70bf155:delivery/acceptance.json:generic-api-key:66
+
+# OCR catalog keys in pipeline JSON are dotted identifiers, not credentials; the
+# generic-api-key rule reports these two high-entropy ocrKey values as false positives.
+47089a25f8067398bf153479ec00ffc987701d3f:assets/resource/pipeline/abyss.json:generic-api-key:922
+47089a25f8067398bf153479ec00ffc987701d3f:assets/resource/pipeline/abyss.json:generic-api-key:936

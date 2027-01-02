@@ -10,8 +10,9 @@ import re,math
 from dataclasses import dataclass
 import time
 import xml.etree.ElementTree as ET
-from pcr_maa import native
+from pcr_maa import native, ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .servers import get_server
 
 
@@ -24,13 +25,19 @@ def _label(text, roi):
 def _disconnect_labels():
     # Daily navigation can only stop. The protocol owner separately builds
     # the single permitted return-to-title action from these same five labels.
-    rules = json.loads((native.RESOURCE / 'pipeline/disconnect.json').read_bytes())
-    return tuple((name, rules[name]['expected'], tuple(rules[name]['roi']))
+    # The catalog language is fixed for the whole session, so the cache is safe.
+    rules = ocr_texts.read_pipeline_file(native.RESOURCE / 'pipeline/disconnect.json')
+    for name, fields in ocr_texts.expand_pipeline_nodes(rules, source='disconnect.json').items():
+        rules[name].update(fields)
+    return tuple((name, rules[name]['expected'], tuple(rules[name]['roi']), rules[name].get('ocrKey'))
                  for name in rules['HomeDisconnect6002Stop']['all_of'])
 
 
 def reconnect_pipeline():
-    labels = {name: _label(text, list(roi)) for name, text, roi in _disconnect_labels()}
+    labels = {}
+    for name, text, roi, key in _disconnect_labels():
+        labels[name] = _label(text, list(roi))
+        _remember_evidence(name, key)
     return {
         **labels,
         'LabyDisconnect6002Observed':dict(recognition='And',all_of=list(labels),
@@ -50,12 +57,12 @@ def observe_disconnect(tasker):
 def title_pipeline(expected_player_id):
     if type(expected_player_id) is not int or not 0<expected_player_id<=2**63-1:
         raise ValueError('account_identity_required')
-    identifier=r'^ID[:：]\s*'+r'\s*'.join(str(expected_player_id))+'$'
+    identifier=ocr_texts.text('labyrinth.title.player_id_prefix')+r'\s*'+r'\s*'.join(str(expected_player_id))+'$'
     nodes=reconnect_pipeline()
     nodes.update({
-        'LabyClientTitleLogo':_label('公主.*连结',[400,442,470,105]),
-        'LabyClientTitleStartLabel':_label(r'^(点击屏幕\s*)?开始游戏$',[435,633,430,59]),
-        'LabyClientTitleVersion':_label(r'^Ver[:：]\s*[0-9]+\.[0-9]+\.[0-9]+$',[1110,632,170,37]),
+        'LabyClientTitleLogo':_label(ocr_texts.text('labyrinth.title.logo'),[400,442,470,105]),
+        'LabyClientTitleStartLabel':_label(ocr_texts.text('labyrinth.title.start'),[435,633,430,59]),
+        'LabyClientTitleVersion':_label(ocr_texts.text('labyrinth.title.version'),[1110,632,170,37]),
         'LabyClientTitlePlayerId':_label(identifier,[1065,683,215,36]),
         'LabyClientTitleObserved':dict(recognition='And',all_of=[
             'LabyClientTitleLogo','LabyClientTitleStartLabel','LabyClientTitleVersion','LabyClientTitlePlayerId'],
@@ -64,6 +71,9 @@ def title_pipeline(expected_player_id):
             'LabyClientTitleStartLabel','LabyClientTitleLogo','LabyClientTitleVersion','LabyClientTitlePlayerId'],
             action='Click',target=True,max_hit=1,next=[],timeout=5000,rate_limit=250,pre_delay=0,post_delay=0),
     })
+    _remember_evidence('LabyClientTitleLogo','labyrinth.title.logo')
+    _remember_evidence('LabyClientTitleStartLabel','labyrinth.title.start')
+    _remember_evidence('LabyClientTitleVersion','labyrinth.title.version')
     return nodes
 
 
@@ -84,23 +94,28 @@ def title_player_id(receipt):
     if (type(box) is not list or len(box)!=4 or any(type(n) is not int for n in box)
         or box[0]<1065 or box[1]<683 or box[2]<=0 or box[3]<=0
         or box[0]+box[2]>1280 or box[1]+box[3]>719 or type(text) is not str):raise ValueError('game_account_unknown')
-    match=re.fullmatch(r'ID[:：]([0-9]+)',re.sub(r'\s+','',text))
+    match=re.fullmatch(ocr_texts.text('labyrinth.title.player_id_capture'),re.sub(r'\s+','',text))
     if match is None or not 0<int(match[1])<=2**63-1:raise ValueError('game_account_unknown')
     return int(match[1])
 
 
 def notice_pipeline():
-    return {
-        'LabyClientNoticeTitle':_label('^通知$',[570,35,170,48]),
-        'LabyClientNoticeUpdates':_label('^更新信息$',[270,89,185,42]),
-        'LabyClientNoticeCalendar':_label('^活动日历$',[865,89,205,42]),
-        'LabyClientNoticeCloseLabel':_label('^关闭$',[505,610,285,63]),
+    nodes={
+        'LabyClientNoticeTitle':_label(ocr_texts.text('labyrinth.notice.title'),[570,35,170,48]),
+        'LabyClientNoticeUpdates':_label(ocr_texts.text('home.notice.updates'),[270,89,185,42]),
+        'LabyClientNoticeCalendar':_label(ocr_texts.text('home.notice.calendar'),[865,89,205,42]),
+        'LabyClientNoticeCloseLabel':_label(ocr_texts.text('common.close'),[505,610,285,63]),
         'LabyClientNoticeCloseOnce':dict(recognition='And',all_of=[
             'LabyClientNoticeCloseLabel','LabyClientNoticeTitle',
             'LabyClientNoticeUpdates','LabyClientNoticeCalendar'],
             action='Click',target=True,max_hit=1,next=[],timeout=3000,rate_limit=250,
             pre_delay=0,post_delay=0),
     }
+    _remember_evidence('LabyClientNoticeTitle','labyrinth.notice.title')
+    _remember_evidence('LabyClientNoticeUpdates','home.notice.updates')
+    _remember_evidence('LabyClientNoticeCalendar','home.notice.calendar')
+    _remember_evidence('LabyClientNoticeCloseLabel','common.close')
+    return nodes
 
 
 def login_stamp_pipeline():
@@ -118,12 +133,12 @@ def login_stamp_pipeline():
     match('Arrow', [1199, 38, 35, 21], [64,119,215], [160,203,255], 300)
     match('Button', [1180, 28, 14, 34], [225,225,225], [255,255,255], 415)
     for field, roi, pattern in (
-            ('Number', [474,117,107,34], r'^[1-9][0-9]{0,3}\s*张$'),
-            ('Speaker', [139,474,208,31], '^可可萝$'),
-            ('Greeting', [145,506,125,29], r'^欢迎回来[，,]?$'),
-            ('Player', [145,535,58,27], '^主人$'),
+            ('Number', [474,117,107,34], ocr_texts.text('labyrinth.stamp.number')),
+            ('Speaker', [139,474,208,31], ocr_texts.text('labyrinth.stamp.speaker')),
+            ('Greeting', [145,506,125,29], ocr_texts.text('labyrinth.stamp.greeting')),
+            ('Player', [145,535,58,27], ocr_texts.text('labyrinth.stamp.player')),
             # A shared text detector joins the adjacent flower to this word.
-            ('Start', [432,177,80,52], r'^Start[!！]$')):
+            ('Start', [432,177,80,52], ocr_texts.text('labyrinth.stamp.start'))):
         nodes[prefix+field] = dict(_label(pattern, roi), only_rec=True, threshold=.85)
     anchors = list(nodes)
     nodes[prefix+'Observed'] = dict(recognition='And', all_of=anchors,
@@ -131,6 +146,10 @@ def login_stamp_pipeline():
     nodes[prefix+'SkipOnce'] = dict(recognition='And', all_of=anchors.copy(),
         action='Click', target=True, max_hit=1, next=[], timeout=3000, rate_limit=250,
         pre_delay=0, post_delay=0)
+    for field,key in (('Number','labyrinth.stamp.number'),('Speaker','labyrinth.stamp.speaker'),
+            ('Greeting','labyrinth.stamp.greeting'),('Player','labyrinth.stamp.player'),
+            ('Start','labyrinth.stamp.start')):
+        _remember_evidence(prefix+field,key)
     return nodes
 
 
@@ -146,21 +165,25 @@ def home_announcement_pipeline():
     def label(text,roi,*,only_rec=True):
         return dict(recognition='OCR',expected=text,roi=roi,threshold=.8,only_rec=only_rec,
                     action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
-    return {
-        'LabyClientAnnouncementTitle':label('^活动结束预告$',[531,33,216,48]),
-        'LabyClientAnnouncementActivityLabel':label('^前往活动$',[700,600,175,70]),
-        'LabyClientAnnouncementCloseLabel':label('^关闭$',[440,608,107,51],only_rec=False),
+    nodes={
+        'LabyClientAnnouncementTitle':label(ocr_texts.text('labyrinth.announcement.title'),[531,33,216,48]),
+        'LabyClientAnnouncementActivityLabel':label(ocr_texts.text('labyrinth.announcement.go'),[700,600,175,70]),
+        'LabyClientAnnouncementCloseLabel':label(ocr_texts.text('common.close'),[440,608,107,51],only_rec=False),
         'LabyClientAnnouncementCloseOnce':dict(recognition='And',all_of=[
             'LabyClientAnnouncementCloseLabel','LabyClientAnnouncementTitle',
             'LabyClientAnnouncementActivityLabel'],
             action='Click',target=True,max_hit=1,next=[],timeout=3000,rate_limit=250,
             pre_delay=0,post_delay=0),
     }
+    _remember_evidence('LabyClientAnnouncementTitle','labyrinth.announcement.title')
+    _remember_evidence('LabyClientAnnouncementActivityLabel','labyrinth.announcement.go')
+    _remember_evidence('LabyClientAnnouncementCloseLabel','common.close')
+    return nodes
 
 
 def resume_home_pipeline():
-    return {
-        'LabyClientActiveRunBadge':dict(recognition='OCR',expected='^挑战中$',roi=[720,341,155,48],
+    nodes={
+        'LabyClientActiveRunBadge':dict(recognition='OCR',expected=ocr_texts.text('labyrinth.active_run_badge'),roi=[720,341,155,48],
             threshold=.8,action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0),
         'LabyClientResumeHomeObserved':dict(recognition='And',all_of=[
             'LabyHomeTitle','LabyHomeDepart','LabyHomeTasks','LabyClientActiveRunBadge'],
@@ -170,6 +193,8 @@ def resume_home_pipeline():
             action='Click',target=True,max_hit=1,next=['LabyMapObserved'],timeout=5000,rate_limit=250,
             pre_delay=0,post_delay=0),
     }
+    _remember_evidence('LabyClientActiveRunBadge','labyrinth.active_run_badge')
+    return nodes
 
 
 def _prompt_bounds(value):

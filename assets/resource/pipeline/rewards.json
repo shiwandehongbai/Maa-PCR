@@ -7,7 +7,8 @@
       105,
       58
     ],
-    "expected": "^任务$",
+    "expected": "(?!)",
+    "ocrKey": "common.mission",
     "threshold": 0.85
   },
   "RewardsDailyLabel": {
@@ -18,7 +19,8 @@
       75,
       31
     ],
-    "expected": "^每日$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.daily",
     "threshold": 0.85
   },
   "RewardsDailySelected": {
@@ -50,7 +52,8 @@
       115,
       36
     ],
-    "expected": "^完成情况$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.mission_footer",
     "threshold": 0.85
   },
   "RewardsMissionBright": {
@@ -92,7 +95,8 @@
       180,
       44
     ],
-    "expected": "^全部收取$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.claim_all",
     "threshold": 0.85
   },
   "RewardsMissionEnabled": {
@@ -180,7 +184,8 @@
       110,
       39
     ],
-    "expected": "^礼物箱$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.gift_box",
     "threshold": 0.85
   },
   "RewardsGiftHistory": {
@@ -191,7 +196,8 @@
       135,
       40
     ],
-    "expected": "^收取履历$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.gift_history",
     "threshold": 0.85
   },
   "RewardsGiftCancel": {
@@ -202,7 +208,8 @@
       89,
       40
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.85
   },
   "RewardsGiftBright": {
@@ -243,7 +250,8 @@
       135,
       40
     ],
-    "expected": "^全部收取$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.claim_all",
     "threshold": 0.85
   },
   "RewardsGiftEnabled": {
@@ -275,7 +283,8 @@
       70,
       43
     ],
-    "expected": "^收取$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.claim_one",
     "threshold": 0.85
   },
   "RewardsGiftsReady": {
@@ -297,7 +306,8 @@
       230,
       36
     ],
-    "expected": "^没有可收取的道具[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.gift_empty",
     "threshold": 0.85
   },
   "RewardsGiftsEmpty": {
@@ -331,7 +341,8 @@
       44,
       25
     ],
-    "expected": "^任务$",
+    "expected": "(?!)",
+    "ocrKey": "common.mission",
     "threshold": 0.8,
     "only_rec": true
   },
@@ -424,14 +435,16 @@
   "RewardsHomeGiftText": {
     "recognition": "OCR",
     "roi": [1188, 596, 51, 30],
-    "expected": "^礼物$",
+    "expected": "(?!)",
+    "ocrKey": "home.tab.gift",
     "threshold": 0.85,
     "only_rec": true
   },
   "RewardsHomeEdgeGiftText": {
     "recognition": "OCR",
     "roi": [1230, 596, 50, 30],
-    "expected": "^礼物$",
+    "expected": "(?!)",
+    "ocrKey": "home.tab.gift",
     "threshold": 0.85,
     "only_rec": true
   },
@@ -502,7 +515,8 @@
       200,
       32
     ],
-    "expected": "^收取了以下道具[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.received_items",
     "threshold": 0.85
   },
   "RewardsResultRows": {
@@ -524,7 +538,8 @@
       134,
       37
     ],
-    "expected": "^收取报酬$",
+    "expected": "(?!)",
+    "ocrKey": "common.claim_rewards",
     "threshold": 0.85
   },
   "RewardsMissionClose": {
@@ -535,7 +550,8 @@
       89,
       42
     ],
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "threshold": 0.85
   },
   "RewardsMissionsResult": {
@@ -558,7 +574,8 @@
       134,
       37
     ],
-    "expected": "^收取礼物$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.gift_result_title",
     "threshold": 0.85
   },
   "RewardsGiftResultClose": {
@@ -569,7 +586,8 @@
       89,
       42
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.85
   },
   "RewardsGiftsResult": {
@@ -592,7 +610,8 @@
       270,
       34
     ],
-    "expected": "^要一键收取以下礼物吗[？?]$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.gift_question",
     "threshold": 0.85
   },
   "RewardsGiftConfirmRows": {
@@ -614,7 +633,8 @@
       90,
       42
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.85
   },
   "RewardsGiftConfirmNo": {
@@ -625,7 +645,8 @@
       90,
       42
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.85
   },
   "RewardsGiftsConfirm": {
@@ -902,7 +923,8 @@
       530,
       43
     ],
-    "expected": "[一-龥]{2,}",
+    "expected": "(?!)",
+    "ocrKey": "rewards.item_name",
     "threshold": 0.85
   },
   "RewardsResultItem": {
@@ -913,7 +935,8 @@
       440,
       220
     ],
-    "expected": "[一-龥]{2,}",
+    "expected": "(?!)",
+    "ocrKey": "rewards.item_name",
     "threshold": 0.85
   },
   "RewardsGiftDisabled": {
@@ -945,7 +968,8 @@
       310,
       45
     ],
-    "expected": "^体力\\s*[×xX]\\s*[0-9]+$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.stamina_row",
     "threshold": 0.85
   },
   "RewardsGiftsStaminaDeferred": {
@@ -967,7 +991,8 @@
       122,
       30
     ],
-    "expected": "^除体力外$",
+    "expected": "(?!)",
+    "ocrKey": "rewards.exclude_stamina",
     "threshold": 0.85
   },
   "RewardsGiftCheckBlue": {

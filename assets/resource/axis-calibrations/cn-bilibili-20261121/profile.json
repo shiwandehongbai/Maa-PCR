@@ -17,7 +17,7 @@
             150,
             48
           ],
-          "expected": "^魔物详情$"
+          "ocrKey": "clan_battle.monster_detail"
         },
         {
           "recognition": "OCR",
@@ -27,7 +27,7 @@
             120,
             40
           ],
-          "expected": "^第[1-9]阶段$"
+          "ocrKey": "clan_battle.daily.phase"
         }
       ]
     },
@@ -41,7 +41,7 @@
             150,
             45
           ],
-          "expected": "^队伍编组$"
+          "ocrKey": "labyrinth.team_title"
         },
         {
           "recognition": "OCR",
@@ -51,7 +51,7 @@
             125,
             30
           ],
-          "expected": "^当前的成员$"
+          "ocrKey": "labyrinth.team_members_exact"
         }
       ]
     },
@@ -309,7 +309,7 @@
             150,
             45
           ],
-          "expected": "^主菜单$"
+          "ocrKey": "labyrinth.main_menu"
         },
         {
           "recognition": "OCR",
@@ -319,7 +319,7 @@
             190,
             38
           ],
-          "expected": "^进行中战斗$"
+          "ocrKey": "axis.battle_in_progress"
         }
       ],
       "auto_on": {
@@ -353,7 +353,10 @@
             90,
             35
           ],
-          "expected": "^1倍速$"
+          "ocrKey": "common.speed_label",
+          "ocrParams": {
+            "speed": "1"
+          }
         },
         "2": {
           "recognition": "OCR",
@@ -363,7 +366,10 @@
             90,
             35
           ],
-          "expected": "^2倍速$"
+          "ocrKey": "common.speed_label",
+          "ocrParams": {
+            "speed": "2"
+          }
         },
         "4": {
           "recognition": "OCR",
@@ -373,7 +379,10 @@
             90,
             35
           ],
-          "expected": "^4倍速$"
+          "ocrKey": "common.speed_label",
+          "ocrParams": {
+            "speed": "4"
+          }
         }
       },
       "set_badge": {
@@ -463,7 +472,7 @@
             122,
             40
           ],
-          "expected": "^获得分数$"
+          "ocrKey": "axis.result.score_label"
         },
         {
           "recognition": "OCR",
@@ -473,7 +482,7 @@
             150,
             42
           ],
-          "expected": "^伤害报告$"
+          "ocrKey": "labyrinth.damage_report"
         }
       ],
       "fields": {
@@ -525,7 +534,7 @@
             240,
             42
           ],
-          "expected": "^退出训练场战斗$"
+          "ocrKey": "axis.abandon_title"
         },
         {
           "recognition": "OCR",
@@ -535,7 +544,7 @@
             270,
             42
           ],
-          "expected": "^要退出训练场战斗吗[？?]?$"
+          "ocrKey": "axis.abandon_confirm_text"
         }
       ]
     },
@@ -549,7 +558,7 @@
             150,
             45
           ],
-          "expected": "^角色详情$"
+          "ocrKey": "axis.character_detail_title"
         },
         {
           "recognition": "OCR",
@@ -559,7 +568,7 @@
             160,
             55
           ],
-          "expected": "^确认$"
+          "ocrKey": "common.confirm"
         }
       ]
     },
@@ -573,7 +582,7 @@
             240,
             50
           ],
-          "expected": "^大家的训练场$"
+          "ocrKey": "axis.training_ground"
         }
       ]
     },
@@ -587,7 +596,7 @@
             180,
             52
           ],
-          "expected": "^训练模式$"
+          "ocrKey": "axis.training_mode_title"
         },
         {
           "recognition": "OCR",
@@ -597,7 +606,7 @@
             112,
             48
           ],
-          "expected": "^关闭$"
+          "ocrKey": "common.close"
         }
       ]
     }
@@ -613,7 +622,7 @@
           110,
           52
         ],
-        "expected": "^挑战$"
+        "ocrKey": "common.challenge"
       }
     },
     "start": {
@@ -626,7 +635,7 @@
           175,
           50
         ],
-        "expected": "^战斗开始$"
+        "ocrKey": "labyrinth.battle_start"
       }
     },
     "cancel": {
@@ -639,7 +648,7 @@
           175,
           50
         ],
-        "expected": "^取消$"
+        "ocrKey": "common.cancel"
       }
     },
     "abandon": {
@@ -652,7 +661,7 @@
           180,
           60
         ],
-        "expected": "^放弃$"
+        "ocrKey": "guide_trial.abandon_label"
       }
     },
     "abandon_confirm": {
@@ -665,7 +674,7 @@
           220,
           70
         ],
-        "expected": "^放弃$"
+        "ocrKey": "guide_trial.abandon_label"
       }
     },
     "character_detail_confirm": {
@@ -678,7 +687,7 @@
           160,
           55
         ],
-        "expected": "^确认$"
+        "ocrKey": "common.confirm"
       }
     },
     "characters_top": {

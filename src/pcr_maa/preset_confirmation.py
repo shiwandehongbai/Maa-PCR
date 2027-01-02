@@ -8,8 +8,12 @@ import traceback
 import time
 from maa.custom_recognition import CustomRecognition
 from .frame_recognition import composite_results, same_frame_context
-from .preset_scan import Collector, key, identity_key, unlimited_glyph
+from . import ocr_texts
+from .preset_scan import (Collector, key, identity_key, unlimited_glyph,
+                          MAIN_STORY, DEEP_STORY, NORMAL, HARD, _plain)
 from .event import is_story_h_title, valid_event_identity, read_map_stage_word
+
+EVENT_CATEGORY = _plain(ocr_texts.text('event.title'))
 
 
 def check_confirmation(result, reading, quote):
@@ -31,7 +35,7 @@ def check_confirmation(result, reading, quote):
                 or row.get('limit') != original['limit'] or row.get('title_score', 0) < .9
                 or not row.get('fields_verified')):
             return False
-        if original.get('difficulty') == '普通' and (row.get('unlimited') is not True or original.get('unlimited') is not True):
+        if original.get('difficulty') == NORMAL and (row.get('unlimited') is not True or original.get('unlimited') is not True):
             return False
     s = result['summary']
     return (s['stages'] == len(rows) and s['times'] == sum(quote['counts'])
@@ -160,12 +164,21 @@ class ConfirmationPage(CustomRecognition):
         prefetch('ExecSummaryGroup', SUMMARY.values())
         summary = {}
         for field, name in SUMMARY.items():
-            v = value(name, pattern=r'\d+处' if field == 'stages' else r'\d{1,9}')
+            if field == 'stages':
+                v = value(name, pattern=ocr_texts.text('preset_execution.stage_total'))
+            else:
+                v = value(name, pattern=r'\d{1,9}')
             if v is None and field == 'tickets_cost':
                 v = value('NormalTickets')
             if v is None:
                 return None
-            summary[field] = int(v.removesuffix('处'))
+            if field == 'stages':
+                captured = re.fullmatch(ocr_texts.text('preset_execution.stage_count_capture'), v)
+                if captured is None:
+                    return None
+                summary[field] = int(captured.group(1))
+            else:
+                summary[field] = int(v)
         raw = recognize('ExecRowsOCR')
         words = raw.raw_detail.get('filtered', []) if raw and raw.hit else []
         rows, partial = [], []
@@ -194,21 +207,22 @@ class ConfirmationPage(CustomRecognition):
                 found = value(name, {name: row_override(name)}, pattern)
                 row_evidence[name] = evidence[name]
                 return found
-            category = row_value('ExecRowCategory', '活动' if self.event else '主线关卡|外传|深域关卡')
-            group = 'ExecDeepRowGroup' if category == '深域关卡' else 'ExecRowGroup'
-            names = ROW_FIELDS[1:] if category == '深域关卡' else ROW_FIELDS
+            category = row_value('ExecRowCategory',
+                                 ocr_texts.text('event.title') if self.event else ocr_texts.text('preset_execution.row_category'))
+            group = 'ExecDeepRowGroup' if category == DEEP_STORY else 'ExecRowGroup'
+            names = ROW_FIELDS[1:] if category == DEEP_STORY else ROW_FIELDS
             prefetch(group, names, {name: row_override(name) for name in names})
-            difficulty = row_value('ExecRowDifficulty', '困难|高难|普通') if category != '深域关卡' else None
+            difficulty = row_value('ExecRowDifficulty', ocr_texts.text('preset_execution.row_difficulty')) if category != DEEP_STORY else None
             count = row_value('ExecRowCount', r'\d{1,3}')
-            if count is None and (difficulty == '普通' or
-                    self.map_name and category == '活动' and difficulty == '困难'):
+            if count is None and (difficulty == NORMAL or
+                    self.map_name and category == EVENT_CATEGORY and difficulty == HARD):
                 count = row_value('NormalRowCount', r'\d{1,3}')
             remaining = row_value('ExecRowRemaining', r'\d+[/／]\d+|∞')
-            if difficulty == '普通' and remaining is None and unlimited_glyph(context, argv.image, y, confirmation=True, evidence=row_evidence):
+            if difficulty == NORMAL and remaining is None and unlimited_glyph(context, argv.image, y, confirmation=True, evidence=row_evidence):
                 remaining = '∞'
-            label = row_value('ExecRowSkipLabel', '跳过次数')
-            valid = bool(category and count and remaining and label and (category == '深域关卡' or difficulty))
-            unlimited = remaining == '∞' and difficulty == '普通' and category == '主线关卡'
+            label = row_value('ExecRowSkipLabel', ocr_texts.text('common.skip_count'))
+            valid = bool(category and count and remaining and label and (category == DEEP_STORY or difficulty))
+            unlimited = remaining == '∞' and difficulty == NORMAL and category == MAIN_STORY
             valid = valid and (remaining != '∞' or unlimited)
             a, b = map(int, re.split('[/／]', remaining)) if remaining and remaining != '∞' else (None, None)
             rows.append(dict(title=title, title_score=word['score'], category=category,
@@ -246,7 +260,7 @@ class ConfirmationCollector(Collector):
         # This is a different viewport. Use its own stage total and restrict the
         # longer motion to the calibrated Deep layout, never event confirmations.
         if (page['summary']['stages'] == 5 and 'event_identity' not in page
-                and all(row['category'] == '深域关卡' for row in page['rows'])):
+                and all(row['category'] == DEEP_STORY for row in page['rows'])):
             return 'ExecScanSwipe', [570, 233], [570, 313]
         return None
 

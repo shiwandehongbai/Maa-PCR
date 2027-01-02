@@ -170,6 +170,28 @@ internal static class OcrEvidenceChecks
         target=Path.Combine(output,".runtime","ocr-export","daily",run);
         safe=JObject.Parse(File.ReadAllText(Path.Combine(target,stem+".json")));
         check((string?)safe["image_status"]=="missing","ocr_account_page_exports_metadata_only");
+        // Config-derived evidence fields are additive and sanitized; raw metadata stays local.
+        row["ocrKey"]="home.tab.adventure";row["language"]="zh-Hans";row["expected"]="^冒险$";
+        File.WriteAllText(metadata,row.ToString());Write();
+        safe=JObject.Parse(File.ReadAllText(Path.Combine(target,stem+".json")));
+        check((string?)safe["ocrKey"]=="home.tab.adventure" && (string?)safe["language"]=="zh-Hans"
+            && (string?)safe["expected"]=="^冒险$" && safe["ocrKeys"]==null
+            && safe["recognition"]==null && safe["pipeline"]==null,
+            "ocr_evidence_fields_exported_without_raw_metadata");
+        row["ocrKey"]="Not A Key; PRIVATE_SECRET";
+        File.WriteAllText(metadata,row.ToString());Write();
+        safe=JObject.Parse(File.ReadAllText(Path.Combine(target,stem+".json")));
+        check(safe["ocrKey"]==null && safe["expected"]==null && !safe.ToString().Contains("PRIVATE_SECRET"),
+            "ocr_evidence_invalid_key_not_exported");
+        row.Remove("ocrKey");row.Remove("language");row.Remove("expected");
+        row["ocrKeys"]=new JArray("common.close","schedule.list_setting");
+        row["languages"]=new JArray("zh-Hans","zh-Hans");row["expectedList"]=new JArray("^关闭$","^列表设置$");
+        File.WriteAllText(metadata,row.ToString());Write();
+        safe=JObject.Parse(File.ReadAllText(Path.Combine(target,stem+".json")));
+        check((string?)safe["ocrKeys"]?[1]=="schedule.list_setting" && (string?)safe["expectedList"]?[0]=="^关闭$"
+            && safe["ocrKey"]==null && safe["recognition"]==null && safe["pipeline"]==null,
+            "ocr_evidence_list_exported");
+        row.Remove("ocrKeys");row.Remove("languages");row.Remove("expectedList");
         File.WriteAllText(metadata,"{\"schema\":{},\"password\":\"PRIVATE_SECRET\"}");
         check(Collect().Count==0,"ocr_corrupt_metadata_does_not_break_scan");
         File.WriteAllText(metadata,row.ToString()); File.SetLastWriteTimeUtc(metadata,DateTime.UtcNow.AddDays(-10));

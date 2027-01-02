@@ -12,11 +12,12 @@ import cv2
 import numpy as np
 from maa.custom_recognition import CustomRecognition
 
-from .. import native
+from .. import native, ocr_texts
 from ..frame_recognition import same_frame_context
 from . import equipment_state
 from .batch import BatchStopped
 from .equipment_state import applies
+from .ocr_evidence import remember as _remember_evidence
 from .scene import runtime_resource
 
 
@@ -194,6 +195,7 @@ class EquipmentRecognition(CustomRecognition):
 def equipment_pipeline():
     from .scene import _anchors
     cancel = _anchors()['BATTLE_TEAM_CANCEL_BUTTON']
+    _remember_evidence(PREVIOUS_TEAM, 'labyrinth.equipment.previous_team')
     return {
         READ: dict(recognition='Custom', custom_recognition=NAME, action='DoNothing',
             custom_recognition_param=dict(mode='unqualified'), next=[], timeout=1500, pre_delay=0, post_delay=0),
@@ -201,7 +203,7 @@ def equipment_pipeline():
             custom_recognition_param=dict(mode='unqualified'), max_hit=1, next=[], timeout=1500, pre_delay=0, post_delay=0),
         TEAM_GUARD: dict(recognition='Custom', custom_recognition='LabyrinthCharacters', action='DoNothing',
             custom_recognition_param=dict(mode='unqualified'), next=[], pre_delay=0, post_delay=0),
-        PREVIOUS_TEAM: dict(recognition='OCR', roi=PREVIOUS_LABEL.copy(), expected='^队伍[12]$',
+        PREVIOUS_TEAM: dict(recognition='OCR', roi=PREVIOUS_LABEL.copy(), expected=ocr_texts.text('labyrinth.equipment.previous_team'),
             only_rec=True, threshold=PREVIOUS_SCORE, action='DoNothing', next=[], pre_delay=0, post_delay=0),
         'LabySpecialEquipmentTeamCancel': dict(recognition='TemplateMatch', template=cancel['template'],
             roi=cancel['rois'][0], threshold=.70, method=5, action='DoNothing', next=[], pre_delay=0, post_delay=0),

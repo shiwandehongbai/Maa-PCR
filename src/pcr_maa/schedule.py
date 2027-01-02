@@ -11,10 +11,21 @@ from maa.custom_recognition import CustomRecognition
 from .frame_recognition import same_frame_context
 from maa.define import AlgorithmEnum
 
-from . import native
+from . import native, ocr_texts
 from .native import run
 
-LABELS = {'notifications': '来自可可萝的通知', 'delegated': '交给可可萝'}
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Plain texts stay exported for receipts/tests; they now come from the catalog.
+LABELS = {'notifications': _plain(ocr_texts.text('schedule.section.notifications')),
+          'delegated': _plain(ocr_texts.text('schedule.section.delegated'))}
 
 
 def section_counts(words):
@@ -99,9 +110,9 @@ class SchedulePage(CustomRecognition):
     def day_change_detected(self, context, image):
         # Both fixed popup labels must be read from the failed guard's frame.
         return (self.day_change_text(context, image, 'ScheduleDayChangeTitle',
-                                     [540, 170, 180, 65], r'日期变更')
+                                     [540, 170, 180, 65], ocr_texts.text('schedule.day_change_title'))
                 and self.day_change_text(context, image, 'ScheduleDayChangeBody',
-                                         [530, 335, 190, 60], r'日期已变更[。.]?'))
+                                         [530, 335, 190, 60], ocr_texts.text('schedule.day_change_body')))
 
     def analyze(self, context, argv):
         try:

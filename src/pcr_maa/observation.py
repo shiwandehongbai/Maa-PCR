@@ -1,6 +1,20 @@
 """Conservative summaries of actual Maa OCR boxes in 1280x720 coordinates."""
 import re
 
+from . import ocr_texts
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Substring check over raw OCR summary text; keep the original `in` semantics.
+PRESET_LIST_WORD = _plain(ocr_texts.text('common.preset_list'))
+
 
 def summarize(words):
     def in_box(x1, y1, x2, y2):
@@ -10,7 +24,7 @@ def summarize(words):
     def text_in(*box):
         return " ".join(w["text"] for w in in_box(*box))
 
-    page = "presets" if "关卡一览" in text_in(450, 25, 820, 80) else "unknown"
+    page = "presets" if PRESET_LIST_WORD in text_in(450, 25, 820, 80) else "unknown"
     slots = [{"slot": i + 1, "name": text_in(65 + i * 157, 90, 65 + (i + 1) * 157, 131) or None}
              for i in range(7)] if page == "presets" else []
     rows = []

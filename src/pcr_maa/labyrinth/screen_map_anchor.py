@@ -1,9 +1,11 @@
 """Observe the occupied platform and its visibly illuminated outgoing bridges."""
 from pathlib import Path
+import re
 
 import cv2
 import numpy as np
 
+from .. import ocr_texts
 from ..frame_recognition import frame_pixel_sha256
 from .area import area_pipeline, CURRENT_ROI, TOTAL_ROI, LABEL_ROI, _rows, _word
 from .node_pixels import NodePixels
@@ -17,10 +19,10 @@ _ART = Path(__file__).resolve().parents[3] / 'assets/resource/image/labyrinth/ma
 _KINDS = {2: 'normal', 3: 'ex', 4: 'link', 5: 'event', 6: 'relic', 7: 'shop', 8: 'boss'}
 _PREVIEW = 'LabyScreenRelicPreviewArea'
 _PREVIEW_WORDS = {
-    'LabyAreaLabel': (LABEL_ROI, '区域'),
-    'LabyMapMenu': ((1180, 55, 90, 55), '菜单'),
-    'LabyMapRetreatLabel': ((850, 620, 110, 65), '撤退'),
-    'LabyMapReturnLabel': ((1100, 620, 110, 65), '返回'),
+    'LabyAreaLabel': (LABEL_ROI, ocr_texts.text('labyrinth.region_label')),
+    'LabyMapMenu': ((1180, 55, 90, 55), ocr_texts.text('labyrinth.menu')),
+    'LabyMapRetreatLabel': ((850, 620, 110, 65), ocr_texts.text('labyrinth.retreat')),
+    'LabyMapReturnLabel': ((1100, 620, 110, 65), ocr_texts.text('labyrinth.return')),
 }
 _PREVIEW_PARTS = [*_PREVIEW_WORDS, 'LabyAreaCurrent', 'LabyAreaTotal', 'LabyMapFooterBright']
 _PECORINE_STANDING = ((3,54,20,61,.90), (24,85,13,57,.85))
@@ -227,7 +229,8 @@ class ScreenMapAnchor:
             return None
         try:
             parts = _rows(result.raw_detail, _PREVIEW_PARTS, {_PREVIEW})
-            if any(_word(parts[name], roi) != word for name, (roi, word) in _PREVIEW_WORDS.items()):
+            if any(re.fullmatch(word, _word(parts[name], roi)) is None
+                   for name, (roi, word) in _PREVIEW_WORDS.items()):
                 return None
             current = _word(parts['LabyAreaCurrent'], CURRENT_ROI, strict_all=True)
             total = _word(parts['LabyAreaTotal'], TOTAL_ROI, strict_all=True)

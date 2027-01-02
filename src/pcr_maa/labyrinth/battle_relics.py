@@ -6,6 +6,7 @@ the dialog. Overlap is measured from pixels, not inferred from the swipe.
 import cv2
 import numpy as np
 
+from .. import ocr_texts
 from .batch import BatchStopped
 from .config import valid_guild_id
 from .relic_recognition import load_catalog
@@ -17,8 +18,13 @@ _COLS = (118, 694, 1270)
 _PITCH = 378
 _FIRST, _LAST = 296, 566  # title underline on the first and last page
 _TOP, _BOTTOM = 239, 849  # scroll thumb endpoints
-_MARKS = (None, '加速', '弱体', '会心', '强化', '守备')
-_HUES = {'加速': 94, '弱体': 141, '会心': 24, '强化': 8, '守备': 55}
+_HASTE = ocr_texts.text('labyrinth.mark.haste')
+_WEAKEN = ocr_texts.text('labyrinth.mark.weaken')
+_CRIT = ocr_texts.text('labyrinth.mark.crit')
+_ENHANCE = ocr_texts.text('labyrinth.mark.enhance')
+_GUARD = ocr_texts.text('labyrinth.mark.guard')
+_MARKS = (None, _HASTE, _WEAKEN, _CRIT, _ENHANCE, _GUARD)
+_HUES = {_HASTE: 94, _WEAKEN: 141, _CRIT: 24, _ENHANCE: 8, _GUARD: 55}
 MAX_PAGES = 16
 
 

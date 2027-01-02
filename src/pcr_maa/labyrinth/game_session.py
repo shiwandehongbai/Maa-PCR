@@ -9,8 +9,9 @@ prove a handoff, or settle any previous unknown consumption.
 from copy import deepcopy
 from dataclasses import dataclass
 import math, time
-from .. import native, anchors, player_log
+from .. import native, anchors, ocr_texts, player_log
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .readback import single_task_node
 from .interruptions import date_changed_pipeline
 from .session import (title_pipeline,title_player_id,notice_pipeline,home_announcement_pipeline,
@@ -62,8 +63,8 @@ _PAGES={
     'labyrinth_home':'LabyClientResumeHomeObserved',
 }
 _MENU_LABELS=(
-    ('LabyClientMainMenuTitle','主菜单',[60,0,180,80]),
-    ('LabyClientMainMenuProfileLabel','简介',[470,235,150,70]),
+    ('LabyClientMainMenuTitle','labyrinth.main_menu',[60,0,180,80]),
+    ('LabyClientMainMenuProfileLabel','labyrinth.profile.title',[470,235,150,70]),
 )
 
 
@@ -89,10 +90,16 @@ def logged_navigation_pipeline():
     nodes={}
     # Full-text crops avoid detector grouping changing OCR between HOME endpoints.
     shared=json.loads((Path(__file__).resolve().parents[3]/'assets/resource/pipeline/home_text.json').read_text(encoding='utf-8'))
+    for name, fields in ocr_texts.expand_pipeline_nodes(shared, source='home_text.json').items():
+        shared[name].update(fields)
+        shared[name].pop('ocrKey', None)
+        shared[name].pop('ocrParams', None)
     nodes.update(deepcopy(shared))
-    for local, common in (('LabyClientAdventureLabel','HomeAdventureText'),
-                          ('LabyClientScheduleLabel','HomeScheduleText'),('LabyClientGiftLabel','HomeGiftText')):
+    for local, common, key in (('LabyClientAdventureLabel','HomeAdventureText','home.tab.adventure'),
+                          ('LabyClientScheduleLabel','HomeScheduleText','home.tab.schedule'),
+                          ('LabyClientGiftLabel','HomeGiftText','home.tab.gift')):
         nodes[local]=deepcopy(shared[common])
+        _remember_evidence(local,key)
     # OCR is the primary HOME proof and stays byte-identical to the shared
     # document; `pcr_maa.anchors` adds the home button icon row as the pixel
     # fallback for clients whose recognizer misreads the bottom words. The icon
@@ -108,7 +115,8 @@ def logged_navigation_pipeline():
     # These menu labels and targets were independently sampled. Menu's bottom
     # adventure word does not pass complete-word OCR, so the sampled icon target
     # is guarded by the two complete Main Menu anchors, never a residual '险'.
-    nodes['LabyClientMainMenuButtonText']=_label('^主菜单$',[1130,650,150,70])
+    nodes['LabyClientMainMenuButtonText']=_label(ocr_texts.text('labyrinth.main_menu'),[1130,650,150,70])
+    _remember_evidence('LabyClientMainMenuButtonText','labyrinth.main_menu')
     # The 新内容 badge can replace the footer label. The exposed crystal tip
     # stays in the same position and supplies its own measured click box.
     nodes['LabyClientMainMenuButtonCrystal']=dict(recognition='TemplateMatch',
@@ -118,7 +126,9 @@ def logged_navigation_pipeline():
     nodes['LabyClientMainMenuButton']=dict(recognition='Or',
         any_of=['LabyClientMainMenuButtonText','LabyClientMainMenuButtonCrystal'],
         action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
-    for name,text,roi in _MENU_LABELS:nodes[name]=_label('^'+text+'$',roi)
+    for name,key,roi in _MENU_LABELS:
+        nodes[name]=_label(ocr_texts.text(key),roi)
+        _remember_evidence(name,key)
     menu=[name for name,_,_ in _MENU_LABELS]
     nodes[_PAGES['menu']]=dict(recognition='And',all_of=menu,
         action='DoNothing',next=[],timeout=3000,pre_delay=0,post_delay=0)
@@ -160,7 +170,8 @@ def game_session_pipeline(expected_player_id,*,server='cn-bilibili'):
     # Observe actual title ID independently, then gate Start with the exact
     # expected ID again. Neither observation nor reported ID echoes settings.
     nodes['LabyClientTitlePlayerIdBound']=deepcopy(nodes['LabyClientTitlePlayerId'])
-    nodes['LabyClientTitlePlayerId']['expected']=r'^ID[:：]\s*[0-9][0-9\s]*$'
+    nodes['LabyClientTitlePlayerId']['expected']=ocr_texts.text('labyrinth.title.player_id_any')
+    _remember_evidence('LabyClientTitlePlayerId','labyrinth.title.player_id_any')
     nodes['LabyClientTitleStartOnce']['all_of']=[
         'LabyClientTitlePlayerIdBound' if n=='LabyClientTitlePlayerId' else n
         for n in nodes['LabyClientTitleStartOnce']['all_of']]
@@ -180,13 +191,17 @@ def game_session_pipeline(expected_player_id,*,server='cn-bilibili'):
             any_of=['LabyDateChangedObserved',node],action='DoNothing',next=[],
             timeout=5000,rate_limit=250,pre_delay=0,post_delay=0)
     nodes['LabyClientAfterTitleGiftLabel']=deepcopy(nodes['LabyClientGiftLabel'])
+    _remember_evidence('LabyClientAfterTitleGiftLabel','home.tab.gift')
     nodes['LabyClientAfterTitleHomeObserved']=deepcopy(nodes['LabyClientGameHomeObserved'])
     nodes['LabyClientAfterTitleHomeObserved']['all_of']=[
         'LabyClientAfterTitleGiftLabel' if n=='LabyClientGiftLabel' else n
         for n in nodes['LabyClientGameHomeObserved']['all_of']]
-    nodes['LabyClientDownloadErrorTitle']=_label('^下载错误$',[480,170,330,60])
-    nodes['LabyClientDownloadErrorBody']=_label('^通信超时$',[480,310,320,50])
-    nodes['LabyClientDownloadRetryLabel']=_label('^重试$',[650,450,275,85])
+    nodes['LabyClientDownloadErrorTitle']=_label(ocr_texts.text('labyrinth.download_error.title'),[480,170,330,60])
+    nodes['LabyClientDownloadErrorBody']=_label(ocr_texts.text('labyrinth.download_error.timeout'),[480,310,320,50])
+    nodes['LabyClientDownloadRetryLabel']=_label(ocr_texts.text('labyrinth.download_error.retry'),[650,450,275,85])
+    _remember_evidence('LabyClientDownloadErrorTitle','labyrinth.download_error.title')
+    _remember_evidence('LabyClientDownloadErrorBody','labyrinth.download_error.timeout')
+    _remember_evidence('LabyClientDownloadRetryLabel','labyrinth.download_error.retry')
     download=['LabyClientDownloadRetryLabel','LabyClientDownloadErrorTitle','LabyClientDownloadErrorBody']
     nodes['LabyClientDownloadErrorObserved']=dict(recognition='And',all_of=download,
         action='DoNothing',next=[],timeout=3000,pre_delay=0,post_delay=0)
@@ -199,10 +214,14 @@ def game_session_pipeline(expected_player_id,*,server='cn-bilibili'):
     # Word boxes and scores were read from the live 1280x720 11.7.2 failure frame:
     # 数据下载 582,179,114,34 (.9988); 即将下载新增数据。542,331,182,19 (.9951);
     # 确认 756,476,61,35 (.9981); 取消 465,479,57,32 (.9997).
-    nodes['LabyClientDataDownloadTitle']=_label('^数据下载$',[470,160,340,70])
-    nodes['LabyClientDataDownloadPrompt']=_label('^即将下载新增数据[。.]?$',[400,290,480,90])
-    nodes['LabyClientDataDownloadConfirmLabel']=_label('^确认$',[660,440,290,100])
-    nodes['LabyClientDataDownloadCancelLabel']=_label('^取消$',[400,440,290,100])
+    nodes['LabyClientDataDownloadTitle']=_label(ocr_texts.text('labyrinth.data_download.title'),[470,160,340,70])
+    nodes['LabyClientDataDownloadPrompt']=_label(ocr_texts.text('labyrinth.data_download.prompt'),[400,290,480,90])
+    nodes['LabyClientDataDownloadConfirmLabel']=_label(ocr_texts.text('common.confirm'),[660,440,290,100])
+    nodes['LabyClientDataDownloadCancelLabel']=_label(ocr_texts.text('common.cancel'),[400,440,290,100])
+    _remember_evidence('LabyClientDataDownloadTitle','labyrinth.data_download.title')
+    _remember_evidence('LabyClientDataDownloadPrompt','labyrinth.data_download.prompt')
+    _remember_evidence('LabyClientDataDownloadConfirmLabel','common.confirm')
+    _remember_evidence('LabyClientDataDownloadCancelLabel','common.cancel')
     data_download=['LabyClientDataDownloadTitle','LabyClientDataDownloadPrompt',
         'LabyClientDataDownloadConfirmLabel','LabyClientDataDownloadCancelLabel']
     nodes['LabyClientDataDownloadObserved']=dict(recognition='And',all_of=data_download,
@@ -525,11 +544,12 @@ class MaaGameSession:
             or any(type(row) is not dict for row in rows)
             or [row.get('name') for row in rows]!=[name for name,_,_ in _MENU_LABELS]):
             raise BatchStopped('game_session_readback_unknown')
-        for row,(name,text,roi) in zip(rows,_MENU_LABELS):
+        for row,(name,key,roi) in zip(rows,_MENU_LABELS):
             detail=row.get('detail');words=detail.get('filtered') if type(detail) is dict else None
             if (row.get('algorithm')!='OCR' or type(words) is not list or len(words)!=1
                 or type(words[0]) is not dict or detail.get('best')!=words[0]
-                or row.get('box')!=words[0].get('box') or words[0].get('text')!=text):
+                or row.get('box')!=words[0].get('box')
+                or not ocr_texts.fullmatches(key,words[0].get('text'))):
                 raise BatchStopped('game_session_readback_unknown')
             box=words[0].get('box');score=words[0].get('score')
             if not _box(box) or type(score) not in (int,float):raise BatchStopped('game_session_readback_unknown')

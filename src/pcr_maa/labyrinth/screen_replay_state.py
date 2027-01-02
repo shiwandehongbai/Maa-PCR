@@ -1,11 +1,17 @@
 """Historical checkpoint replay helpers. Excluded from player builds."""
 from dataclasses import replace
 
+from .. import ocr_texts
 from .event_context import _amount, _CHAIN_EVENTS, base_forecast, bind_event
 from .event_outcomes import PRINCIPAL
 
 
 _SLOT_SEQUENCE = (13161, 23161, 33161)
+
+
+def _reward_signature(amount):
+    return [ocr_texts.plain('labyrinth.obtained_title'),
+            f"{ocr_texts.text('labyrinth.item.alpha_coin')}×{amount}"]
 
 
 def _screen_key(progress):
@@ -98,7 +104,7 @@ def track_screen_funds(saved, action, before, after, updated):
     amount = _alpha_coin_amount(before.get('items'))
     index = _SLOT_SEQUENCE.index(uid)
     rows = _chain_rows(saved) if index else []
-    signature = ['获得道具', f'阿尔法金币×{amount}']
+    signature = _reward_signature(amount)
     if (not key or move.get('event_origin_id') != 1316 or rows is None or len(rows) != index or amount is None
             or source != dict(type='event_select', event_id=uid // 10, choice_id=uid)
             or source != saved.get('last_action') or source not in offer.get('candidate_actions', ())
@@ -131,7 +137,7 @@ def screen_floor(before, progress):
     arrived = progress.get('last_after') or {}
     uid = rows[-1]['choice']
     source = dict(type='event_select', event_id=uid // 10, choice_id=uid)
-    signature = ['获得道具', f"阿尔法金币×{rows[-1]['amount']}"]
+    signature = _reward_signature(rows[-1]['amount'])
     if (last.get('type') != 'close_event_result' or last.get('event_source') != source
             or last.get('signature') != signature or last not in award.get('candidate_actions', ())
             or award.get('event_source') != source or award.get('signature') != signature
@@ -173,7 +179,7 @@ def slot_exit_verified(state, observation):
         amount = _alpha_coin_amount(award.get('items'))
         if (amount is None or source != dict(type='event_select', event_id=uid // 10, choice_id=uid)
                 or award.get('event_source') != source or award.get('scene') != 'event_obtained'
-                or award.get('signature') != ['获得道具', f'阿尔法金币×{amount}']
+                or award.get('signature') != _reward_signature(amount)
                 or action.get('signature') != award.get('signature') or action not in award.get('candidate_actions', ())):
             return False
     elif (action.get('type') == 'event_select' and action.get('choice_id') in (23162, 33162)

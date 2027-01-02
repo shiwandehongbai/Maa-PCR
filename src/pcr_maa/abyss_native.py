@@ -10,9 +10,34 @@ from uuid import uuid4
 
 from maa.custom_recognition import CustomRecognition
 from .frame_recognition import same_frame_context
-from . import native
+from . import native, ocr_texts
 from .abyss import DIFFICULTIES, SCOPE, assess_home, check_quote, check_ticket, normalize_period, same_quote
 from .schedule_house import completed
+
+
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Raw row labels and the identity mode text are plain catalog values; rows keep
+# the same Chinese evidence values as before.
+ABYSS_OUTPOST_TITLE = _plain(ocr_texts.text('abyss.outpost', catalog=_catalog()))
+ABYSS_MODE_TITLE = _plain(ocr_texts.text('abyss.title', catalog=_catalog()))
 
 
 def _detail(receipt, name):
@@ -81,7 +106,7 @@ def _quote_rows(words, reading, *, ticket=False):
     rows, row_evidence = [], {}
     row_rois = {}
     for title, expected in zip(titles, planned):
-        if title.get('score', 0) < .9 or title['text'].strip() != '前哨关卡':
+        if title.get('score', 0) < .9 or title['text'].strip() != ABYSS_OUTPOST_TITLE:
             raise _NoMatch('abyss_quote_title_unknown')
         y = title['box'][1]
         if rows and y - titles[len(rows)-1]['box'][1] < 65:
@@ -94,14 +119,19 @@ def _quote_rows(words, reading, *, ticket=False):
             roi[1] += y - 147
             if roi[1] < 132 or roi[1] + roi[3] > 425:
                 raise _NoMatch('abyss_quote_row_layout_unknown')
-            return name, {name: dict(roi=roi, **({'expected': '^' + expected['difficulty'] + '$'}
-                                              if field == 'Difficulty' else {'only_rec': False}
-                                              if field == 'Remaining' else {}))}
+            if field == 'Difficulty':
+                catalog = _catalog()
+                params = {'difficulty': expected['difficulty']}
+                ocr_texts.remember_evidence(name, 'abyss.difficulty_exact', params=params,
+                                            catalog=catalog)
+                return name, {name: dict(roi=roi, expected=ocr_texts.pattern(
+                    'abyss.difficulty_exact', params, catalog=catalog))}
+            return name, {name: dict(roi=roi, **({'only_rec': False} if field == 'Remaining' else {}))}
         def word(field):
             return words.word(*override(field))
-        if word('Mode') != '深渊讨伐战' or word('Difficulty') != expected['difficulty']:
+        if word('Mode') != ABYSS_MODE_TITLE or word('Difficulty') != expected['difficulty']:
             raise _NoMatch('abyss_quote_row_identity_changed')
-        row = dict(title='前哨关卡', mode='深渊讨伐战', difficulty=expected['difficulty'],
+        row = dict(title=ABYSS_OUTPOST_TITLE, mode=ABYSS_MODE_TITLE, difficulty=expected['difficulty'],
                    times=words.integer(*override('Times')), fields_verified=True)
         if not ticket:
             word('RemainingLabel'); word('TimesLabel')
@@ -126,7 +156,7 @@ class AbyssHomePage(CustomRecognition):
             guard = words.recognize('AbyssHomeGuard')
             if not guard or not guard.hit:
                 return None
-            identity = dict(mode='深渊讨伐战', event_name=words.word('AbyssEventName'),
+            identity = dict(mode=ABYSS_MODE_TITLE, event_name=words.word('AbyssEventName'),
                             period=normalize_period(words.word('AbyssPeriod')))
             rows = []
             for key, difficulty in zip(('Normal', 'Hard', 'VeryHard'), DIFFICULTIES):

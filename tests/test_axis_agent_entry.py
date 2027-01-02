@@ -38,7 +38,8 @@ def env(tmp_path, monkeypatch):
     from pcr_maa import axis_runner as owned_axis
     monkeypatch.setattr(owned_axis, 'RUN_ROOT', tmp_path / 'axis-reports')
     owner = NS(inited=True, stopping=False, controller=NS(uuid='synthetic-controller'))
-    context = NS(tasker=owner, get_task_job=lambda: NS(job_id=1))
+    context = NS(tasker=owner, get_task_job=lambda: NS(job_id=1),
+                 override_pipeline=lambda payload: True)
 
     def grant(selection, **changes):
         value = dict(invocation_id=uuid4().hex, root_task_id=1,

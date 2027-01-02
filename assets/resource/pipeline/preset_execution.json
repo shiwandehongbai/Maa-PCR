@@ -191,7 +191,8 @@
   },
   "ExecSweepButton": {
     "recognition": "OCR",
-    "expected": "^一键扫荡$",
+    "expected": "(?!)",
+    "ocrKey": "common.one_key_sweep",
     "threshold": 0.9,
     "only_rec": true,
     "action": "DoNothing",
@@ -271,7 +272,8 @@
       184,
       38
     ],
-    "expected": "^一键扫荡确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_confirm_title",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -310,7 +312,8 @@
       165,
       56
     ],
-    "expected": "^挑战$",
+    "expected": "(?!)",
+    "ocrKey": "common.challenge",
     "threshold": 0.9,
     "only_rec": false,
     "next": []
@@ -330,7 +333,8 @@
   },
   "ExecUnsafeStop": {
     "recognition": "OCR",
-    "expected": "恢复|回复|重置|宝石|购买|不足",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.unsafe_stop",
     "threshold": 0.7,
     "next": [],
     "action": "StopTask"
@@ -343,7 +347,8 @@
       160,
       56
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "only_rec": false,
     "next": []
@@ -356,7 +361,8 @@
       450,
       36
     ],
-    "expected": "^消耗扫荡券和体力，进行以下关卡。确认吗[？?]$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_confirm_body",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -369,7 +375,8 @@
       98,
       35
     ],
-    "expected": "^消耗体力$",
+    "expected": "(?!)",
+    "ocrKey": "common.cost_stamina",
     "threshold": 0.9,
     "only_rec": false,
     "next": []
@@ -382,7 +389,8 @@
       72,
       30
     ],
-    "expected": "^消耗券$",
+    "expected": "(?!)",
+    "ocrKey": "common.cost_ticket",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -395,7 +403,8 @@
       50,
       32
     ],
-    "expected": "^体力$",
+    "expected": "(?!)",
+    "ocrKey": "common.stamina",
     "threshold": 0.9,
     "only_rec": false,
     "next": []
@@ -408,7 +417,8 @@
       25,
       28
     ],
-    "expected": "^券$",
+    "expected": "(?!)",
+    "ocrKey": "common.ticket",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -421,7 +431,8 @@
       100,
       31
     ],
-    "expected": "^扫荡的关卡$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.stages_label",
     "threshold": 0.9,
     "only_rec": false,
     "next": []
@@ -434,7 +445,8 @@
       120,
       31
     ],
-    "expected": "^合计扫荡次数$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.times_label",
     "threshold": 0.9,
     "only_rec": false,
     "next": []
@@ -486,7 +498,8 @@
       94,
       43
     ],
-    "expected": "^\\d+处$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.stage_total",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -512,7 +525,8 @@
       146,
       36
     ],
-    "expected": "^主线关卡$|^外传$|^深域关卡$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.row_category",
     "threshold": 0.9,
     "only_rec": false,
     "next": [],
@@ -533,7 +547,8 @@
       145,
       36
     ],
-    "expected": "^困难$|^高难$|^普通$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.row_difficulty",
     "threshold": 0.9,
     "only_rec": false,
     "next": [],
@@ -596,7 +611,8 @@
       94,
       32
     ],
-    "expected": "^跳过次数$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip_count",
     "threshold": 0.9,
     "only_rec": false,
     "next": [],
@@ -983,7 +999,8 @@
       389,
       29
     ],
-    "expected": "^[！!]?由于体力不足，因此有不能进行的关卡。$|^体力不足$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.stamina_shortage",
     "only_rec": true,
     "threshold": 0.9,
     "next": []
@@ -996,7 +1013,8 @@
       440,
       46
     ],
-    "expected": "^扫荡券不足$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.ticket_shortage",
     "threshold": 0.9,
     "next": []
   },
@@ -1008,7 +1026,8 @@
       175,
       45
     ],
-    "expected": "^扫荡结果$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_result",
     "threshold": 0.9,
     "next": []
   },
@@ -1020,7 +1039,8 @@
       275,
       69
     ],
-    "expected": "^扫荡完成[！!]$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_complete",
     "threshold": 0.9,
     "next": []
   },
@@ -1032,7 +1052,8 @@
       107,
       51
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "next": []
   },
@@ -1086,7 +1107,8 @@
       176,
       44
     ],
-    "expected": "^扫荡结果$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep_result",
     "threshold": 0.9,
     "next": []
   },
@@ -1098,7 +1120,8 @@
       228,
       30
     ],
-    "expected": "^玩家经验值达到最大$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.max_exp_body",
     "threshold": 0.9,
     "next": []
   },
@@ -1110,7 +1133,8 @@
       176,
       32
     ],
-    "expected": "^无法收取[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.max_exp_unavailable",
     "threshold": 0.9,
     "next": []
   },
@@ -1153,7 +1177,8 @@
       275,
       60
     ],
-    "expected": "^跳过完毕$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip_done",
     "threshold": 0.9,
     "next": []
   },
@@ -1165,7 +1190,8 @@
       160,
       250
     ],
-    "expected": "^第[1-9][0-9]*次$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.sweep_round",
     "threshold": 0.9,
     "next": []
   },
@@ -1177,7 +1203,8 @@
       115,
       250
     ],
-    "expected": "^经验值",
+    "expected": "(?!)",
+    "ocrKey": "common.exp_label",
     "threshold": 0.9,
     "next": []
   },
@@ -1275,7 +1302,8 @@
       155,
       55
     ],
-    "expected": "^等级提升$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.level_up_title",
     "threshold": 0.9,
     "next": []
   },
@@ -1287,7 +1315,8 @@
       150,
       50
     ],
-    "expected": "^体力回复了[！!]$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.level_up_body",
     "threshold": 0.9,
     "next": []
   },
@@ -1299,7 +1328,8 @@
       120,
       75
     ],
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "threshold": 0.9,
     "next": []
   },
@@ -1337,7 +1367,8 @@
       154,
       45
     ],
-    "expected": "^限定商店$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.limited_shop_title",
     "threshold": 0.9,
     "next": []
   },
@@ -1349,7 +1380,8 @@
       218,
       30
     ],
-    "expected": "^限定商店新增了道具。?$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.limited_shop_notice",
     "threshold": 0.9,
     "next": []
   },
@@ -1361,7 +1393,8 @@
       249,
       28
     ],
-    "expected": "^在主页的商店中也能购买。?$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.limited_shop_instruction",
     "threshold": 0.9,
     "next": []
   },
@@ -1373,7 +1406,8 @@
       100,
       52
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "next": []
   },
@@ -1423,7 +1457,8 @@
       198,
       32
     ],
-    "expected": "^1个关卡的使用券张数$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.fit_label",
     "threshold": 0.9,
     "only_rec": true
   },
@@ -1886,7 +1921,8 @@
   },
   "FitUnsafeStop": {
     "recognition": "OCR",
-    "expected": "恢复|回复|重置|宝石|购买",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.fit_unsafe_stop",
     "threshold": 0.7,
     "next": [],
     "action": "StopTask"
@@ -1911,7 +1947,8 @@
       212,
       43
     ],
-    "expected": "^挑战团队战吧$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.clan_title",
     "threshold": 0.9,
     "next": []
   },
@@ -1923,7 +1960,8 @@
       139,
       32
     ],
-    "expected": "^获得[1-9]\\d{0,5}CP$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.clan_cp",
     "threshold": 0.9,
     "next": []
   },
@@ -1935,7 +1973,8 @@
       290,
       33
     ],
-    "expected": "^团队战的挑战次数增加了[1-9]\\d?次$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.clan_increase",
     "threshold": 0.9,
     "next": []
   },
@@ -1947,7 +1986,8 @@
       77,
       48
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.9,
     "next": []
   },
@@ -1959,7 +1999,8 @@
       163,
       48
     ],
-    "expected": "^前往团队战$",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.clan_go",
     "threshold": 0.9,
     "next": []
   },
@@ -1971,7 +2012,8 @@
       135,
       38
     ],
-    "expected": "^关卡一览$",
+    "expected": "(?!)",
+    "ocrKey": "common.preset_list",
     "threshold": 0.9,
     "next": []
   },
@@ -1983,7 +2025,8 @@
       633,
       534
     ],
-    "expected": "宝石|购买|支付|消耗|充值|确认|领取|[Bb]uy|[Gg]ems|[Pp]ay",
+    "expected": "(?!)",
+    "ocrKey": "preset_execution.clan_danger",
     "threshold": 0.7,
     "next": []
   },

@@ -1,12 +1,13 @@
 """Single bounded, catalogue-backed event choice via Maa; CC BY-NC-SA 4.0."""
 import time as time  # Compatibility with event replay clocks.
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
 from .events import Choice,Planner
 from .event_context import bind_event, legal_controls, unavailable_preferences
 from .event_funds import next_protocol_link
 from .roles import Context,configured_optimizer,strategy_value
 from .event_observation import NODE,NAME,EventRecognition,event_pipeline,event_readback
+from .ocr_evidence import remember as _remember_evidence
 from .scene import MaaSceneRuntime,runtime_resource
 from .timing import Timings
 
@@ -14,7 +15,7 @@ from .timing import Timings
 def choose_event_once(tasker, event_id, selected):
     """Match the same event and its enabled button again on the click frame."""
     nodes = {
-        'LabyEventSelectWord': dict(recognition='OCR', expected=r'^选择$', roi=list(selected.rect),
+        'LabyEventSelectWord': dict(recognition='OCR', expected=ocr_texts.text('labyrinth.select'), roi=list(selected.rect),
                                     threshold=.8, action='DoNothing', next=[]),
         'LabyEventSelectGuard': dict(recognition='Custom', custom_recognition=NAME,
                                      custom_recognition_param=dict(event_id=event_id, slot=selected.slot),
@@ -26,6 +27,7 @@ def choose_event_once(tasker, event_id, selected):
     if not tasker.resource.override_pipeline(nodes):
         raise native.NativeInputNotSent(dict(input_execution='not_sent', pre_input_validation_failed=True,
                                             reason='event_input_unknown'))
+    _remember_evidence('LabyEventSelectWord','labyrinth.select')
     receipt = native.run(tasker, 'LabyEventSelectOnce', reset_hits=('LabyEventSelectOnce',))
     done = next((n for n in receipt.get('nodes', [])
                  if n.get('name') == 'LabyEventSelectOnce' and n.get('completed') is True), None)

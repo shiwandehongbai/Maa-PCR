@@ -6,11 +6,20 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from pcr_maa import native
+from pcr_maa import native, ocr_texts
 from pcr_maa.labyrinth import scene
 from pcr_maa.labyrinth.movement import movement_pipeline
 
-PIPELINE = json.loads((native.RESOURCE / 'pipeline/labyrinth.json').read_text('utf8'))
+def _resolved_pipeline(name):
+    document = json.loads((native.RESOURCE / 'pipeline' / name).read_text('utf8'))
+    for node, fields in ocr_texts.expand_pipeline_nodes(document, source=name).items():
+        document[node].update(fields)
+        document[node].pop('ocrKey', None)
+        document[node].pop('ocrParams', None)
+    return document
+
+
+PIPELINE = _resolved_pipeline('labyrinth.json')
 BUTTON = 'BATTLE_CHALLENGE_BUTTON'
 MAP = 'BATTLE_CHALLENGE_VIEW_MAP_BUTTON'
 

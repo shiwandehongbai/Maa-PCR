@@ -5,8 +5,9 @@ never receives an expected account; comparison belongs to the caller after
 profile_player_id parses the actual readback. No input or handoff is provided.
 """
 import math, re
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .readback import single_task_node
 from .interruptions import date_changed_pipeline
 from .session import reconnect_pipeline
@@ -15,12 +16,19 @@ PROFILE_NODE="LabyClientProfileObserved"
 PROFILE_WAIT="LabyClientProfileWait"
 _UID="LabyClientProfilePlayerId"
 _LABELS={
-    "LabyClientProfileTitle":([80,0,135,76],r"^简介$"),
-    "LabyClientProfileGenerate":([1030,14,220,55],r"^生成简介$"),
-    "LabyClientProfileChangeRole":([650,285,132,53],r"^变更角色$"),
-    "LabyClientProfileIdLabel":([645,555,137,40],r"^玩家\s*ID$"),
+    "LabyClientProfileTitle":([80,0,135,76],ocr_texts.text("labyrinth.profile.title")),
+    "LabyClientProfileGenerate":([1030,14,220,55],ocr_texts.text("labyrinth.profile.generate")),
+    "LabyClientProfileChangeRole":([650,285,132,53],ocr_texts.text("labyrinth.profile.change_role")),
+    "LabyClientProfileIdLabel":([645,555,137,40],ocr_texts.text("labyrinth.profile.player_id_label")),
     _UID:([795,554,230,41],r"^\s*[0-9][0-9\s]*$"),
-    "LabyClientProfileIdCopy":([1040,550,183,51],r"^ID\s*复制$"),
+    "LabyClientProfileIdCopy":([1040,550,183,51],ocr_texts.text("labyrinth.profile.copy_id")),
+}
+_LABEL_EVIDENCE={
+    "LabyClientProfileTitle":'labyrinth.profile.title',
+    "LabyClientProfileGenerate":'labyrinth.profile.generate',
+    "LabyClientProfileChangeRole":'labyrinth.profile.change_role',
+    "LabyClientProfileIdLabel":'labyrinth.profile.player_id_label',
+    "LabyClientProfileIdCopy":'labyrinth.profile.copy_id',
 }
 
 
@@ -35,6 +43,8 @@ def profile_pipeline(*,wait_ms=10000):
         timeout=wait_ms,rate_limit=250,pre_delay=0,post_delay=0)
     nodes[PROFILE_WAIT]=dict(recognition="Or",any_of=["LabyDateChangedObserved","LabyDisconnect6002Observed",PROFILE_NODE],
         action="DoNothing",next=[],timeout=wait_ms,rate_limit=250,pre_delay=0,post_delay=0)
+    for name,key in _LABEL_EVIDENCE.items():
+        _remember_evidence(name,key)
     return nodes
 
 

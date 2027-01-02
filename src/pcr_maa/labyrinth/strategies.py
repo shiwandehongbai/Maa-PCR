@@ -4,6 +4,7 @@ Only recognized identities enter decisions. Selection and purchase confirmation
 remain the responsibility of the Maa adapter, using a new frame after input.
 """
 from dataclasses import dataclass
+from .. import ocr_texts
 
 # One table for all login methods. Guilds 6..10 were added from
 # SatenRuiko10032/limingjie-assistant a9ac22e6. The guild 2 healer fallback
@@ -23,8 +24,15 @@ UPSTREAM_OPENING_SLOTS = {
  10: (('1056',),('1299',),('1051',))}
 OPENING = UPSTREAM_OPENING_SLOTS  # historical name used by ported tests
 GRANTED = {5: ('1068',)}
-MARKS = ('加速','会心','守备','强化','弱体')
-ALIASES = {'暴击':'会心','削弱':'弱体','崩弱':'弱体'}
+_MARK_HASTE = ocr_texts.text('labyrinth.mark.haste')
+_MARK_CRIT = ocr_texts.text('labyrinth.mark.crit')
+_MARK_GUARD = ocr_texts.text('labyrinth.mark.guard')
+_MARK_ENHANCE = ocr_texts.text('labyrinth.mark.enhance')
+_MARK_WEAKEN = ocr_texts.text('labyrinth.mark.weaken')
+MARKS = (_MARK_HASTE,_MARK_CRIT,_MARK_GUARD,_MARK_ENHANCE,_MARK_WEAKEN)
+ALIASES = {ocr_texts.text('labyrinth.mark.crit_variant'):_MARK_CRIT,
+           ocr_texts.text('labyrinth.mark.weaken_variant'):_MARK_WEAKEN,
+           ocr_texts.text('labyrinth.mark.weaken_typo'):_MARK_WEAKEN}
 
 def opening_roster(guild_id,available):
     if guild_id not in UPSTREAM_OPENING_SLOTS: raise ValueError('invalid_guild')
@@ -57,10 +65,10 @@ def relic_focus(stacks,*,locked_focus=None,priority=(),debuff_pivot_minimum=12,d
     stacks={m:stacks.get(m,0) for m in MARKS}
     unfinished=[m for m in MARKS if stacks[m]<15]
     highest=max(unfinished,key=lambda m:stacks[m],default=None)
-    pivot=stacks['弱体']>=debuff_pivot_minimum and (highest is None or stacks['弱体']+debuff_pivot_tolerance>=stacks[highest])
+    pivot=stacks[_MARK_WEAKEN]>=debuff_pivot_minimum and (highest is None or stacks[_MARK_WEAKEN]+debuff_pivot_tolerance>=stacks[highest])
     retained=locked_focus if locked_focus in unfinished else None
     preferred=next((m for m in priority if m in unfinished),None)
-    return ('弱体' if pivot else retained or preferred or highest or '弱体'),pivot
+    return (_MARK_WEAKEN if pivot else retained or preferred or highest or _MARK_WEAKEN),pivot
 
 
 def choose_relic(offers, *, priority=(), planning=None, explain=None):

@@ -3,19 +3,16 @@ from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
-import unicodedata
 
 from .decision_component import component_directory
+from .text_normalize import normalize_lineup_key
 
 
 # game_catalog.json in the pinned Lanly component. Its 38 summon item IDs and
 # names match the CN 202611131613 labyrinth_summon_unit table.
 _CATALOG_HASH = 'd471f1dff68e722cfd817d786a3511686a274228a4841dd3117064ea23e9b472'
-_GLYPHS = str.maketrans({'職': '职', '隨': '随', '選': '选', '擇': '择', '記': '记'})
-
-
 def _name_key(name):
-    return ''.join(unicodedata.normalize('NFKC', name).translate(_GLYPHS).split())
+    return normalize_lineup_key(name)
 
 
 @lru_cache(maxsize=2)

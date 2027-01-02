@@ -1,7 +1,9 @@
 """Temporarily view a map without selecting a card from an outstanding relic offer."""
 from time import monotonic, sleep
 
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .screen_relic_offer_resume import matches_offer
 
 
@@ -27,7 +29,7 @@ def _guard_cards(port, state, seen):
     if not matches_offer(state, seen) or type(gold) is not int or gold < 0:
         raise BatchStopped('screen_old_run_resume_unknown')
     label = 'LabyScreenRelicMapLabel'
-    nodes = {label: dict(recognition='OCR', expected='^地图$', only_rec=True,
+    nodes = {label: dict(recognition='OCR', expected=ocr_texts.text('labyrinth.compact_map'), only_rec=True,
                          roi=[1095, 69, 55, 26], threshold=.80, action='DoNothing', next=[])}
     guards = [label, 'LabyRelicTitle', 'LabyRelicSubtitle']
     balance = 'LabyScreenRelicOfferBalance'
@@ -35,8 +37,12 @@ def _guard_cards(port, state, seen):
                           roi=[991, 18, 78, 29], threshold=.85, action='DoNothing', next=[])
     guards.append(balance)
     remaining = 'LabyScreenRelicMapRemaining'
-    nodes[remaining] = dict(recognition='OCR', expected=r'^还剩\s*1\s*次$', roi=list(relics.REMAINING_ROI),
+    nodes[remaining] = dict(recognition='OCR',
+                            expected=ocr_texts.pattern('labyrinth.offer.remaining_exact', {'remaining': 1}),
+                            roi=list(relics.REMAINING_ROI),
                             action='DoNothing', next=[])
+    _remember_evidence(label,'labyrinth.compact_map')
+    _remember_evidence(remaining,'labyrinth.offer.remaining_exact',{'remaining':1})
     guards.append(remaining)
     for slot, offer in enumerate(seen['choices']):
         name = f'LabyScreenRelicMapIcon{slot}'

@@ -5,16 +5,15 @@ from pathlib import Path
 import re
 import unicodedata
 
+from .. import ocr_texts
 
-_TITLE = re.compile(r'发现了魔物们聚集的斗技场[!。.]?')
-_DESCRIPTION = re.compile(
-    r'向战斗格子[(](普通难度|极难)[)]的敌人发起挑战[+]阿尔法金币[×xX]([1-9][0-9]{0,18})[。.]?$')
-_KINDS = {'普通难度': 'normal_challenge', '极难': 'ex_challenge'}
-_GUILD_TITLE = re.compile(r'这里是公会管理协会[!]?请问要找什么样的伙伴[?]?')
-_ROLE = r'[\u4e00-\u9fff]{1,5}型'
-_GUILD_DESCRIPTION = re.compile(
-    rf'(?:想要(?P<bubble>{_ROLE})成为伙伴[!]?)?(?P<role>{_ROLE})职能的随机印记[×xX]'
-    r'(?P<count>[1-9][0-9]{0,18})[+]阿尔法金币[×xX](?P<gold>[1-9][0-9]{0,18})[。.]?')
+_TITLE = re.compile(ocr_texts.text('labyrinth.event_gold.arena_title'))
+_DESCRIPTION = re.compile(ocr_texts.text('labyrinth.event_gold.arena_description'))
+_KINDS = {ocr_texts.text('labyrinth.event_gold.kind.normal'): 'normal_challenge',
+          ocr_texts.text('labyrinth.event_gold.kind.ex'): 'ex_challenge'}
+_GUILD_TITLE = re.compile(ocr_texts.text('labyrinth.event_gold.guild_title'))
+_GUILD_DESCRIPTION = re.compile(ocr_texts.text('labyrinth.event_gold.guild_description'))
+_GUILD_OPTION = re.compile(ocr_texts.text('labyrinth.event_gold.guild_option'))
 
 
 def _text_in(words, rect):
@@ -42,7 +41,8 @@ def _normalize(text):
 
 def _parse_card(text):
     normalized = _normalize(text)
-    if normalized.count('阿尔法金币') != 1 or normalized.count('向战斗格子') != 1:
+    if (normalized.count(ocr_texts.text('labyrinth.item.alpha_coin')) != 1
+            or normalized.count(ocr_texts.text('labyrinth.event_gold.battle_prefix')) != 1):
         return None
     match = _DESCRIPTION.search(normalized)
     if not match:
@@ -74,7 +74,7 @@ def _guild_slots():
         if not _GUILD_TITLE.fullmatch(_normalize(event['name'])):
             continue
         for option in event['choices']:
-            named = re.fullmatch(rf'想要({_ROLE})成为伙伴[!]?', _normalize(option['name']))
+            named = _GUILD_OPTION.fullmatch(_normalize(option['name']))
             if named:
                 slots[int(event['id']), int(option['id'])] = (named[1], option['slot'])
     return slots

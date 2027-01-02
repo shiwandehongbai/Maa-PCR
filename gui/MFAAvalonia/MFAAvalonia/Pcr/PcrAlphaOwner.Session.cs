@@ -220,7 +220,7 @@ public static partial class PcrAlphaOwner
                         (string?)owner.Selection["kind"] == PcrAxisRunner.Kind ? "axis"
                         : owner.Selection["selected_modules"] is JArray { Count: 1 } chosen
                             && ((string?)chosen[0])?.StartsWith("clan_battle_", StringComparison.Ordinal) == true ? "clan" : "daily" }).ToArray();
-                process.Start(PcrRuntimePaths.ResolvePython(root), root, arguments);
+                process.StartWithEnvironment(PcrRuntimePaths.ResolvePython(root), root, AgentEnvironment(), arguments);
                 _ = process.Send(owner.Config.Json).ContinueWith(RevokeChannel,
                     CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
             }

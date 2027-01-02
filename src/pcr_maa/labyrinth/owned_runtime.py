@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
-from .. import player_log
+from .. import ocr_texts, player_log
 from .config import GUILD_IDS, Settings, valid_guild_id
 from .routes import SMART_MODE
 
@@ -775,7 +775,7 @@ class OwnedRuntime:
             raise BatchStopped('runtime_resources_timeout')
         # Recognition-only API uses this synthetic image, never the controller.
         job = self.tasker.post_recognition(JRecognitionType.OCR,
-            JOCR(expected=['^PCR$'], roi=(0, 0, 192, 64), threshold=.8), sample)
+            JOCR(expected=[ocr_texts.text('common.pcr_mark')], roi=(0, 0, 192, 64), threshold=.8), sample)
         while not job.done:
             self._checkpoint()
             if native.active_now() >= deadline:

@@ -26,7 +26,7 @@
             101,
             55
           ],
-          "expected": "^冒险$"
+          "ocrKey": "home.tab.adventure"
         },
         {
           "recognition": "OCR",
@@ -36,7 +36,7 @@
             121,
             37
           ],
-          "expected": "^主线关卡$"
+          "ocrKey": "adventure.main_story"
         },
         {
           "recognition": "OCR",
@@ -46,7 +46,7 @@
             91,
             32
           ],
-          "expected": "^团队战$"
+          "ocrKey": "clan_battle.lobby_title"
         },
         {
           "recognition": "OCR",
@@ -56,7 +56,7 @@
             70,
             24
           ],
-          "expected": "^举办中$"
+          "ocrKey": "clan_battle.period_active"
         }
       ],
       "fields": {},
@@ -72,7 +72,7 @@
             125,
             55
           ],
-          "expected": "^团队战$"
+          "ocrKey": "clan_battle.lobby_title"
         },
         {
           "recognition": "OCR",
@@ -82,7 +82,7 @@
             95,
             27
           ],
-          "expected": "^现在的CP$"
+          "ocrKey": "clan_battle.lobby.cp_label"
         },
         {
           "recognition": "OCR",
@@ -92,7 +92,7 @@
             135,
             35
           ],
-          "expected": "^剩余挑战次数$"
+          "ocrKey": "common.remaining_challenges"
         }
       ],
       "fields": {
@@ -120,7 +120,7 @@
               210,
               300
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "2": {
@@ -138,7 +138,7 @@
               170,
               85
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "3": {
@@ -156,7 +156,7 @@
               230,
               315
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "4": {
@@ -174,7 +174,7 @@
               220,
               255
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "5": {
@@ -192,7 +192,7 @@
               235,
               315
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         }
       },
@@ -206,7 +206,7 @@
               160,
               37
             ],
-            "expected": "^报酬确认$"
+            "ocrKey": "clan_battle.nav_reward.title"
           },
           {
             "recognition": "OCR",
@@ -216,7 +216,7 @@
               345,
               34
             ],
-            "expected": "^打倒以下魔物并收取了报酬[。.]?$"
+            "ocrKey": "clan_battle.nav_reward.body"
           }
         ],
         "confirm": {
@@ -227,7 +227,7 @@
             120,
             40
           ],
-          "expected": "^确认$"
+          "ocrKey": "common.confirm"
         },
         "content_roi": [
           350,
@@ -247,7 +247,7 @@
             130,
             43
           ],
-          "expected": "^魔物详情$"
+          "ocrKey": "clan_battle.monster_detail"
         },
         {
           "recognition": "OCR",
@@ -257,7 +257,7 @@
             135,
             33
           ],
-          "expected": "^行会模式$"
+          "ocrKey": "clan_battle.mode_label"
         },
         {
           "recognition": "OCR",
@@ -338,7 +338,7 @@
             130,
             43
           ],
-          "expected": "^魔物详情$"
+          "ocrKey": "clan_battle.monster_detail"
         },
         {
           "recognition": "OCR",
@@ -348,7 +348,7 @@
             135,
             33
           ],
-          "expected": "^行会模式$"
+          "ocrKey": "clan_battle.mode_label"
         },
         {
           "recognition": "OCR",
@@ -368,7 +368,7 @@
             145,
             30
           ],
-          "expected": "^设定为模拟战[。.]?$"
+          "ocrKey": "clan_battle.simulation_notice_plain"
         }
       ],
       "fields": {
@@ -450,7 +450,7 @@
             128,
             39
           ],
-          "expected": "^难度变更$"
+          "ocrKey": "clan_battle.difficulty_change"
         },
         {
           "recognition": "OCR",
@@ -460,7 +460,7 @@
             63,
             30
           ],
-          "expected": "^难度$"
+          "ocrKey": "clan_battle.difficulty_title"
         },
         {
           "recognition": "OCR",
@@ -470,7 +470,7 @@
             106,
             36
           ],
-          "expected": "^第2阶段$"
+          "ocrKey": "clan_battle.phase_b"
         }
       ],
       "fields": {},
@@ -489,7 +489,7 @@
             90,
             29
           ],
-          "expected": "^模拟战中$"
+          "ocrKey": "clan_battle.simulation_in_progress"
         },
         {
           "recognition": "OCR",
@@ -499,7 +499,7 @@
             53,
             28
           ],
-          "expected": "^菜单$"
+          "ocrKey": "labyrinth.menu"
         }
       ],
       "fields": {
@@ -555,7 +555,7 @@
             351,
             31
           ],
-          "expected": "^模拟战的战斗结果不会显示在团队战成绩中[。.]?$"
+          "ocrKey": "clan_battle.result_no_score_notice"
         },
         {
           "recognition": "OCR",
@@ -565,7 +565,7 @@
             95,
             34
           ],
-          "expected": "^伤害报告$"
+          "ocrKey": "labyrinth.damage_report"
         }
       ],
       "fields": {
@@ -607,7 +607,7 @@
             135,
             40
           ],
-          "expected": "^队伍编组$"
+          "ocrKey": "labyrinth.team_title"
         },
         {
           "recognition": "OCR",
@@ -617,7 +617,7 @@
             125,
             30
           ],
-          "expected": "^当前的成员$"
+          "ocrKey": "labyrinth.team_members_exact"
         },
         {
           "recognition": "OCR",
@@ -627,7 +627,7 @@
             135,
             25
           ],
-          "expected": "^设定为模拟战[。.]?$"
+          "ocrKey": "clan_battle.simulation_notice_plain"
         },
         {
           "recognition": "TemplateMatch",
@@ -662,7 +662,7 @@
           149,
           44
         ],
-        "expected": "^(?:实战|正式战|正式挑战|消耗挑战次数)$"
+        "ocrKey": "clan_battle.formal_marker_profile"
       }
     },
     "support": {
@@ -675,7 +675,7 @@
             135,
             40
           ],
-          "expected": "^队伍编组$"
+          "ocrKey": "labyrinth.team_title"
         },
         {
           "recognition": "OCR",
@@ -685,7 +685,7 @@
             125,
             30
           ],
-          "expected": "^当前的成员$"
+          "ocrKey": "labyrinth.team_members_exact"
         },
         {
           "recognition": "OCR",
@@ -695,7 +695,7 @@
             135,
             25
           ],
-          "expected": "^设定为模拟战[。.]?$"
+          "ocrKey": "clan_battle.simulation_notice_plain"
         },
         {
           "recognition": "TemplateMatch",
@@ -730,7 +730,7 @@
           149,
           44
         ],
-        "expected": "^(?:实战|正式战|正式挑战|消耗挑战次数)$"
+        "ocrKey": "clan_battle.formal_marker_profile"
       }
     }
   },
@@ -745,7 +745,7 @@
           91,
           32
         ],
-        "expected": "^团队战$"
+        "ocrKey": "clan_battle.lobby_title"
       }
     },
     "open_boss": {
@@ -761,7 +761,7 @@
           90,
           34
         ],
-        "expected": "^模拟战$"
+        "ocrKey": "clan_battle.field.simulation"
       }
     },
     "open_formation": {
@@ -774,7 +774,7 @@
           87,
           43
         ],
-        "expected": "^挑战$"
+        "ocrKey": "common.challenge"
       }
     },
     "back_to_lobby": {
@@ -805,7 +805,7 @@
           149,
           44
         ],
-        "expected": "^模拟战开始$"
+        "ocrKey": "clan_battle.action_start_simulation"
       }
     },
     "open_difficulty": {
@@ -818,7 +818,7 @@
           101,
           31
         ],
-        "expected": "^难度变更$"
+        "ocrKey": "clan_battle.difficulty_change"
       }
     },
     "select_difficulty": {
@@ -833,7 +833,7 @@
               125,
               40
             ],
-            "expected": "^第3阶段$"
+            "ocrKey": "clan_battle.phase_c"
           },
           "selected": {
             "recognition": "TemplateMatch",
@@ -856,7 +856,7 @@
               125,
               40
             ],
-            "expected": "^第4阶段$"
+            "ocrKey": "clan_battle.phase_d"
           },
           "selected": {
             "recognition": "TemplateMatch",
@@ -882,7 +882,7 @@
           61,
           39
         ],
-        "expected": "^确认$"
+        "ocrKey": "common.confirm"
       }
     },
     "disable_live_state": {
@@ -904,7 +904,7 @@
           95,
           40
         ],
-        "expected": "^下一步$"
+        "ocrKey": "labyrinth.next_step"
       }
     },
     "characters_top": {
@@ -1151,7 +1151,7 @@
           54,
           27
         ],
-        "expected": "^支援$"
+        "ocrKey": "clan_battle.support_tag"
       },
       {
         "roi": [
@@ -1160,7 +1160,7 @@
           54,
           27
         ],
-        "expected": "^支援$"
+        "ocrKey": "clan_battle.support_tag"
       },
       {
         "roi": [
@@ -1169,7 +1169,7 @@
           54,
           27
         ],
-        "expected": "^支援$"
+        "ocrKey": "clan_battle.support_tag"
       },
       {
         "roi": [
@@ -1178,7 +1178,7 @@
           54,
           27
         ],
-        "expected": "^支援$"
+        "ocrKey": "clan_battle.support_tag"
       },
       {
         "roi": [
@@ -1187,7 +1187,7 @@
           54,
           27
         ],
-        "expected": "^支援$"
+        "ocrKey": "clan_battle.support_tag"
       }
     ],
     "top": {
@@ -1417,7 +1417,7 @@
           140,
           41
         ],
-        "expected": "^主菜单$"
+        "ocrKey": "labyrinth.main_menu"
       },
       {
         "recognition": "TemplateMatch",
@@ -1472,7 +1472,10 @@
           90,
           35
         ],
-        "expected": "^1倍速$"
+        "ocrKey": "common.speed_label",
+        "ocrParams": {
+          "speed": "1"
+        }
       },
       "2": {
         "recognition": "OCR",
@@ -1482,7 +1485,10 @@
           90,
           35
         ],
-        "expected": "^2倍速$"
+        "ocrKey": "common.speed_label",
+        "ocrParams": {
+          "speed": "2"
+        }
       },
       "4": {
         "recognition": "OCR",
@@ -1492,7 +1498,10 @@
           90,
           35
         ],
-        "expected": "^4倍速$"
+        "ocrKey": "common.speed_label",
+        "ocrParams": {
+          "speed": "4"
+        }
       }
     },
     "set_badge": {
@@ -1606,7 +1615,7 @@
               140,
               50
             ],
-            "expected": "^团队战$"
+            "ocrKey": "clan_battle.lobby_title"
           },
           {
             "recognition": "OCR",
@@ -1616,7 +1625,7 @@
               145,
               36
             ],
-            "expected": "^剩余挑战次数$"
+            "ocrKey": "common.remaining_challenges"
           },
           {
             "recognition": "OCR",
@@ -1626,7 +1635,7 @@
               145,
               36
             ],
-            "expected": "^剩余延长次数$"
+            "ocrKey": "clan_battle.carry.remaining_extensions"
           }
         ],
         "rejects": [
@@ -1638,7 +1647,7 @@
               135,
               40
             ],
-            "expected": "^队伍编组$"
+            "ocrKey": "labyrinth.team_title"
           },
           {
             "recognition": "OCR",
@@ -1648,7 +1657,7 @@
               180,
               50
             ],
-            "expected": "^确认延长$"
+            "ocrKey": "clan_battle.confirm_extension"
           },
           {
             "recognition": "OCR",
@@ -1658,7 +1667,7 @@
               230,
               45
             ],
-            "expected": "^前往主线关卡$"
+            "ocrKey": "clan_battle.go_main_story"
           },
           {
             "recognition": "OCR",
@@ -1668,7 +1677,7 @@
               260,
               46
             ],
-            "expected": "^确认使用延长时间$"
+            "ocrKey": "clan_battle.extension_title"
           }
         ],
         "fields": {
@@ -1714,7 +1723,7 @@
               205,
               62
             ],
-            "expected": "^魔物详情$"
+            "ocrKey": "clan_battle.monster_detail"
           },
           {
             "recognition": "OCR",
@@ -1724,7 +1733,7 @@
               265,
               34
             ],
-            "expected": "^在1分30秒内有$"
+            "ocrKey": "clan_battle.daily.within_90s"
           },
           {
             "recognition": "OCR",
@@ -1734,7 +1743,7 @@
               270,
               34
             ],
-            "expected": "^[0-9]+位成员进入实战[。.]?$"
+            "ocrKey": "clan_battle.daily.joined_units_notice"
           }
         ],
         "rejects": [
@@ -1746,7 +1755,7 @@
               260,
               42
             ],
-            "expected": "^设定为模拟战[。.]?$"
+            "ocrKey": "clan_battle.simulation_notice_plain"
           },
           {
             "recognition": "OCR",
@@ -1756,7 +1765,7 @@
               230,
               45
             ],
-            "expected": "^前往主线关卡$"
+            "ocrKey": "clan_battle.go_main_story"
           },
           {
             "recognition": "OCR",
@@ -1766,7 +1775,7 @@
               180,
               50
             ],
-            "expected": "^确认延长$"
+            "ocrKey": "clan_battle.confirm_extension"
           },
           {
             "recognition": "OCR",
@@ -1776,7 +1785,7 @@
               135,
               40
             ],
-            "expected": "^队伍编组$"
+            "ocrKey": "labyrinth.team_title"
           },
           {
             "recognition": "OCR",
@@ -1786,7 +1795,7 @@
               260,
               46
             ],
-            "expected": "^确认使用延长时间$"
+            "ocrKey": "clan_battle.extension_title"
           }
         ],
         "fields": {
@@ -1832,7 +1841,7 @@
               180,
               50
             ],
-            "expected": "^确认延长$"
+            "ocrKey": "clan_battle.confirm_extension"
           },
           {
             "recognition": "OCR",
@@ -1842,7 +1851,7 @@
               380,
               47
             ],
-            "expected": "^[！!]?没有已触发的延长战斗[。.]?$"
+            "ocrKey": "clan_battle.carry.no_extensions_bang"
           }
         ],
         "rejects": [
@@ -1854,7 +1863,7 @@
               230,
               45
             ],
-            "expected": "^前往主线关卡$"
+            "ocrKey": "clan_battle.go_main_story"
           },
           {
             "recognition": "OCR",
@@ -1864,7 +1873,7 @@
               135,
               40
             ],
-            "expected": "^队伍编组$"
+            "ocrKey": "labyrinth.team_title"
           }
         ],
         "fields": {}
@@ -1919,7 +1928,7 @@
                 101,
                 55
               ],
-              "expected": "^冒险$"
+              "ocrKey": "home.tab.adventure"
             },
             {
               "recognition": "OCR",
@@ -1929,7 +1938,7 @@
                 121,
                 37
               ],
-              "expected": "^主线关卡$"
+              "ocrKey": "adventure.main_story"
             },
             {
               "recognition": "OCR",
@@ -1939,7 +1948,7 @@
                 91,
                 32
               ],
-              "expected": "^团队战$"
+              "ocrKey": "clan_battle.lobby_title"
             },
             {
               "recognition": "OCR",
@@ -1949,7 +1958,7 @@
                 70,
                 24
               ],
-              "expected": "^举办中$"
+              "ocrKey": "clan_battle.period_active"
             }
           ],
           "rejects": [
@@ -1961,7 +1970,7 @@
                 135,
                 40
               ],
-              "expected": "^队伍编组$"
+              "ocrKey": "labyrinth.team_title"
             },
             {
               "recognition": "OCR",
@@ -1971,7 +1980,7 @@
                 180,
                 50
               ],
-              "expected": "^确认延长$"
+              "ocrKey": "clan_battle.confirm_extension"
             }
           ],
           "fields": {}
@@ -1986,7 +1995,7 @@
                 205,
                 62
               ],
-              "expected": "^魔物详情$"
+              "ocrKey": "clan_battle.monster_detail"
             },
             {
               "recognition": "OCR",
@@ -1996,7 +2005,7 @@
                 265,
                 34
               ],
-              "expected": "^在1分30秒内有$"
+              "ocrKey": "clan_battle.daily.within_90s"
             },
             {
               "recognition": "OCR",
@@ -2006,7 +2015,7 @@
                 270,
                 34
               ],
-              "expected": "^[0-9]+位成员进入实战[。.]?$"
+              "ocrKey": "clan_battle.daily.joined_units_notice"
             }
           ],
           "rejects": [
@@ -2018,7 +2027,7 @@
                 260,
                 42
               ],
-              "expected": "^设定为模拟战[。.]?$"
+              "ocrKey": "clan_battle.simulation_notice_plain"
             },
             {
               "recognition": "OCR",
@@ -2028,7 +2037,7 @@
                 230,
                 45
               ],
-              "expected": "^前往主线关卡$"
+              "ocrKey": "clan_battle.go_main_story"
             },
             {
               "recognition": "OCR",
@@ -2038,7 +2047,7 @@
                 180,
                 50
               ],
-              "expected": "^确认延长$"
+              "ocrKey": "clan_battle.confirm_extension"
             },
             {
               "recognition": "OCR",
@@ -2048,7 +2057,7 @@
                 135,
                 40
               ],
-              "expected": "^队伍编组$"
+              "ocrKey": "labyrinth.team_title"
             },
             {
               "recognition": "OCR",
@@ -2058,7 +2067,7 @@
                 260,
                 46
               ],
-              "expected": "^确认使用延长时间$"
+              "ocrKey": "clan_battle.extension_title"
             }
           ],
           "fields": {
@@ -2086,7 +2095,7 @@
                 135,
                 40
               ],
-              "expected": "^队伍编组$"
+              "ocrKey": "labyrinth.team_title"
             },
             {
               "recognition": "OCR",
@@ -2096,7 +2105,7 @@
                 125,
                 30
               ],
-              "expected": "^当前的成员$"
+              "ocrKey": "labyrinth.team_members_exact"
             },
             {
               "recognition": "OCR",
@@ -2106,7 +2115,7 @@
                 149,
                 44
               ],
-              "expected": "^战斗开始$"
+              "ocrKey": "labyrinth.battle_start"
             }
           ],
           "rejects": [
@@ -2118,7 +2127,7 @@
                 175,
                 30
               ],
-              "expected": "^设定为模拟战[。.]?$"
+              "ocrKey": "clan_battle.simulation_notice_plain"
             },
             {
               "recognition": "OCR",
@@ -2128,7 +2137,7 @@
                 175,
                 44
               ],
-              "expected": "^模拟战开始$"
+              "ocrKey": "clan_battle.action_start_simulation"
             },
             {
               "recognition": "OCR",
@@ -2138,7 +2147,7 @@
                 180,
                 50
               ],
-              "expected": "^确认延长$"
+              "ocrKey": "clan_battle.confirm_extension"
             },
             {
               "recognition": "OCR",
@@ -2148,7 +2157,7 @@
                 230,
                 45
               ],
-              "expected": "^前往主线关卡$"
+              "ocrKey": "clan_battle.go_main_story"
             },
             {
               "recognition": "OCR",
@@ -2158,7 +2167,7 @@
                 260,
                 46
               ],
-              "expected": "^确认使用延长时间$"
+              "ocrKey": "clan_battle.extension_title"
             }
           ],
           "fields": {}
@@ -2173,7 +2182,7 @@
                 140,
                 34
               ],
-              "expected": "^伤害合计$"
+              "ocrKey": "clan_battle.daily.damage_total"
             },
             {
               "recognition": "OCR",
@@ -2183,7 +2192,7 @@
                 53,
                 28
               ],
-              "expected": "^菜单$"
+              "ocrKey": "labyrinth.menu"
             }
           ],
           "rejects": [
@@ -2195,7 +2204,7 @@
                 90,
                 29
               ],
-              "expected": "^模拟战中$"
+              "ocrKey": "clan_battle.simulation_in_progress"
             },
             {
               "recognition": "OCR",
@@ -2205,7 +2214,7 @@
                 140,
                 41
               ],
-              "expected": "^主菜单$"
+              "ocrKey": "labyrinth.main_menu"
             }
           ],
           "fields": {
@@ -2227,7 +2236,7 @@
                 95,
                 34
               ],
-              "expected": "^伤害报告$"
+              "ocrKey": "labyrinth.damage_report"
             },
             {
               "recognition": "OCR",
@@ -2237,7 +2246,7 @@
                 95,
                 40
               ],
-              "expected": "^下一步$"
+              "ocrKey": "labyrinth.next_step"
             }
           ],
           "rejects": [
@@ -2249,7 +2258,7 @@
                 351,
                 31
               ],
-              "expected": "^模拟战的战斗结果不会显示在团队战成绩中[。.]?$"
+              "ocrKey": "clan_battle.result_no_score_notice"
             },
             {
               "recognition": "OCR",
@@ -2259,7 +2268,7 @@
                 450,
                 105
               ],
-              "expected": "^获得挑战报酬[!！]?$"
+              "ocrKey": "clan_battle.result_reward"
             }
           ],
           "fields": {
@@ -2290,7 +2299,7 @@
                 145,
                 46
               ],
-              "expected": "^确认延长$"
+              "ocrKey": "clan_battle.confirm_extension"
             },
             {
               "recognition": "OCR",
@@ -2300,7 +2309,7 @@
                 355,
                 34
               ],
-              "expected": "^可以确认可用的延长战斗的信息[。.]?$"
+              "ocrKey": "clan_battle.carry.info_notice"
             },
             {
               "recognition": "OCR",
@@ -2310,7 +2319,7 @@
                 110,
                 29
               ],
-              "expected": "^已参加角色$"
+              "ocrKey": "clan_battle.carry.joined_units"
             }
           ],
           "rejects": [
@@ -2322,7 +2331,7 @@
                 260,
                 46
               ],
-              "expected": "^确认使用延长时间$"
+              "ocrKey": "clan_battle.extension_title"
             },
             {
               "recognition": "OCR",
@@ -2332,7 +2341,7 @@
                 236,
                 29
               ],
-              "expected": "^没有已触发的延长战斗[。.]?$"
+              "ocrKey": "clan_battle.carry.no_extensions"
             }
           ],
           "fields": {}
@@ -2347,7 +2356,7 @@
                 260,
                 46
               ],
-              "expected": "^确认使用延长时间$"
+              "ocrKey": "clan_battle.extension_title"
             },
             {
               "recognition": "OCR",
@@ -2357,7 +2366,7 @@
                 371,
                 34
               ],
-              "expected": "^请选择要在战斗中使用的延长时间[。.]?$"
+              "ocrKey": "clan_battle.carry.select_extension"
             },
             {
               "recognition": "OCR",
@@ -2367,7 +2376,7 @@
                 101,
                 28
               ],
-              "expected": "^已参加角色$"
+              "ocrKey": "clan_battle.carry.joined_units"
             }
           ],
           "rejects": [
@@ -2379,7 +2388,7 @@
                 145,
                 46
               ],
-              "expected": "^确认延长$"
+              "ocrKey": "clan_battle.confirm_extension"
             },
             {
               "recognition": "OCR",
@@ -2389,7 +2398,7 @@
                 236,
                 29
               ],
-              "expected": "^没有已触发的延长战斗[。.]?$"
+              "ocrKey": "clan_battle.carry.no_extensions"
             }
           ],
           "fields": {}
@@ -2406,7 +2415,7 @@
               91,
               32
             ],
-            "expected": "^团队战$"
+            "ocrKey": "clan_battle.lobby_title"
           },
           "target": [
             1135,
@@ -2425,7 +2434,7 @@
               83,
               34
             ],
-            "expected": "^实战$"
+            "ocrKey": "clan_battle.action_formal"
           },
           "target": [
             1100,
@@ -2444,7 +2453,7 @@
               87,
               43
             ],
-            "expected": "^挑战$"
+            "ocrKey": "common.challenge"
           },
           "target": [
             1077,
@@ -2463,7 +2472,7 @@
               90,
               40
             ],
-            "expected": "^取消$"
+            "ocrKey": "common.cancel"
           },
           "target": [
             880,
@@ -2482,7 +2491,7 @@
               100,
               42
             ],
-            "expected": "^取消$"
+            "ocrKey": "common.cancel"
           },
           "target": [
             804,
@@ -2501,7 +2510,7 @@
               140,
               50
             ],
-            "expected": "^团队战$"
+            "ocrKey": "clan_battle.lobby_title"
           },
           "target": [
             8,
@@ -2520,7 +2529,7 @@
               85,
               43
             ],
-            "expected": "^确认$"
+            "ocrKey": "common.confirm"
           },
           "target": [
             800,
@@ -2539,7 +2548,7 @@
               102,
               43
             ],
-            "expected": "^关闭$"
+            "ocrKey": "common.close"
           },
           "target": [
             530,
@@ -2558,7 +2567,7 @@
               149,
               44
             ],
-            "expected": "^战斗开始$"
+            "ocrKey": "labyrinth.battle_start"
           },
           "target": [
             1063,
@@ -2577,7 +2586,7 @@
               135,
               40
             ],
-            "expected": "^队伍编组$"
+            "ocrKey": "labyrinth.team_title"
           },
           "target": [
             1100,
@@ -2608,7 +2617,7 @@
               135,
               40
             ],
-            "expected": "^队伍编组$"
+            "ocrKey": "labyrinth.team_title"
           },
           "target": [
             1100,
@@ -2639,7 +2648,7 @@
               140,
               50
             ],
-            "expected": "^团队战$"
+            "ocrKey": "clan_battle.lobby_title"
           },
           "target": [
             100,
@@ -2658,7 +2667,7 @@
               95,
               40
             ],
-            "expected": "^下一步$"
+            "ocrKey": "labyrinth.next_step"
           },
           "target": [
             980,
@@ -2677,7 +2686,7 @@
               102,
               43
             ],
-            "expected": "^关闭$"
+            "ocrKey": "common.close"
           },
           "target": [
             530,
@@ -2696,7 +2705,7 @@
               102,
               43
             ],
-            "expected": "^关闭$"
+            "ocrKey": "common.close"
           },
           "target": [
             530,
@@ -2715,7 +2724,7 @@
               87,
               43
             ],
-            "expected": "^挑战$"
+            "ocrKey": "common.challenge"
           },
           "target": [
             1077,
@@ -2734,7 +2743,7 @@
               71,
               36
             ],
-            "expected": "^挑战$"
+            "ocrKey": "common.challenge"
           },
           "target": [
             803,
@@ -2753,7 +2762,7 @@
               206,
               28
             ],
-            "expected": "^会编入已参加角色[。.]?$"
+            "ocrKey": "clan_battle.carry.joined_notice"
           },
           "target": [
             460,
@@ -2779,7 +2788,7 @@
               210,
               300
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "2": {
@@ -2797,7 +2806,7 @@
               170,
               85
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "3": {
@@ -2815,7 +2824,7 @@
               230,
               315
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "4": {
@@ -2833,7 +2842,7 @@
               220,
               255
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         },
         "5": {
@@ -2851,7 +2860,7 @@
               235,
               315
             ],
-            "expected": "^已击败[!！]?$"
+            "ocrKey": "clan_battle.defeated"
           }
         }
       },
@@ -2993,7 +3002,7 @@
             149,
             44
           ],
-          "expected": "^战斗开始$"
+          "ocrKey": "labyrinth.battle_start"
         },
         "carryover": null,
         "stock_index": null,
@@ -3021,7 +3030,7 @@
               140,
               34
             ],
-            "expected": "^伤害合计$"
+            "ocrKey": "clan_battle.daily.damage_total"
           },
           {
             "recognition": "OCR",
@@ -3031,7 +3040,7 @@
               53,
               28
             ],
-            "expected": "^菜单$"
+            "ocrKey": "labyrinth.menu"
           },
           {
             "recognition": "OCR",
@@ -3053,7 +3062,7 @@
               140,
               41
             ],
-            "expected": "^主菜单$"
+            "ocrKey": "labyrinth.main_menu"
           },
           {
             "recognition": "OCR",
@@ -3063,7 +3072,7 @@
               160,
               35
             ],
-            "expected": "^进行中战斗$"
+            "ocrKey": "axis.battle_in_progress"
           },
           {
             "recognition": "OCR",
@@ -3073,7 +3082,7 @@
               110,
               35
             ],
-            "expected": "^队伍情况$"
+            "ocrKey": "clan_battle.opening.team_state"
           }
         ],
         "clock": [
@@ -3113,7 +3122,10 @@
               90,
               35
             ],
-            "expected": "^1倍速$"
+            "ocrKey": "common.speed_label",
+            "ocrParams": {
+              "speed": "1"
+            }
           },
           "2": {
             "recognition": "OCR",
@@ -3123,7 +3135,10 @@
               90,
               35
             ],
-            "expected": "^2倍速$"
+            "ocrKey": "common.speed_label",
+            "ocrParams": {
+              "speed": "2"
+            }
           }
         },
         "speed_two": {
@@ -3287,7 +3302,7 @@
                 1100,
                 45
               ],
-              "expected": "^发动连结爆发时解除连结爆发立即发动模式$"
+              "ocrKey": "clan_battle.inheritance.ub_auto_clear.description"
             },
             "on_label": {
               "recognition": "OCR",
@@ -3297,7 +3312,7 @@
                 100,
                 55
               ],
-              "expected": "^开启$"
+              "ocrKey": "clan_battle.inheritance.on_switch"
             },
             "off_label": {
               "recognition": "OCR",
@@ -3307,7 +3322,7 @@
                 100,
                 55
               ],
-              "expected": "^关闭$"
+              "ocrKey": "common.close"
             }
           }
         },
@@ -3339,7 +3354,7 @@
               235,
               45
             ],
-            "expected": "^团队战开始确认$"
+            "ocrKey": "clan_battle.formal_confirm_title"
           },
           {
             "recognition": "OCR",
@@ -3349,7 +3364,7 @@
               400,
               50
             ],
-            "expected": "^要消耗挑战次数开始团队战吗[？?]?$"
+            "ocrKey": "clan_battle.formal_confirm_message"
           },
           {
             "recognition": "OCR",
@@ -3359,7 +3374,7 @@
               105,
               55
             ],
-            "expected": "^战斗$"
+            "ocrKey": "clan_battle.battle_button"
           }
         ],
         "target": [
@@ -3386,7 +3401,7 @@
               450,
               105
             ],
-            "expected": "^获得挑战报酬[!！]?$"
+            "ocrKey": "clan_battle.result_reward"
           },
           {
             "recognition": "OCR",
@@ -3396,7 +3411,7 @@
               95,
               34
             ],
-            "expected": "^伤害报告$"
+            "ocrKey": "labyrinth.damage_report"
           }
         ],
         "target": [
@@ -3503,7 +3518,7 @@
               235,
               45
             ],
-            "expected": "^团队战开始确认$"
+            "ocrKey": "clan_battle.formal_confirm_title"
           },
           {
             "recognition": "OCR",
@@ -3513,7 +3528,7 @@
               345,
               37
             ],
-            "expected": "^要使用返还时间进行团队战吗[？?]?$"
+            "ocrKey": "clan_battle.carry_confirm_message"
           },
           {
             "recognition": "OCR",
@@ -3523,7 +3538,7 @@
               105,
               55
             ],
-            "expected": "^战斗$"
+            "ocrKey": "clan_battle.battle_button"
           }
         ],
         "target": [

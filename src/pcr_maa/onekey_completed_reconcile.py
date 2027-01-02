@@ -8,7 +8,19 @@ import json
 from pathlib import Path
 import re
 
+from . import ocr_texts
 from .onekey_history import decode, path_in, require, sha
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+DELEGATED_LABEL = _plain(ocr_texts.text('schedule.section.delegated'))
 
 SIDECAR_ACTIONS = (('dungeon_confirm',), ('dungeon_result',),
                    ('mana_confirm', 'mana_result'),
@@ -147,7 +159,7 @@ def verify(root, manifest_path, digest):
         require(report.get('device') == device and report.get('game_day') == day, 'final_device_day_unverified')
     count = schedule['delegated']; evidence = count['evidence']
     heading, number = evidence['heading'], evidence['count']
-    require(count['completed'] == count['total'] == 9 and heading['text'] == '交给可可萝'
+    require(count['completed'] == count['total'] == 9 and heading['text'] == DELEGATED_LABEL
             and number['text'] == '9/9' and heading['score'] >= .9 and number['score'] >= .9
             and abs(heading['box'][1]-number['box'][1]) <= 10
             and number['box'][0] > heading['box'][0]+heading['box'][2], 'same_column_nine_unverified')
@@ -424,7 +436,7 @@ def real_dry_run(root, manifest_path, digest, *, _evidence=None, _history_intent
             report = obj('schedule_report'); page = report['pages'][1]; count = page['sections']['delegated']
             heading, number = count['heading'], count['count']
             require(report['device'] == device and count['completed'] == count['total'] == 9
-                    and heading['text'] == '交给可可萝' and number['text'] == '9/9'
+                    and heading['text'] == DELEGATED_LABEL and number['text'] == '9/9'
                     and heading['score'] >= .9 and number['score'] >= .9
                     and abs(heading['box'][1]-number['box'][1]) <= 10
                     and number['box'][0] > heading['box'][0]+heading['box'][2], 'same_column_nine_unverified')

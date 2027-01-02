@@ -1,7 +1,8 @@
 {
   "LabyDisconnectTitle": {
     "recognition": "OCR",
-    "expected": "^错误提示$",
+    "expected": "(?!)",
+    "ocrKey": "disconnect.error_title",
     "roi": [
       560,
       172,
@@ -17,7 +18,8 @@
   },
   "LabyDisconnectCode6002": {
     "recognition": "OCR",
-    "expected": "^错误代码[:：]\\s*6002$",
+    "expected": "(?!)",
+    "ocrKey": "disconnect.error_code_6002",
     "roi": [
       450,
       302,
@@ -33,7 +35,8 @@
   },
   "LabyDisconnectMessage": {
     "recognition": "OCR",
-    "expected": "^连接中断[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "disconnect.connection_lost",
     "roi": [
       480,
       337,
@@ -49,7 +52,8 @@
   },
   "LabyDisconnectReturnMessage": {
     "recognition": "OCR",
-    "expected": "^回到标题界面[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "disconnect.return_message",
     "roi": [
       440,
       365,
@@ -65,7 +69,8 @@
   },
   "LabyDisconnectReturnLabel": {
     "recognition": "OCR",
-    "expected": "^返回标题$",
+    "expected": "(?!)",
+    "ocrKey": "disconnect.return_title",
     "roi": [
       505,
       467,

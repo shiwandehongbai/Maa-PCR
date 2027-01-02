@@ -12,12 +12,15 @@ import math
 import re
 from time import monotonic
 
+from .. import ocr_texts
 from ..database import DATABASE_SNAPSHOT
 from .batch import BatchStopped
 from .battle_difficulty import valid_area, valid_difficulty
 from .score_run import map_assets
 
-_MARKS = ('加速', '弱体', '会心', '强化', '守备')
+_MARKS = (ocr_texts.text('labyrinth.mark.haste'), ocr_texts.text('labyrinth.mark.weaken'),
+          ocr_texts.text('labyrinth.mark.crit'), ocr_texts.text('labyrinth.mark.enhance'),
+          ocr_texts.text('labyrinth.mark.guard'))
 _REASONS = {
     'disabled': '已关闭模型选队',
     'not_installed': '未安装完整模型包',
@@ -235,7 +238,7 @@ class BattlePlanner:
                 or totals.get('relics') != prior[1]['relics'] + 1):
             return
         rows = [s for enter, block, s in a.item_results_seen if (enter, block) == (route.enter_id, node.block_id)]
-        if len(rows) != 1 or len(rows[0]) != 2 or rows[0][0] != '获得道具':
+        if len(rows) != 1 or len(rows[0]) != 2 or not ocr_texts.fullmatches('labyrinth.obtained_title', rows[0][0]):
             return
         facts = [(rid, r) for rid, r in self.models.catalog.rows['relics'].items()
                  if rows[0][1] == r['name'] + '×1']
@@ -543,7 +546,7 @@ class BattlePlanner:
                     observed_enemy=self.enemy['observed_enemy'], effective_ids=tuple(a.effective_ids),
                     enhancements=a.batch.port.battle_enhancements(self.route.enter_id) if self.work else None,
                     roster=self.roster, retry_number=self.retry, estimate=self.estimate,
-                    partial_defense=a.stacks.get('守备') if self.partial else None,
+                    partial_defense=a.stacks.get(ocr_texts.text('labyrinth.mark.guard')) if self.partial else None,
                     failed_teams=tuple(a.failed_teams.get(node.block_id, ())),
                     prior_losses=tuple(self.losses.get(node.block_id, ())))
 

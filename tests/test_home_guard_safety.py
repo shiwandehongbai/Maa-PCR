@@ -31,8 +31,14 @@ def test_home_layouts_require_three_complete_words_at_one_layout():
 
 
 def test_shared_anchor_module_owns_the_daily_document():
-    from pcr_maa import anchors, native
+    from pcr_maa import anchors, native, ocr_texts
     document = json.loads((native.RESOURCE/'pipeline/home_text.json').read_text(encoding='utf-8'))
+    # The shipped document keeps catalog keys; expand it the way the runtime
+    # does before comparing the resolved nodes with the module's definition.
+    for name, fields in ocr_texts.expand_pipeline_nodes(document, source='home_text.json').items():
+        document[name].update(fields)
+        document[name].pop('ocrKey', None)
+        document[name].pop('ocrParams', None)
     generated = anchors.ocr_nodes()
     # One definition: the shipped document cannot drift from the module.
     assert {name: document[name] for name in generated} == generated

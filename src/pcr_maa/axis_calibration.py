@@ -9,10 +9,13 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
+from . import ocr_texts
+
 INDEX_PATH = 'assets/resource/axis-calibrations/index.json'
-INDEX_SHA256 = '3449d134d84dd7163ada3d0d6cd14b3aface5430af7c4029bc5565d857a48bcd'
+INDEX_SHA256 = 'd5090492fc2d9bfa9ba25c0c5eea2196354ae81735bfdd5fa98d32496378e89e'
 IMAGE_ROOT = 'assets/resource/image'
 HEX = re.compile(r'[0-9a-f]{64}')
+OCR_KEY = re.compile(r'[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+')
 FRAME = (1280, 720)
 PROFILE_KEYS = {'version', 'calibration_id', 'frame_size', 'evidence_kind', 'pages', 'actions',
     'formation', 'samples'}
@@ -86,8 +89,26 @@ def _roi(value):
     return list(value)
 
 
-def _marker(value):
-    """Validate one OCR/Template marker and return it unchanged for the pipeline."""
+def _resolve_ocr_key(value, *, catalog=None):
+    """Resolve a marker's ocrKey/ocrParams to the final pattern (raises ValueError)."""
+    key, params = value.get('ocrKey'), value.get('ocrParams')
+    if type(key) is not str or OCR_KEY.fullmatch(key) is None:
+        raise ValueError('axis_calibration_ocr_key_invalid')
+    if params is not None and type(params) is not dict:
+        raise ValueError('axis_calibration_ocr_params_invalid')
+    try:
+        return ocr_texts.pattern(key, params, catalog=catalog)
+    except ocr_texts.OcrTextError as exc:
+        raise ValueError('axis_calibration_ocr_key_invalid') from exc
+
+
+def _marker(value, *, catalog=None):
+    """Validate one OCR/Template marker and return a copy for the pipeline.
+
+    OCR markers carry either a legacy `expected` regex or an `ocrKey` with
+    optional `ocrParams`. A profile already resolved in memory may carry both,
+    in which case the expected regex must equal the resolved key pattern.
+    """
     if type(value) is not dict:
         raise ValueError('axis_calibration_marker_invalid')
     algorithm = value.get('recognition')
@@ -96,11 +117,28 @@ def _marker(value):
     _roi(value.get('roi'))
     keys = {'recognition', 'roi'}
     if algorithm == 'OCR':
-        expected = value.get('expected')
-        if type(expected) is not str or not expected.startswith('^') or not expected.endswith('$'):
+        has_expected, has_key = 'expected' in value, 'ocrKey' in value
+        if 'ocrParams' in value and not has_key:
+            raise ValueError('axis_calibration_marker_invalid')
+        if not has_expected and not has_key:
             raise ValueError('axis_calibration_expected_invalid')
-        re.compile(expected)
-        keys.add('expected')
+        resolved = None
+        if has_key:
+            resolved = _resolve_ocr_key(value, catalog=catalog)
+            keys.add('ocrKey')
+            if 'ocrParams' in value:
+                keys.add('ocrParams')
+        if has_expected:
+            expected = value.get('expected')
+            if type(expected) is not str or not expected.startswith('^') or not expected.endswith('$'):
+                raise ValueError('axis_calibration_expected_invalid')
+            try:
+                re.compile(expected)
+            except re.error as exc:
+                raise ValueError('axis_calibration_expected_invalid') from exc
+            if resolved is not None and expected != resolved:
+                raise ValueError('axis_calibration_expected_invalid')
+            keys.add('expected')
     else:
         names, digests = value.get('template'), value.get('sha256')
         names = [names] if type(names) is str else names
@@ -136,10 +174,10 @@ def _verify_templates(value, root):
             _verify_templates(item, root)
 
 
-def _labels(value, *, least=1, most=8):
+def _labels(value, *, least=1, most=8, catalog=None):
     if type(value) is not list or not least <= len(value) <= most:
         raise ValueError('axis_calibration_labels_invalid')
-    return [_marker(marker) for marker in value]
+    return [_marker(marker, catalog=catalog) for marker in value]
 
 
 def _check_clock(value):
@@ -150,18 +188,18 @@ def _check_clock(value):
     return value
 
 
-def _paused(spec):
+def _paused(spec, *, catalog=None):
     if (type(spec) is not dict or set(spec) != {'labels', 'auto_on', 'auto_off', 'speed', 'set_badge',
             'team_slots', 'team_scale', 'controls'}):
         raise ValueError('axis_calibration_paused_invalid')
-    _labels(spec['labels'], least=2)
-    _marker(spec['auto_on'])
-    _marker(spec['auto_off'])
+    _labels(spec['labels'], least=2, catalog=catalog)
+    _marker(spec['auto_on'], catalog=catalog)
+    _marker(spec['auto_off'], catalog=catalog)
     if type(spec['speed']) is not dict or set(spec['speed']) != {'1', '2', '4'}:
         raise ValueError('axis_calibration_paused_invalid')
     for marker in spec['speed'].values():
-        _marker(marker)
-    _marker(spec['set_badge'])
+        _marker(marker, catalog=catalog)
+    _marker(spec['set_badge'], catalog=catalog)
     if type(spec['team_slots']) is not list or len(spec['team_slots']) != 5:
         raise ValueError('axis_calibration_paused_invalid')
     for slot in spec['team_slots']:
@@ -175,19 +213,19 @@ def _paused(spec):
         _roi(roi)
 
 
-def _battle(spec):
+def _battle(spec, *, catalog=None):
     if type(spec) is not dict or set(spec) != BATTLE_KEYS:
         raise ValueError('axis_calibration_battle_invalid')
-    _labels(spec['labels'], least=2)
+    _labels(spec['labels'], least=2, catalog=catalog)
     # The live HUD clock is read every tick; the 伤害合计 counter is only read when
     # the 01-pause end setting needs the current damage (one OCR per run).
     if type(spec['fields']) is not dict or set(spec['fields']) != {'remaining_seconds', 'damage'}:
         raise ValueError('axis_calibration_battle_invalid')
     for roi in spec['fields'].values():
         _roi(roi)
-    _marker(spec['auto_on'])
-    _marker(spec['auto_off'])
-    _marker(spec['set_badge'])
+    _marker(spec['auto_on'], catalog=catalog)
+    _marker(spec['auto_off'], catalog=catalog)
+    _marker(spec['set_badge'], catalog=catalog)
     for key in ('team_slots', 'badge_rois', 'set_borders'):
         if type(spec[key]) is not list or len(spec[key]) != 5:
             raise ValueError('axis_calibration_battle_invalid')
@@ -212,10 +250,10 @@ def _battle(spec):
     _roi(spec['controls']['auto'])
 
 
-def _result(spec):
+def _result(spec, *, catalog=None):
     if type(spec) is not dict or set(spec) != RESULT_KEYS:
         raise ValueError('axis_calibration_result_invalid')
-    _labels(spec['labels'], least=2)
+    _labels(spec['labels'], least=2, catalog=catalog)
     if type(spec['fields']) is not dict or set(spec['fields']) != RESULT_FIELD_KEYS:
         raise ValueError('axis_calibration_result_invalid')
     for roi in spec['fields'].values():
@@ -223,7 +261,8 @@ def _result(spec):
     _roi(spec['next_step'])
 
 
-def _validate(profile, root):
+def _validate(profile, root, *, catalog=None):
+    catalog = catalog or ocr_texts.load_catalog()
     if (type(profile) is not dict or set(profile) != PROFILE_KEYS
             or profile.get('version') != 1
             or type(profile.get('calibration_id')) is not str
@@ -235,15 +274,15 @@ def _validate(profile, root):
         raise ValueError('axis_calibration_pages_invalid')
     if set(pages['boss_detail']) != {'labels'} or set(pages['formation']) != {'labels'}:
         raise ValueError('axis_calibration_page_invalid')
-    _labels(pages['boss_detail']['labels'])
-    _labels(pages['formation']['labels'])
-    _battle(pages['battle'])
-    _paused(pages['paused'])
-    _result(pages['result'])
+    _labels(pages['boss_detail']['labels'], catalog=catalog)
+    _labels(pages['formation']['labels'], catalog=catalog)
+    _battle(pages['battle'], catalog=catalog)
+    _paused(pages['paused'], catalog=catalog)
+    _result(pages['result'], catalog=catalog)
     for page in ('abandon', 'training_list', 'training_mode', 'character_detail'):
         if set(pages[page]) != {'labels'}:
             raise ValueError('axis_calibration_page_invalid')
-        _labels(pages[page]['labels'])
+        _labels(pages[page]['labels'], catalog=catalog)
     actions = profile.get('actions')
     if type(actions) is not dict or set(actions) != ACTION_KEYS:
         raise ValueError('axis_calibration_actions_invalid')
@@ -265,7 +304,7 @@ def _validate(profile, root):
                 'character_detail_confirm': 'character_detail'}[name]
             if set(action) != {'page', 'label'} or action.get('page') != expected_page:
                 raise ValueError('axis_calibration_action_invalid')
-            _marker(action['label'])
+            _marker(action['label'], catalog=catalog)
     formation = profile.get('formation')
     if (type(formation) is not dict
             or set(formation) != {'slots', 'candidates', 'empty', 'top', 'bottom',
@@ -280,7 +319,7 @@ def _validate(profile, root):
     for candidate_roi in formation['candidates']:
         _roi(candidate_roi)
     for marker in (formation['empty'], formation['top'], formation['bottom']):
-        _marker(marker)
+        _marker(marker, catalog=catalog)
     row_height = formation['row_height']
     if type(row_height) is not int or not MAX_CHARACTER_BOX <= row_height < FRAME[1]:
         raise ValueError('axis_calibration_row_height_invalid')
@@ -363,7 +402,23 @@ def _load_index(root):
     return entry
 
 
-def load_calibration(*, root=None):
+def _resolve_markers(value, *, catalog=None):
+    """Add the resolved `expected` regex to every keyed OCR marker in memory."""
+    catalog = catalog or ocr_texts.load_catalog()
+    if type(value) is dict:
+        if 'ocrKey' in value and (value.get('recognition') == 'OCR' or 'roi' in value):
+            resolved = _resolve_ocr_key(value, catalog=catalog)
+            if 'expected' in value and value['expected'] != resolved:
+                raise ValueError('axis_calibration_expected_invalid')
+            value['expected'] = resolved
+        for item in value.values():
+            _resolve_markers(item, catalog=catalog)
+    elif type(value) is list:
+        for item in value:
+            _resolve_markers(item, catalog=catalog)
+
+
+def load_calibration(*, root=None, catalog=None):
     """The optional root is a Python test dependency, never a task/config field."""
     from . import native
     root = Path(native.ROOT if root is None else root).resolve()
@@ -371,10 +426,12 @@ def load_calibration(*, root=None):
         raise RuntimeError('axis_calibration_missing')
     entry = _load_index(root)
     _, data = _read(root, entry['profile_path'], entry['profile_sha256'], limit=4 * 1024 * 1024)
-    profile = _validate(_json(data), root)
+    catalog = catalog or ocr_texts.load_catalog()
+    profile = _validate(_json(data), root, catalog=catalog)
     if (profile['calibration_id'] != entry['calibration_id']
             or profile['frame_size'] != entry['frame_size']):
         raise ValueError('axis_calibration_index_mismatch')
+    _resolve_markers(profile, catalog=catalog)
     return deepcopy(profile)
 
 

@@ -1,7 +1,8 @@
 {
   "LabyDawnEntryLabel": {
     "recognition": "OCR",
-    "expected": "明界迷宫",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.title",
     "roi": [
       1060,
       480,
@@ -17,7 +18,8 @@
   },
   "LabyAdventureIdentity": {
     "recognition": "OCR",
-    "expected": "主线关卡",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.adventure_identity",
     "roi": [
       600,
       240,
@@ -33,7 +35,8 @@
   },
   "LabyHomeTitle": {
     "recognition": "OCR",
-    "expected": "明界迷宫",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.title",
     "roi": [
       70,
       0,
@@ -49,7 +52,8 @@
   },
   "LabyHomeDepart": {
     "recognition": "OCR",
-    "expected": "^出发$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.depart",
     "roi": [
       650,
       360,
@@ -65,7 +69,8 @@
   },
   "LabyHomeTasks": {
     "recognition": "OCR",
-    "expected": "^任务$",
+    "expected": "(?!)",
+    "ocrKey": "common.mission",
     "roi": [
       1000,
       290,
@@ -109,7 +114,8 @@
   },
   "LabyGuildPrompt": {
     "recognition": "OCR",
-    "expected": "请选择要同行的公会",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.guild_prompt",
     "roi": [
       470,
       80,
@@ -125,7 +131,8 @@
   },
   "LabyGuildDifficulty": {
     "recognition": "OCR",
-    "expected": "难度变更",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.guild_difficulty_change",
     "roi": [
       1050,
       0,
@@ -170,7 +177,8 @@
   },
   "LabyGourmetName": {
     "recognition": "OCR",
-    "expected": "美食殿堂",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.gourmet_name",
     "roi": [
       70,
       440,
@@ -186,7 +194,8 @@
   },
   "LabyGourmetSelect": {
     "recognition": "OCR",
-    "expected": "^选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.select",
     "roi": [
       90,
       510,
@@ -217,7 +226,8 @@
   },
   "LabyGuildConfirmationTitle": {
     "recognition": "OCR",
-    "expected": "^公会选择确认$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.guild_confirm_title",
     "roi": [
       470,
       25,
@@ -233,7 +243,8 @@
   },
   "LabyGourmetTicketQuote": {
     "recognition": "OCR",
-    "expected": "将消耗1张迷宫通行证.*美食殿堂",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.gourmet_ticket_quote",
     "roi": [
       310,
       90,
@@ -249,7 +260,8 @@
   },
   "LabyGuildConfirmDepart": {
     "recognition": "OCR",
-    "expected": "^出发$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.depart",
     "roi": [
       790,
       580,
@@ -279,7 +291,8 @@
   },
   "LabyDepartureRewardTitle": {
     "recognition": "OCR",
-    "expected": "^出发奖励$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.departure_reward_title",
     "roi": [
       500,
       25,
@@ -295,7 +308,8 @@
   },
   "LabyDepartureGuildReward": {
     "recognition": "OCR",
-    "expected": "美食殿堂.*选择印记",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.departure_guild_reward",
     "roi": [
       420,
       190,
@@ -311,7 +325,8 @@
   },
   "LabyDepartureRewardCloseLabel": {
     "recognition": "OCR",
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "roi": [
       490,
       590,
@@ -354,7 +369,8 @@
   },
   "LabyOpeningRosterTitle": {
     "recognition": "OCR",
-    "expected": "^角色选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.roster_title",
     "roi": [
       470,
       25,
@@ -370,7 +386,8 @@
   },
   "LabyOpeningRosterPrompt": {
     "recognition": "OCR",
-    "expected": "邀请选择的角色成为伙伴",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.roster_prompt",
     "roi": [
       410,
       85,
@@ -402,7 +419,8 @@
   },
   "LabyOpeningInviteLabel": {
     "recognition": "OCR",
-    "expected": "^去邀请$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.invite_button",
     "roi": [
       960,
       590,
@@ -445,7 +463,8 @@
   },
   "LabyJoinedTitle": {
     "recognition": "OCR",
-    "expected": "^角色加入$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.joined_title",
     "roi": [
       480,
       90,
@@ -461,7 +480,8 @@
   },
   "LabyJoinedCloseLabel": {
     "recognition": "OCR",
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "roi": [
       485,
       540,
@@ -477,7 +497,8 @@
   },
   "LabyMapMenu": {
     "recognition": "OCR",
-    "expected": "^菜单$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.menu",
     "roi": [
       1180,
       55,
@@ -493,7 +514,8 @@
   },
   "LabyMapRetreatLabel": {
     "recognition": "OCR",
-    "expected": "撤退",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.retreat",
     "roi": [
       850,
       620,
@@ -509,7 +531,8 @@
   },
   "LabyMapReturnLabel": {
     "recognition": "OCR",
-    "expected": "返回",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.return",
     "roi": [
       1100,
       620,
@@ -597,7 +620,8 @@
   },
   "LabyMapRegionLabel": {
     "recognition": "OCR",
-    "expected": "^区域$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.region_label",
     "roi": [
       425,
       15,
@@ -626,7 +650,8 @@
   },
   "LabyMapMenuDetails": {
     "recognition": "OCR",
-    "expected": "^详情$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.details",
     "roi": [
       940,
       30,
@@ -642,7 +667,8 @@
   },
   "LabyMapMenuGuide": {
     "recognition": "OCR",
-    "expected": "^指南$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.guide",
     "roi": [
       950,
       175,
@@ -658,7 +684,8 @@
   },
   "LabyMapDifficultyLabel": {
     "recognition": "OCR",
-    "expected": "^难度详情$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.difficulty_details_title",
     "roi": [
       935,
       125,
@@ -701,7 +728,8 @@
   },
   "LabyDifficultyDetailsTitle": {
     "recognition": "OCR",
-    "expected": "^难度详情$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.difficulty_details_title",
     "roi": [
       490,
       25,
@@ -717,7 +745,8 @@
   },
   "LabyDifficultyDetailsEnemy": {
     "recognition": "OCR",
-    "expected": "强敌出现$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.difficulty_enemy",
     "roi": [
       355,
       105,
@@ -733,7 +762,8 @@
   },
   "LabyDifficultyDetailsClose": {
     "recognition": "OCR",
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "roi": [
       490,
       590,
@@ -796,7 +826,8 @@
   },
   "LabyInitialUpperNormalLabel": {
     "recognition": "OCR",
-    "expected": "^普通$",
+    "expected": "(?!)",
+    "ocrKey": "common.normal",
     "roi": [
       652,
       306,
@@ -813,7 +844,8 @@
   },
   "LabyInitialLowerNormalLabel": {
     "recognition": "OCR",
-    "expected": "^普通$",
+    "expected": "(?!)",
+    "ocrKey": "common.normal",
     "roi": [
       652,
       508,
@@ -872,7 +904,8 @@
   },
   "LabyNormalMoveTitle": {
     "recognition": "OCR",
-    "expected": "^移动目标确认$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.move_confirm_title",
     "roi": [
       490,
       170,
@@ -888,7 +921,8 @@
   },
   "LabyNormalMoveDescription": {
     "recognition": "OCR",
-    "expected": "将移动到战斗格子.*普通",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.move_confirm_description",
     "roi": [
       430,
       365,
@@ -904,7 +938,8 @@
   },
   "LabyNormalMoveConfirm": {
     "recognition": "OCR",
-    "expected": "^确认$",
+    "expected": "(?!)",
+    "ocrKey": "common.confirm",
     "roi": [
       670,
       460,
@@ -920,7 +955,8 @@
   },
   "LabyNormalMoveCancel": {
     "recognition": "OCR",
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "roi": [
       375,
       460,
@@ -965,7 +1001,8 @@
   },
   "LabyNormalChallengeTitle": {
     "recognition": "OCR",
-    "expected": "战斗格子.*普通",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.normal_challenge_title",
     "roi": [
       20,
       20,
@@ -981,7 +1018,8 @@
   },
   "LabyNormalChallengeButton": {
     "recognition": "OCR",
-    "expected": "^挑战$",
+    "expected": "(?!)",
+    "ocrKey": "common.challenge",
     "roi": [
       945,
       560,
@@ -997,7 +1035,8 @@
   },
   "LabyClassicChallengeMap": {
     "recognition": "OCR",
-    "expected": "^查看地图$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.view_map",
     "roi": [
       650,
       560,
@@ -1013,7 +1052,8 @@
   },
   "LabyCompactChallengeMap": {
     "recognition": "OCR",
-    "expected": "^地图$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.compact_map",
     "roi": [
       693,
       625,
@@ -1029,7 +1069,8 @@
   },
   "LabyCompactChallengeSkip": {
     "recognition": "OCR",
-    "expected": "^跳过$",
+    "expected": "(?!)",
+    "ocrKey": "common.skip",
     "roi": [
       822,
       579,
@@ -1045,7 +1086,8 @@
   },
   "LabyCompactChallengeText": {
     "recognition": "OCR",
-    "expected": "^挑战$",
+    "expected": "(?!)",
+    "ocrKey": "common.challenge",
     "roi": [
       1045,
       578,
@@ -1061,7 +1103,8 @@
   },
   "LabyCompactChallengeHeader": {
     "recognition": "OCR",
-    "expected": "^(战斗格子[（(](普通|极难|极限)[）)]|首领战格子)$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.compact_challenge_header",
     "roi": [
       85,
       54,
@@ -1124,7 +1167,8 @@
   },
   "LabyTeamTitle": {
     "recognition": "OCR",
-    "expected": "^队伍编组$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.team_title",
     "roi": [
       520,
       25,
@@ -1141,7 +1185,8 @@
   },
   "LabyTeamMembersLabel": {
     "recognition": "OCR",
-    "expected": "当前的成员$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.team_members",
     "roi": [
       65,
       495,
@@ -1175,7 +1220,8 @@
   },
   "LabyTeamBattleStartLabel": {
     "recognition": "OCR",
-    "expected": "^战斗开始$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.battle_start",
     "roi": [
       1060,
       575,
@@ -1394,7 +1440,8 @@
   },
   "LabyNormalBattleWin": {
     "recognition": "OCR",
-    "expected": "(?i)^WIN!?$",
+    "expected": "(?!)",
+    "ocrKey": "common.win",
     "roi": [
       470,
       25,
@@ -1411,7 +1458,8 @@
   },
   "LabyNormalBattleDamageReport": {
     "recognition": "OCR",
-    "expected": "^伤害报告$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.damage_report",
     "roi": [
       1020,
       25,
@@ -1428,7 +1476,8 @@
   },
   "LabyNormalBattleNext": {
     "recognition": "OCR",
-    "expected": "^下一步$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.next_step",
     "roi": [
       995,
       625,
@@ -1472,7 +1521,8 @@
   },
   "LabyNormalBattleObtained": {
     "recognition": "OCR",
-    "expected": "^获得道具$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.obtained_title",
     "roi": [
       500,
       175,
@@ -1515,7 +1565,8 @@
   },
   "LabyRoleRewardTitle": {
     "recognition": "OCR",
-    "expected": "^角色加入奖励[！!]$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.role_reward_title",
     "roi": [
       469,
       34,
@@ -1532,7 +1583,8 @@
   },
   "LabyRoleRewardRemaining": {
     "recognition": "OCR",
-    "expected": "^还剩[1-9][0-9]*次$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.role_reward_remaining",
     "roi": [
       588,
       151,
@@ -1564,7 +1616,8 @@
   },
   "LabyRoleRewardButton0": {
     "recognition": "OCR",
-    "expected": "^选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.select",
     "roi": [
       176,
       544,
@@ -1612,7 +1665,8 @@
   },
   "LabyRoleRewardButton1": {
     "recognition": "OCR",
-    "expected": "^选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.select",
     "roi": [
       548,
       544,
@@ -1644,7 +1698,8 @@
   },
   "LabyRoleRewardButton2": {
     "recognition": "OCR",
-    "expected": "^选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.select",
     "roi": [
       917,
       544,
@@ -1672,7 +1727,8 @@
   },
   "LabyRoleRewardJoinedTitle": {
     "recognition": "OCR",
-    "expected": "^角色加入$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.joined_title",
     "roi": [
       520,
       94,
@@ -1721,7 +1777,8 @@
   },
   "LabyRoleRewardJoinedClose": {
     "recognition": "OCR",
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "roi": [
       500,
       547,
@@ -1752,7 +1809,8 @@
   },
   "LabyNextUpperEventLabel": {
     "recognition": "OCR",
-    "expected": "(?i)^EVENT$",
+    "expected": "(?!)",
+    "ocrKey": "common.event",
     "roi": [
       580,
       117,
@@ -1810,7 +1868,8 @@
   },
   "LabyEventMoveDescription": {
     "recognition": "OCR",
-    "expected": "^将移动到事件格子[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.event_move_description",
     "roi": [
       480,
       375,
@@ -1841,7 +1900,8 @@
   },
   "LabyEventTitle": {
     "recognition": "OCR",
-    "expected": "^触发事件[！!]$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.event_title",
     "roi": [
       500,
       15,
@@ -1857,7 +1917,8 @@
   },
   "LabyRecruitIdentity": {
     "recognition": "OCR",
-    "expected": "^这里是公会管理协会[！!]$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_identity",
     "roi": [
       325,
       101,
@@ -1873,7 +1934,8 @@
   },
   "LabyRecruitClass0": {
     "recognition": "OCR",
-    "expected": "^坦克型职能的$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_class_tank",
     "roi": [
       360,
       477,
@@ -1889,7 +1951,8 @@
   },
   "LabyRecruitAmount0": {
     "recognition": "OCR",
-    "expected": "^随机印记[×xX]?2$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_amount",
     "roi": [
       390,
       505,
@@ -1905,7 +1968,8 @@
   },
   "LabyRecruitCoins0": {
     "recognition": "OCR",
-    "expected": "^\\+阿尔法金币[×xX]200$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_coins",
     "roi": [
       365,
       521,
@@ -1921,7 +1985,8 @@
   },
   "LabyRecruitButton0": {
     "recognition": "OCR",
-    "expected": "^选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.select",
     "roi": [
       360,
       548,
@@ -1964,7 +2029,8 @@
   },
   "LabyRecruitClass1": {
     "recognition": "OCR",
-    "expected": "^治疗型职能的$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_class_healer",
     "roi": [
       733,
       477,
@@ -1980,7 +2046,8 @@
   },
   "LabyRecruitAmount1": {
     "recognition": "OCR",
-    "expected": "^随机印记[×xX]?2$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_amount",
     "roi": [
       763,
       505,
@@ -1996,7 +2063,8 @@
   },
   "LabyRecruitCoins1": {
     "recognition": "OCR",
-    "expected": "^\\+阿尔法金币[×xX]200$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_coins",
     "roi": [
       738,
       521,
@@ -2012,7 +2080,8 @@
   },
   "LabyRecruitButton1": {
     "recognition": "OCR",
-    "expected": "^选择$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.select",
     "roi": [
       733,
       548,
@@ -2121,7 +2190,8 @@
   },
   "LabyEventObtainedTitle": {
     "recognition": "OCR",
-    "expected": "^获得道具$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.obtained_title",
     "roi": [
       540,
       33,
@@ -2138,7 +2208,8 @@
   },
   "LabyEventObtainedMessage": {
     "recognition": "OCR",
-    "expected": "^获得了以下道具[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.event_obtained_message",
     "roi": [
       505,
       83,
@@ -2155,7 +2226,8 @@
   },
   "LabyRecruitCoins200": {
     "recognition": "OCR",
-    "expected": "^阿尔法金币\\s*[×xX]\\s*200$",
+    "expected": "(?!)",
+    "ocrKey": "labyrinth.recruit_coins_total",
     "roi": [
       452,
       183,
@@ -2172,7 +2244,8 @@
   },
   "LabyEventObtainedClose": {
     "recognition": "OCR",
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "roi": [
       500,
       608,
@@ -2258,7 +2331,8 @@
   },
   "LabyNextUpperNormalLabel": {
     "recognition": "OCR",
-    "expected": "^普通$",
+    "expected": "(?!)",
+    "ocrKey": "common.normal",
     "roi": [
       592,
       224,
@@ -2316,7 +2390,8 @@
   },
   "LabyNodeBattleDefeatMark": {
     "recognition": "OCR",
-    "expected": "(?i)^LOSE!?$",
+    "expected": "(?!)",
+    "ocrKey": "common.lose",
     "roi": [
       470,
       25,

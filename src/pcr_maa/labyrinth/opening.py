@@ -4,9 +4,10 @@ are read independently. Private SDK creation/account qualification remains
 with the caller. Generic card resources come from the pinned upstream pack.
 """
 from collections.abc import Mapping
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
 from .config import valid_guild_id
+from .ocr_evidence import remember as _remember_evidence
 from .strategies import UPSTREAM_OPENING_SLOTS
 from .timing import Timings
 
@@ -377,9 +378,9 @@ def opening_catalog_pipeline():
     # page; they must not be required to identify it.
     nodes.update({
         'LabyOpeningItemRewardTitle':dict(recognition='OCR',
-            expected=r'^(获得道具|迷宫遗物效果|遗物效果结果)$',roi=[380,0,540,220],
+            expected=ocr_texts.text('labyrinth.item_reward.title'),roi=[380,0,540,220],
             threshold=.8,action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0),
-        'LabyOpeningItemRewardClose':dict(recognition='OCR',expected=r'^关闭$',
+        'LabyOpeningItemRewardClose':dict(recognition='OCR',expected=ocr_texts.text('common.close'),
             roi=[350,490,590,220],threshold=.8,action='DoNothing',next=[],timeout=1000,
             pre_delay=0,post_delay=0),
         'LabyOpeningItemRewardObserved':dict(recognition='And',
@@ -389,4 +390,6 @@ def opening_catalog_pipeline():
             all_of=['LabyOpeningItemRewardClose','LabyOpeningItemRewardTitle'],
             action='Click',target=True,max_hit=1,next=[],timeout=3000,pre_delay=0,post_delay=0),
     })
+    _remember_evidence('LabyOpeningItemRewardTitle','labyrinth.item_reward.title')
+    _remember_evidence('LabyOpeningItemRewardClose','common.close')
     return nodes

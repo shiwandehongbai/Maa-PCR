@@ -19,7 +19,8 @@
       175,
       55
     ],
-    "expected": "^取消$",
+    "expected": "(?!)",
+    "ocrKey": "common.cancel",
     "threshold": 0.8
   },
   "ReturnPresetTitle": {
@@ -30,7 +31,8 @@
       320,
       47
     ],
-    "expected": "^关卡一览$",
+    "expected": "(?!)",
+    "ocrKey": "common.preset_list",
     "threshold": 0.8
   },
   "ReturnPresetCancel": {
@@ -73,7 +75,8 @@
       120,
       40
     ],
-    "expected": "^我的主页$",
+    "expected": "(?!)",
+    "ocrKey": "home.tab.my_page",
     "threshold": 0.8
   },
   "ReturnMainHome": {

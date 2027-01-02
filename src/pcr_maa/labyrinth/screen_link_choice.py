@@ -1,4 +1,5 @@
 """Read, select and confirm the random imprint cards for a screen-only run."""
+from .. import ocr_texts
 from . import links
 from .batch import BatchStopped
 from .roles import load_optimizer
@@ -6,8 +7,13 @@ from .roles import load_optimizer
 
 SCENES = frozenset({'link_reward', 'item_reward'})
 # CN 202611131613, labyrinth_summon_unit.item_id by exact item name.
-_TICKETS = {'火': 31100000, '水': 31200000, '风': 31300000, '光': 31400000, '暗': 31500000}
-_ATTRIBUTES = {'火': 'FIRE', '水': 'WATER', '风': 'WIND', '光': 'LIGHT', '暗': 'DARK'}
+_FIRE = ocr_texts.text('labyrinth.element.fire')
+_WATER = ocr_texts.text('labyrinth.element.water')
+_WIND = ocr_texts.text('labyrinth.element.wind')
+_LIGHT = ocr_texts.text('labyrinth.element.light')
+_DARK = ocr_texts.text('labyrinth.element.dark')
+_TICKETS = {_FIRE: 31100000, _WATER: 31200000, _WIND: 31300000, _LIGHT: 31400000, _DARK: 31500000}
+_ATTRIBUTES = {_FIRE: 'FIRE', _WATER: 'WATER', _WIND: 'WIND', _LIGHT: 'LIGHT', _DARK: 'DARK'}
 _FOLLOWING = frozenset({
     'map', 'unit_choice', 'free_role_reward', 'relic_choice',
     'event', 'chest', 'area_transition',

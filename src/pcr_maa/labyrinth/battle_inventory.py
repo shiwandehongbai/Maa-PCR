@@ -3,6 +3,7 @@
 Only an independently verified complete inventory may supply model features.
 This adapter never edits the run's reward ledger or the map cursor.
 """
+import re
 from time import monotonic
 
 import cv2
@@ -110,8 +111,9 @@ class _Reader(CustomRecognition):
         for key in _LABELS:
             name = _NAME + 'Label' + key
             hit = _primitive(ctx.run_recognition(name, image), name)
-            roi, word = _PAGE[key]
-            if (not hit or hit['text'] != word or hit['score'] < .85
+            roi, pattern = _PAGE[key]
+            if (not hit or type(hit['text']) is not str or re.fullmatch(pattern, hit['text']) is None
+                    or hit['score'] < .85
                     or not _inside(hit['box'], roi) or context.tasker.stopping):
                 return None
             labels[key] = hit

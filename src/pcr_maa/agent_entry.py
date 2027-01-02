@@ -13,7 +13,7 @@ import time
 from uuid import uuid4
 
 from maa.custom_action import CustomAction
-from . import gui_contract, supported_daily
+from . import gui_contract, ocr_texts, supported_daily
 from .daily import load_config
 
 ACTION = 'PCRAlphaExecuteSupported'
@@ -268,11 +268,20 @@ class AlphaEntry(CustomAction):
         player_log.flush()
         player_log.write_protocol(sys.stdout, 'info: PCR Alpha ' + json.dumps(result, ensure_ascii=False, allow_nan=False) + '\n')
 
+    def _write_manifest(self):
+        """Diagnostic only: refresh node evidence for the owner's failure rows."""
+        try:
+            from .ocr_diagnostics import write_evidence_manifest
+            write_evidence_manifest(owner='daily')
+        except Exception:
+            pass
+
     def run(self, context, argv):
         """SDK boundary: explicit failure for every exception, no retry or wait."""
         acquired = False
         report = None
         axis = False
+        session_token = None
         result = dict(outcome='unknown', action_success=False, daily_complete=False,
                       supported_chain_complete=False, report_path=None)
         try:
@@ -292,6 +301,20 @@ class AlphaEntry(CustomAction):
             if not axis and not gui_contract.build_plan(selection):
                 raise ValueError('empty_selection')
             grant, config = self._authorize(context, task_id, selection)
+            from . import native as _native_ocr
+            package = None
+            if type(config.get('controller')) is dict:
+                package = config['controller'].get('app_package')
+            elif type(config.get('mumu')) is dict:
+                package = config['mumu'].get('app_package')
+            try:
+                channel = ocr_texts.channel_for_package(package) if type(package) is str else None
+            except ocr_texts.OcrTextError:
+                channel = None
+            session_token = ocr_texts.begin_session(channel=channel)
+            ocr_texts.clear_evidence()
+            ocr_texts.install_context_overrides(context, _native_ocr.RESOURCE)
+            self._write_manifest()
             if axis:
                 from . import axis_runner
                 directory = axis_runner.RUN_ROOT / ('run-' + uuid4().hex)
@@ -358,6 +381,7 @@ class AlphaEntry(CustomAction):
                 # Malformed display data must not replace the original failure.
                 pass
         finally:
+            self._write_manifest()
             try:
                 self._publish(result)
             except BaseException:
@@ -369,6 +393,8 @@ class AlphaEntry(CustomAction):
                 self.last_result = result
             if acquired:
                 self._lock.release()
+            if session_token is not None:
+                ocr_texts.end_session(session_token)
         return result['action_success'] is True
 
 

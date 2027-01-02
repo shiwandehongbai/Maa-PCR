@@ -1,6 +1,7 @@
 """Guard battle inputs using the visible page. Only the settlement owner awards a clear."""
 import re
 
+from .. import ocr_texts
 from ..frame_recognition import frame_pixel_sha256
 from .batch import BatchStopped
 
@@ -114,7 +115,7 @@ def _battle_hud(port, scene):
         current, maximum = map(int, re.split(r'[/／]', health))
         if maximum > 0 and current <= maximum:
             return dict(scene='battle', boss_hp=current, boss_max_hp=maximum, timer=timer)
-    if read((1170, 514, 105, 82), r'^自动$'):
+    if read((1170, 514, 105, 82), ocr_texts.text('labyrinth.battle_auto')):
         return dict(scene='battle', timer=timer, auto_control_visible=True)
     return None
 

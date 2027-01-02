@@ -60,7 +60,7 @@ REQUIRED_PLAYER_FILES = frozenset({
     'src/pcr_maa/character/overrides.json',
     'src/pcr_maa/agent_entry.py', 'assets/resource/pipeline/alpha_entry.json',
     'assets/resource/model/ocr/det.onnx', 'assets/resource/model/ocr/rec.onnx',
-    'assets/resource/model/ocr/keys.txt',
+    'assets/resource/model/ocr/keys.txt', 'assets/ocr-texts/ocr-texts.json',
     'runtime/python/python.exe', 'runtime/python/python311.dll',
     'runtime/python/Lib/encodings/__init__.py', 'runtime/python/Lib/json/__init__.py',
     'runtime/dotnet/dotnet.exe',
@@ -404,6 +404,7 @@ def build(app, output, *, bind_checkout=False, vc_redist=None, revision=None, pl
     # Private resources stay in a local-only candidate. Publication is a separate gate.
     tree(ROOT/'assets/resource', 'assets/resource', exclude=('__pycache__',))
     tree(ROOT/'assets/labyrinth', 'assets/labyrinth', exclude=('__pycache__',))
+    tree(ROOT/'assets/ocr-texts', 'assets/ocr-texts', exclude=('__pycache__',))
     for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
         add(ROOT/name, name)
     tree(ROOT/'docs/licenses', 'licenses/project')

@@ -126,7 +126,8 @@ def test_actual_agent_exception_exit_publishes_guidance_and_keeps_unknown(
     if phase == 'publication':
         monkeypatch.setattr(action, '_publish',
             lambda result: (_ for _ in ()).throw(OSError('publication fault')))
-    context = SimpleNamespace(get_task_job=lambda: SimpleNamespace(job_id=1))
+    context = SimpleNamespace(get_task_job=lambda: SimpleNamespace(job_id=1),
+                              override_pipeline=lambda payload: True)
     args = SimpleNamespace(custom_action_name=entry.ACTION, task_detail=SimpleNamespace(task_id=1),
         custom_action_param=json.dumps(dict(version=1, selected_modules=['hard'], rewards_final=False)))
     assert action.run(context, args) is False
@@ -155,7 +156,8 @@ def test_publication_failure_preserves_original_exception(monkeypatch, tmp_path)
         lambda *a: (_ for _ in ()).throw(ValueError('owner_denied')))
     monkeypatch.setattr(action, '_publish',
         lambda result: (_ for _ in ()).throw(OSError('publication fault')))
-    context = SimpleNamespace(get_task_job=lambda: SimpleNamespace(job_id=1))
+    context = SimpleNamespace(get_task_job=lambda: SimpleNamespace(job_id=1),
+                              override_pipeline=lambda payload: True)
     args = SimpleNamespace(custom_action_name=entry.ACTION, task_detail=SimpleNamespace(task_id=1),
         custom_action_param=json.dumps(dict(version=1, selected_modules=['hard'], rewards_final=False)))
     assert action.run(context, args) is False

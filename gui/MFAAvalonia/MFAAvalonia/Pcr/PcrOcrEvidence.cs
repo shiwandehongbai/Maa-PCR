@@ -12,12 +12,54 @@ using SkiaSharp;
 namespace MFAAvalonia.Pcr;
 
 // Explicit local exports include Labyrinth failure frames; raw recognition and pipeline data stay local.
+// Config-derived OCR evidence (key, language, resolved expected) may be exported; it is never raw OCR text.
 internal static class PcrOcrEvidence
 {
     private static readonly Regex Id = new("^[0-9a-f]{32}$");
     private static readonly Regex Hash = new("^[0-9a-f]{64}$", RegexOptions.IgnoreCase);
+    private static readonly Regex OcrKey = new("^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+$", RegexOptions.CultureInvariant);
+    private static readonly Regex OcrLanguage = new("^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$", RegexOptions.CultureInvariant);
     private const int MaxMetadataBytes = 1024 * 1024;
     private const int MaxFrameBytes = 16 * 1024 * 1024;
+    private const int MaxEvidenceEntries = 64;
+    private const int MaxExpectedChars = 4096;
+
+    // Failure rows and the Agent's evidence manifest are parsed defensively:
+    // keep only config-shaped fields, never arbitrary metadata or raw text.
+    internal static JObject SanitizeEvidence(JObject source)
+    {
+        static string? Key(JToken? token) => token?.Type == JTokenType.String
+            && token.Value<string>() is { Length: > 0 and <= 256 } key && OcrKey.IsMatch(key) ? key : null;
+        static string? Language(JToken? token) => token?.Type == JTokenType.String
+            && token.Value<string>() is { Length: > 0 and <= 32 } language && OcrLanguage.IsMatch(language) ? language : null;
+        static string? Expected(JToken? token) => token?.Type == JTokenType.String
+            && token.Value<string>() is { Length: > 0 and <= MaxExpectedChars } expected
+            && !expected.Contains('\0') ? expected : null;
+        var safe = new JObject();
+        var ocrKey = Key(source["ocrKey"]);
+        var language = Language(source["language"]);
+        var expected = Expected(source["expected"]);
+        if (ocrKey != null && language != null && expected != null)
+        {
+            safe["ocrKey"] = ocrKey; safe["language"] = language; safe["expected"] = expected;
+            return safe;
+        }
+        if (source["ocrKeys"] is not JArray keys || source["languages"] is not JArray languages
+            || source["expectedList"] is not JArray expectedList || keys.Count == 0
+            || keys.Count > MaxEvidenceEntries || languages.Count != keys.Count || expectedList.Count != keys.Count)
+            return safe;
+        var keyValues = new JArray(); var languageValues = new JArray(); var expectedValues = new JArray();
+        for (var index = 0; index < keys.Count; index++)
+        {
+            var oneKey = Key(keys[index]);
+            var oneLanguage = Language(languages[index]);
+            var oneExpected = Expected(expectedList[index]);
+            if (oneKey == null || oneLanguage == null || oneExpected == null) return new JObject();
+            keyValues.Add(oneKey); languageValues.Add(oneLanguage); expectedValues.Add(oneExpected);
+        }
+        safe["ocrKeys"] = keyValues; safe["languages"] = languageValues; safe["expectedList"] = expectedValues;
+        return safe;
+    }
 
     internal static List<(string Root, string Path, string Owner)> Sources(string dataRoot, string businessRoot, ExportLogPackageOptions options)
     {
@@ -135,6 +177,7 @@ internal static class PcrOcrEvidence
                     && !item.Name.Contains("..", StringComparison.Ordinal) && item.Value.Type == JTokenType.String
                     && Hash.IsMatch(item.Value.ToString())) fingerprints[item.Name] = item.Value.DeepClone();
         safe["resource_hashes"] = fingerprints;
+        foreach (var field in SanitizeEvidence(row).Properties()) safe[field.Name] = field.Value.DeepClone();
         var directory = System.IO.Path.Combine(destination, ".runtime", "ocr-export", row["owner"]!.ToString(), run!);
         Directory.CreateDirectory(directory);
         var fullFailure = owner == "labyrinth";

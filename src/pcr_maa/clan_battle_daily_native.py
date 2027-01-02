@@ -8,7 +8,7 @@ import re
 
 from maa.custom_recognition import CustomRecognition
 
-from . import native
+from . import native, ocr_texts
 from .clan_battle_native import (ClanPageFields, NativeClanBattle, OPENING_CLOCK_PATTERN, _boss_name_node,
     _boss_name_pattern, _current_period, _detail, _node, navigate_once, _page_label, _result_detail, _roi, result_damage_line,
     result_damage_nodes, reviewed_damage_line_nodes, opening_control_nodes)
@@ -18,6 +18,23 @@ from .frame_recognition import same_frame_context
 
 
 POST_KILL_DIALOGS = ('post_kill_reward', 'post_kill_refund')
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
+
+
+def _marker_expected(spec):
+    """Resolve one calibration OCR marker: catalog key first, legacy expected second."""
+    key = spec.get('ocrKey')
+    if key is not None:
+        return ocr_texts.pattern(key, spec.get('ocrParams'), catalog=_catalog())
+    return spec.get('expected')
 
 
 PAGE_FIELDS = {
@@ -25,14 +42,14 @@ PAGE_FIELDS = {
     'target': {'remaining_count', 'cp', 'health', 'boss', 'phase'},
     'carry_empty': set(),
 }
-FULL_CP_PATTERN = r'[已己]达今[天无]的上限'
+FULL_CP_PATTERN = ocr_texts.text('clan_battle.daily.cp_full_fragment', catalog=_catalog())
 PATTERNS = {
     'remaining_count': r'^[0-3]$',
     'carry_count': r'^[0-3]$',
     'cp': rf'^(?:[0-9]{{1,3}}\s*/\s*900|{FULL_CP_PATTERN})$',
     'health': r'^[0-9][0-9,，]*\s*/\s*[1-9][0-9,，]*$',
-    'phase': r'^第[1-9]阶段$',
-    'period': r'^[0-1]?[0-9]/[0-3]?[0-9]\s*[:：]?\s*[0-2][0-9]:[0-5][0-9]\s*[~～〜至—－-]\s*[0-1]?[0-9]/[0-3]?[0-9]\s*[:：]?\s*[0-2][0-9]:[0-5][0-9]$',
+    'phase': ocr_texts.text('clan_battle.daily.phase', catalog=_catalog()),
+    'period': ocr_texts.text('clan_battle.daily.period', catalog=_catalog()),
     'game_day': r'^20[0-9]{2}[-/][0-1][0-9][-/][0-3][0-9]$',
     'damage': r'^[0-9][0-9,，]*$',
     'remaining_seconds': r'^(?:1[:：](?:[0-2][0-9]|30)|0[:：][0-5][0-9])$',
@@ -80,7 +97,8 @@ def formal_opening_pipeline(calibration, plan, *, require_scope=True, carryover=
         if type(spec[group]) is not list or len(spec[group]) != 3:
             raise ValueError('clan_battle_daily_opening_calibration_missing')
         for index, marker in enumerate(spec[group]):
-            nodes[f'CBFormalOpening_{group}_{index}'] = _node(marker)
+            nodes[f'CBFormalOpening_{group}_{index}'] = _node(marker,
+                name=f'CBFormalOpening_{group}_{index}')
     _roi(spec['clock'])
     nodes['CBFormalOpeningClock'] = _node({'roi': spec['clock']}, expected=OPENING_CLOCK_PATTERN)
     nodes['CBFormalOpeningClockScaled'] = _node({'roi': [0, 0, spec['clock'][2]*2, spec['clock'][3]*2]}, expected=OPENING_CLOCK_PATTERN)
@@ -89,16 +107,19 @@ def formal_opening_pipeline(calibration, plan, *, require_scope=True, carryover=
     if type(spec['speed']) is not dict or set(spec['speed']) != {'1', '2'}:
         raise ValueError('clan_battle_daily_speed_invalid')
     for speed, marker in spec['speed'].items():
-        nodes['CBFormalOpeningSpeed' + speed] = _node(marker, expected='^' + speed + '倍速$')
+        nodes['CBFormalOpeningSpeed' + speed] = _node(marker,
+            expected=ocr_texts.pattern('common.speed_label', {'speed': speed}, catalog=_catalog()))
+        ocr_texts.remember_evidence('CBFormalOpeningSpeed' + speed, 'common.speed_label',
+                                    params={'speed': speed}, catalog=_catalog())
     for name in ('auto_on', 'auto_off'):
-        nodes['CBFormalOpening_' + name] = _node(spec[name])
-    nodes['CBDailyTwoSpeed'] = _node(spec['speed_two'])
+        nodes['CBFormalOpening_' + name] = _node(spec[name], name='CBFormalOpening_' + name)
+    nodes['CBDailyTwoSpeed'] = _node(spec['speed_two'], name='CBDailyTwoSpeed')
     for index in range(5):
         for key, name in (('set_badge', 'Set'),):
             marker = deepcopy(spec[key])
             marker['roi'] = _roi(marker['roi']).copy()
             marker['roi'][0] += 116 * index
-            nodes[f'CBFormalOpening{name}{index}'] = _node(marker)
+            nodes[f'CBFormalOpening{name}{index}'] = _node(marker, name=f'CBFormalOpening{name}{index}')
     targets = spec['targets']
     if (type(targets) is not dict or set(targets) != {'pause', 'auto', 'speed', 'resume', 'sets'}
             or type(targets['sets']) is not list or len(targets['sets']) != 5):
@@ -217,10 +238,11 @@ def daily_pipeline(calibration, plan):
     for page, spec in pages.items():
         for kind in ('labels', 'rejects'):
             for index, label in enumerate(spec[kind]):
-                nodes[f'CBDaily_{page}_{kind}_{index}'] = (
-                    _page_label(page, label) if kind == 'labels' else _node(label))
+                name = f'CBDaily_{page}_{kind}_{index}'
+                nodes[name] = _page_label(page, label, name=name) if kind == 'labels' else _node(label, name=name)
         for field, roi in spec['fields'].items():
             expected = PATTERNS.get(field)
+            key, params = None, None
             if field == 'boss' and 'nameplate_levels' in calibration.get('pages', {}).get('boss_detail', {}):
                 name = f'CBDaily_{page}_{field}'
                 roi = _white_nameplate_roi(calibration, plan, roi) or roi
@@ -232,14 +254,22 @@ def daily_pipeline(calibration, plan):
                     nodes[name + '_detected'] = _node({'roi': detector_roi}, expected=nodes[name]['expected'])
                 continue
             if field == 'boss':
-                expected = '^' + re.escape(calibration['boss_targets'][str(plan['boss'])]['name']) + '$'
+                boss_name = calibration['boss_targets'][str(plan['boss'])]['name']
+                params = {'boss': boss_name}
+                expected = ocr_texts.pattern('clan_battle.boss_name', params, catalog=_catalog())
+                key = 'clan_battle.boss_name'
+            elif field == 'phase':
+                key = 'clan_battle.daily.phase'
             if page == 'result' and field == 'damage':
                 nodes.update(_formal_damage_nodes(calibration, plan, spec))
             else:
-                nodes[f'CBDaily_{page}_{field}'] = _node({'roi': roi}, expected=expected)
+                name = f'CBDaily_{page}_{field}'
+                nodes[name] = _node({'roi': roi}, expected=expected)
+                if key is not None:
+                    ocr_texts.remember_evidence(name, key, params=params, catalog=_catalog())
                 if field == 'health':
                     # The detector can split the HP ratio into incomplete number fragments.
-                    nodes[f'CBDaily_{page}_{field}']['only_rec'] = True
+                    nodes[name]['only_rec'] = True
         nodes['CBDailyPage_' + page] = dict(recognition='Custom', custom_recognition='ClanBattleDailyPage',
             custom_recognition_param=dict(page=page), action='DoNothing', next=[], timeout=1000,
             pre_delay=0, post_delay=0)
@@ -386,10 +416,10 @@ def _simulation_tab_guards(calibration):
     labels, rejects = detail.get('labels', []), detail.get('rejects', [])
     simulation = calibration.get('pages', {}).get('target', {}).get('labels', [])
     if (len(labels) < 3 or len(rejects) < 2 or len(simulation) != 4
-            or labels[0].get('expected') != '^魔物详情$'
-            or simulation[1].get('expected') != '^行会模式$'
-            or rejects[0].get('expected') != '^设定为模拟战[。.]?$'
-            or simulation[-1].get('expected') != rejects[0]['expected']
+            or _marker_expected(labels[0]) != ocr_texts.text('clan_battle.monster_detail', catalog=_catalog())
+            or _marker_expected(simulation[1]) != ocr_texts.text('clan_battle.mode_label', catalog=_catalog())
+            or _marker_expected(rejects[0]) != ocr_texts.text('clan_battle.simulation_notice_plain', catalog=_catalog())
+            or _marker_expected(simulation[-1]) != _marker_expected(rejects[0])
             or rejects[0] not in calibration['daily']['pages']['target']['rejects']):
         return {}
     return {'CBDailySimulationGuild': simulation[1], 'CBDailySimulationWarning': simulation[-1]}
@@ -468,7 +498,8 @@ def require_daily_execution(calibration, plan, *, require_scope=True, capability
             raise ValueError('clan_battle_daily_dialog_calibration_invalid:' + name)
         _roi(dialog['target'])
         for index, label in enumerate(dialog['labels']):
-            nodes[f'CBDailyDialog_{name}_{index}'] = _node(label)
+            nodes[f'CBDailyDialog_{name}_{index}'] = _node(label,
+                name=f'CBDailyDialog_{name}_{index}')
         sample = dialog['samples'][0]
         if (type(sample) is not dict or set(sample) != {'page', 'path', 'sha256'}
                 or sample['page'] != name or type(sample['path']) is not str):
@@ -520,7 +551,7 @@ def require_daily_execution(calibration, plan, *, require_scope=True, capability
         keys = {'page', 'label', 'target'} | ({'begin', 'end'} if scrolling else set())
         if (type(spec) is not dict or set(spec) != keys or spec['page'] != page):
             raise ValueError('clan_battle_daily_action_invalid:' + name)
-        nodes['CBDailyActionLabel_' + name] = _node(spec['label'])
+        nodes['CBDailyActionLabel_' + name] = _node(spec['label'], name='CBDailyActionLabel_' + name)
         _roi(spec['target'])
         if name == 'start':
             continue
@@ -545,18 +576,25 @@ def require_daily_execution(calibration, plan, *, require_scope=True, capability
     for boss, spec in execution['boss_slots'].items():
         if type(spec) is not dict or set(spec) != {'round', 'defeated'}:
             raise ValueError('clan_battle_daily_boss_slot_invalid')
-        nodes['CBDailyBossRound' + boss] = _node({'roi': spec['round']}, expected=r'^第\s*[1-9][0-9]*\s*轮$')
-        nodes['CBDailyBossDefeated' + boss] = _node(spec['defeated'])
+        nodes['CBDailyBossRound' + boss] = _node({'roi': spec['round']},
+            expected=ocr_texts.text('clan_battle.round_label', catalog=_catalog()))
+        ocr_texts.remember_evidence('CBDailyBossRound' + boss, 'clan_battle.round_label',
+                                    catalog=_catalog())
+        nodes['CBDailyBossDefeated' + boss] = _node(spec['defeated'],
+            name='CBDailyBossDefeated' + boss)
         if spec['defeated'].get('recognition', 'OCR') == 'OCR':
-            nodes['CBDailyBossDefeated' + boss + 'Line'] = dict(_node(spec['defeated']), only_rec=True)
+            nodes['CBDailyBossDefeated' + boss + 'Line'] = dict(_node(spec['defeated'],
+                name='CBDailyBossDefeated' + boss + 'Line'), only_rec=True)
     def members(layout, prefix, size):
         if (type(layout) is not dict or set(layout) != {'slots', 'empty', 'borrowed'}
                 or any(type(layout[key]) is not list or len(layout[key]) != size for key in layout)):
             raise ValueError('clan_battle_daily_unit_layout_invalid:' + prefix)
         for index in range(size):
             _roi(layout['slots'][index])
-            nodes[f'{prefix}Empty{index}'] = _node(layout['empty'][index])
-            nodes[f'{prefix}Borrowed{index}'] = _node(layout['borrowed'][index])
+            nodes[f'{prefix}Empty{index}'] = _node(layout['empty'][index],
+                name=f'{prefix}Empty{index}')
+            nodes[f'{prefix}Borrowed{index}'] = _node(layout['borrowed'][index],
+                name=f'{prefix}Borrowed{index}')
     if personal:
         members(execution['used_units'], 'CBDailyUsed', 15)
     stocks = execution['carry_slots']
@@ -577,8 +615,8 @@ def require_daily_execution(calibration, plan, *, require_scope=True, capability
             else:
                 if type(spec) is not dict or set(spec) != {'empty', 'occupied', 'stock_index', 'time', 'members', 'support_owner', 'target'}:
                     raise ValueError('clan_battle_daily_carry_slot_invalid')
-                nodes[name + 'Empty'] = _node(spec['empty'])
-                nodes[name + 'Occupied'] = _node(spec['occupied'])
+                nodes[name + 'Empty'] = _node(spec['empty'], name=name + 'Empty')
+                nodes[name + 'Occupied'] = _node(spec['occupied'], name=name + 'Occupied')
                 nodes[name + 'Owner'] = _node({'roi': spec['support_owner']}, expected=r'^[1-9][0-9]{0,19}$')
                 members(spec['members'], name, 5)
             nodes[name + 'Index'] = _node({'roi': spec['stock_index']}, expected=r'^[0-9]{1,6}$')
@@ -591,27 +629,27 @@ def require_daily_execution(calibration, plan, *, require_scope=True, capability
         if type(spec) is not dict or set(spec) != {'slots', 'reuse_on', 'reuse_off'}:
             raise ValueError('clan_battle_daily_carry_selection_invalid')
         stock_nodes(spec['slots'], 'CBDailyCarrySelection')
-        nodes['CBDailyCarryReuseOn'] = _node(spec['reuse_on'])
-        nodes['CBDailyCarryReuseOff'] = _node(spec['reuse_off'])
+        nodes['CBDailyCarryReuseOn'] = _node(spec['reuse_on'], name='CBDailyCarryReuseOn')
+        nodes['CBDailyCarryReuseOff'] = _node(spec['reuse_off'], name='CBDailyCarryReuseOff')
     if support:
         nodes['CBDailyFormationOwner'] = _node({'roi': execution['formation_owner']}, expected=r'^[1-9][0-9]{0,19}$')
     mode = execution['formation_mode']
     if type(mode) is not dict or set(mode) != {'regular', 'carryover', 'stock_index', 'time'}:
         raise ValueError('clan_battle_daily_formation_mode_missing')
-    nodes['CBDailyFormationRegular'] = _node(mode['regular'])
+    nodes['CBDailyFormationRegular'] = _node(mode['regular'], name='CBDailyFormationRegular')
     if mode['carryover'] is None:
         if (support or calibration.get('support_modes') != ['none']
                 or (carry or capability == 'carryover') and not selection
                 or mode['stock_index'] is not None or mode['time'] is not None):
             raise ValueError('clan_battle_daily_execution_scope_invalid')
     else:
-        nodes['CBDailyFormationCarryover'] = _node(mode['carryover'])
+        nodes['CBDailyFormationCarryover'] = _node(mode['carryover'], name='CBDailyFormationCarryover')
     if carry and mode['carryover'] is not None:
         nodes['CBDailyFormationStock'] = _node({'roi': mode['stock_index']}, expected=r'^[0-9]{1,6}$')
         nodes['CBDailyFormationTime'] = _node({'roi': mode['time']}, expected=r'^(?:[1-9]|[1-8][0-9]|90)$')
     elif mode['stock_index'] is not None or mode['time'] is not None:
         raise ValueError('clan_battle_daily_execution_scope_invalid')
-    nodes['CBDailyOneSpeed'] = _node(execution['speed_one'])
+    nodes['CBDailyOneSpeed'] = _node(execution['speed_one'], name='CBDailyOneSpeed')
     nodes.update(formal_opening_pipeline(calibration, plan, require_scope=require_scope, carryover=capability == 'carryover'))
     return nodes
 
@@ -694,9 +732,11 @@ class ClanBattleDailyExecutionPage(ClanBattleDailyPage):
         spec = self.calibration['daily']['execution']['boss_slots'][boss]['defeated']
         raw = getattr(badge, 'raw_detail', None)
         words = raw.get('all') if type(raw) is dict else None
-        if (spec.get('expected') != '^已击败[!！]?$' or spec.get('recognition', 'OCR') != 'OCR'
+        defeated = ocr_texts.text('clan_battle.defeated', catalog=_catalog())
+        if (_marker_expected(spec) != defeated or spec.get('recognition', 'OCR') != 'OCR'
                 or type(words) is not list or len(words) != 1 or type(words[0]) is not dict
-                or words[0].get('text') not in ('已击败', '已击败!', '已击败！')
+                or type(words[0].get('text')) is not str
+                or re.fullmatch(defeated, words[0]['text']) is None
                 or not box_inside_roi(words[0].get('box'), spec['roi'])):
             raise RuntimeError(error)
         x, y, w, h = words[0]['box']

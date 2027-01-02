@@ -15,6 +15,7 @@ import statistics
 
 import numpy as np
 
+from .. import ocr_texts
 from . import battle_estimator as base
 from . import battle_catalog
 from .battle_estimator import EstimationError, RELEASE
@@ -33,7 +34,9 @@ CANDIDATE_SHA256 = '17ab48624f3695692712324e8306e4d9c910fe7af36e5fe16c029426f1c7
 STATIC_ONLY = frozenset(battle_catalog.KNOWN_ADDITIONS)
 CONTEXT_FIELDS = base.SAMPLE_FIELDS - {'team_unit_ids'}
 # CN labyrinth_relic_mark_series, in relic_mark_id order. The HUD has a different order.
-MARK_ORDER = ('加速', '削弱', '暴击', '强化', '守备')
+MARK_ORDER = (ocr_texts.text('labyrinth.mark.haste'), ocr_texts.text('labyrinth.mark.weaken_variant'),
+              ocr_texts.text('labyrinth.mark.crit_variant'), ocr_texts.text('labyrinth.mark.enhance'),
+              ocr_texts.text('labyrinth.mark.guard'))
 
 
 def _present(root, relative):

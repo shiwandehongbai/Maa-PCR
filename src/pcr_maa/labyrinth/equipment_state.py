@@ -6,8 +6,8 @@ ExtraEquip (18) is distinct from labyrinth relics (26), summon tickets and
 alpha coins. Never infer an unchanged inventory from relic counters alone.
 """
 from dataclasses import dataclass, field
-import re
 
+from .. import ocr_texts
 from .batch import BatchStopped, GameRunSession
 
 # CN 202612111840 adds ten guild relics to the packaged 202611021739
@@ -168,12 +168,15 @@ def _known_item(name, relic_id=None):
         return relic_id is None or relic_id == _GUILD_RELICS[name]
     # CN 202612111840 labyrinth_summon_unit.name plus the client shop labels.
     # Do not use substring checks: unknown goods must trigger a fresh check.
-    if relic_id is None and (name in ('阿尔法金币', '战斗报酬随机印记', '全体选择印记', '全体随机印记',
-                                      '纯印记', '菈比莉斯塔印记')
-            or re.fullmatch(r'[火水风光暗]属性的随机印记', name)
-            or re.fullmatch(r'【(?:伊丽莎白牧场|咲恋救济院|墨丘利财团|恶魔伪王国军|慈乐之音|拉比林斯|'
-                            r'暮光流星群|王宫骑士团\(NIGHTMARE\)|破晓之星|美食殿堂)】的选择印记', name)
-            or re.fullmatch(r'(?:(?:坦克|治疗|强化|增益|减益|干扰|攻击|破防)型职能|随机职能|所有角色|公主庆典)的(?:随机|选择)印记', name)):
+    if relic_id is None and (name in (ocr_texts.text('labyrinth.item.alpha_coin'),
+                                      ocr_texts.plain('labyrinth.item.battle_reward_imprint'),
+                                      ocr_texts.plain('labyrinth.item.all_select_imprint'),
+                                      ocr_texts.plain('labyrinth.item.all_random_imprint'),
+                                      ocr_texts.plain('labyrinth.item.pure_imprint'),
+                                      ocr_texts.plain('labyrinth.item.rabirista_imprint'))
+            or ocr_texts.fullmatches('labyrinth.link.name', name)
+            or ocr_texts.fullmatches('labyrinth.item.guild_imprint', name)
+            or ocr_texts.fullmatches('labyrinth.item.class_imprint', name)):
         return True
     from .relic_recognition import load_catalog
     try:
@@ -193,7 +196,7 @@ def item_reward(batch, route, node, actual):
             or actual['native'].get('native_ok') is not True):
         _clear(batch)
         return
-    rows = ['获得道具']
+    rows = [ocr_texts.plain('labyrinth.obtained_title')]
     for item in items:
         if (type(item) is not dict or type(item.get('quantity')) is not int or item['quantity'] <= 0
                 or not _known_item(item.get('name'))):

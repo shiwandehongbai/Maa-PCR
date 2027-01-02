@@ -6,10 +6,28 @@ import time
 from uuid import uuid4
 
 from .game_day import current_game_day, observation_guard
+from . import ocr_texts
 from .onekey_history import validate_stable_device
 
 SCOPE = 'abyss-outpost'
-DIFFICULTIES = ('普通', '困难', '高难')
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Public values remain the resolved OCR texts so receipts/journals/tests stay
+# byte-identical under zh-Hans; callers compare against these constants instead
+# of inline literals. Internal enum decoupling is deferred with history compat.
+MODE_TITLE = _plain(ocr_texts.text('abyss.title'))
+OUTPOST_TITLE = _plain(ocr_texts.text('abyss.outpost'))
+DIFFICULTIES = (_plain(ocr_texts.text('common.normal')),
+                _plain(ocr_texts.text('common.hard')),
+                _plain(ocr_texts.text('abyss.very_hard')))
 CONTEXTS = ('same-day-unreset', 'user-reported-unreset', 'gui-current-state')
 
 
@@ -17,7 +35,7 @@ def normalize_period(value):
     if not isinstance(value, str):
         return None
     value = re.sub(r'\s+', '', value).replace('：', ':').replace('～', '~')
-    match = re.fullmatch(r'举办时间:(\d{2}/\d{2})(\d{2}:\d{2})~(\d{2}/\d{2})(\d{2}:\d{2})', value)
+    match = re.fullmatch(ocr_texts.text('abyss.period_raw'), value)
     if not match:
         return None
     try:
@@ -31,9 +49,9 @@ def normalize_period(value):
 
 def valid_identity(value):
     return (isinstance(value, dict) and set(value) == {'mode', 'event_name', 'period'}
-            and value['mode'] == '深渊讨伐战'
+            and value['mode'] == MODE_TITLE
             and isinstance(value['event_name'], str)
-            and re.fullmatch(r'.{1,40}深渊', value['event_name']) is not None
+            and ocr_texts.fullmatches('abyss.event_name_raw', value['event_name'])
             and isinstance(value['period'], str)
             and normalize_period(value['period']) == value['period'])
 
@@ -78,7 +96,7 @@ def check_quote(quote, reading):
             or [row.get('difficulty') for row in rows] != [row['difficulty'] for row in planned]):
         return 'quote_identity_mismatch'
     for row, before in zip(rows, planned):
-        if (row.get('title') != '前哨关卡' or row.get('mode') != '深渊讨伐战'
+        if (row.get('title') != OUTPOST_TITLE or row.get('mode') != MODE_TITLE
                 or row.get('remaining') != before['remaining'] or row.get('limit') != before['limit']
                 or type(row.get('times')) is not int or row['times'] != before['remaining']
                 or row.get('fields_verified') is not True):

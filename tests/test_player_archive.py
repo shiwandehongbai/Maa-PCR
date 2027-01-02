@@ -68,6 +68,7 @@ def package_case(candidate):
         "assets/resource/model/ocr/rec.onnx": b"synthetic OCR recognition weight\n",
         "assets/resource/model/ocr/keys.txt": b"synthetic OCR keys\n",
         "assets/resource/pipeline/alpha_entry.json": b"{}\n",
+        "assets/ocr-texts/ocr-texts.json": b"{}\n",
         "scripts/validate-alpha-config.py": b"# synthetic config validator; never execute\n",
         "scripts/start-alpha-owned-agent.py": b"# synthetic agent launcher; never execute\n",
         "scripts/init-character-data.py": b"# synthetic character init; never execute\n",

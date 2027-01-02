@@ -87,9 +87,13 @@ def test_manifest_refuses_group_leaks_and_tampered_models(tmp_path):
 
 def test_daily_and_labyrinth_share_exact_home_words():
     import json
-    from pcr_maa import native
+    from pcr_maa import native, ocr_texts
     from pcr_maa.labyrinth.game_session import game_session_pipeline
     shared=json.loads((native.RESOURCE/'pipeline/home_text.json').read_text(encoding='utf-8'))
+    for name, fields in ocr_texts.expand_pipeline_nodes(shared, source='home_text.json').items():
+        shared[name].update(fields)
+        shared[name].pop('ocrKey', None)
+        shared[name].pop('ocrParams', None)
     daily=json.loads((native.RESOURCE/'pipeline/presets.json').read_text(encoding='utf-8'))
     assert daily['EnterAdventure']['all_of'] == ['HomeTextLayout','HomeNoKnownLargePanel']
     lab=game_session_pipeline(123)

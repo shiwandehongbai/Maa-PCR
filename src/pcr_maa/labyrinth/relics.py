@@ -18,10 +18,14 @@ import math
 import re
 import cv2
 from maa.custom_recognition import CustomRecognition
+from .. import ocr_texts
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .pipeline_guard import pipeline_guard
 from .routes import SMART_MODE
 from .strategies import ALIASES, MARKS, choose_relic
+from .text_normalize import (RELIC_NAME_SEPARATORS, RELIC_PATTERN_PUNCTUATION,
+                             normalize_relic)
 
 TITLE_ROI = (395, 25, 475, 77)
 SUBTITLE_ROI = (435, 106, 410, 42)
@@ -39,7 +43,7 @@ STATIC_ICON = 'LabyRelicStaticIconCapture'
 # Display-only separators inside a name. OCR can split one into its own
 # low-confidence token, so an observed name may lose it while the same card
 # reads back with it in the click frame. It never carries identity.
-NAME_SEPARATORS = '·・‧•'
+NAME_SEPARATORS = RELIC_NAME_SEPARATORS
 
 
 def _ocr(expected, roi):
@@ -104,16 +108,16 @@ class RelicIconCapture(CustomRecognition):
 def relic_pipeline():
     """Resource/Context overrides only: native OCR and ColorMatch, no game assets."""
     nodes = {
-        'LabyRelicTitle': _ocr('^获得道具的机会[！!]$', TITLE_ROI),
-        'LabyRelicSubtitle': _ocr('^请选择要获得的迷宫遗物[。.]?$', SUBTITLE_ROI),
-        'LabyRelicRemaining': _ocr(r'^还剩\s*[1-9][0-9]{0,18}\s*次$', REMAINING_ROI),
+        'LabyRelicTitle': _ocr(ocr_texts.text('labyrinth.offer.title'), TITLE_ROI),
+        'LabyRelicSubtitle': _ocr(ocr_texts.text('labyrinth.relic.subtitle'), SUBTITLE_ROI),
+        'LabyRelicRemaining': _ocr(ocr_texts.text('labyrinth.offer.remaining'), REMAINING_ROI),
         'LabyRelicGuardRequired': _ocr('^__qualified_relic_offer_required__$', TITLE_ROI),
     }
     names = ['LabyRelicTitle', 'LabyRelicSubtitle', 'LabyRelicRemaining']
     for slot in range(3):
         for kind, expected, roi in (
                 ('Name', '.+', NAME_ROIS[slot]), ('Attribute', '.+', ATTRIBUTE_ROIS[slot]),
-                ('Button', '^选择$', BUTTON_ROIS[slot])):
+                ('Button', ocr_texts.text('labyrinth.select'), BUTTON_ROIS[slot])):
             name = f'LabyRelic{kind}{slot}'
             if kind == 'Name':nodes.update(_name_nodes(name, expected, roi))
             else:
@@ -170,6 +174,11 @@ def relic_pipeline():
         action='Click', target=True, max_hit=1, next=[], timeout=2500, rate_limit=250,
         pre_delay=0, post_delay=0)
     nodes.update(result_pipeline())
+    _remember_evidence('LabyRelicTitle','labyrinth.offer.title')
+    _remember_evidence('LabyRelicSubtitle','labyrinth.relic.subtitle')
+    _remember_evidence('LabyRelicRemaining','labyrinth.offer.remaining')
+    for slot in range(3):
+        _remember_evidence(f'LabyRelicButton{slot}','labyrinth.select')
     return nodes
 
 
@@ -205,8 +214,7 @@ class RelicOffer:
 
 
 def _normalized(text):
-    return re.sub(r'\s+', '', text.translate(str.maketrans({'（':'(', '）':')',
-        '：':':', '＋':'+', '！':'!', '。':'.'})))
+    return normalize_relic(text)
 
 
 def _inside(box, roi):
@@ -245,10 +253,11 @@ def _words(detail, roi, *, maximum=1):
 
 def _attribute(words, *, require_current=True):
     text = _normalized(words if isinstance(words,str) else ''.join(w.text for w in words))
-    # Upstream reads the mark/bonus and explicit 当前 counter independently.
+    # Upstream reads the mark/bonus and explicit current counter independently.
     # OCR bracket duplication is not a different relic or stack count.
     marks=re.findall(r'([^\W\d_]{1,8})\+([1-9][0-9]?)(?![0-9.])',text)
-    current=re.findall(r'当前[^0-9+\-]{0,5}([0-9]{1,3})(?![0-9.])',text)
+    current=re.findall(ocr_texts.text('labyrinth.relic.attribute_current')
+        +r'[^0-9+\-]{0,5}([0-9]{1,3})(?![0-9.])',text)
     if len(marks)!=1 or require_current and len(current)!=1:
         raise BatchStopped('relic_attribute_unknown')
     mark = ALIASES.get(marks[0][0], marks[0][0])
@@ -275,7 +284,8 @@ def _offer(slot, name_words, attribute_words, button_words, remaining=1, *, iden
     name = _normalized(''.join(w.text for w in name_words))
     if not name or len(name) > 48 or any(ord(c) < 32 for c in name):
         raise BatchStopped('relic_name_unknown')
-    if _normalized(''.join(w.text for w in button_words)) != '选择':
+    if re.fullmatch(ocr_texts.text('labyrinth.select'),
+                    _normalized(''.join(w.text for w in button_words))) is None:
         raise BatchStopped('relic_button_unknown')
     mark, bonus, current = _attribute(attribute_words)
     if identity is not None:
@@ -364,13 +374,14 @@ def relic_offers(receipt, *, with_icons=False):
             or len(raw) != len(expected) or {r.get('name') for r in raw} != expected):
         raise BatchStopped('relic_offers_unknown')
     rows = {r['name']:r.get('detail') for r in raw}
-    for label, roi, text in (('Title', TITLE_ROI, '获得道具的机会!'),
-            ('Subtitle', SUBTITLE_ROI, '请选择要获得的迷宫遗物.')):
+    for label, roi, pattern in (('Title', TITLE_ROI, ocr_texts.text('labyrinth.offer.title')),
+            ('Subtitle', SUBTITLE_ROI, ocr_texts.text('labyrinth.relic.subtitle'))):
         words = _words(rows['LabyRelic'+label], roi)
-        if _normalized(words[0].text).rstrip('.') != text.rstrip('.'):
+        if re.fullmatch(pattern, _normalized(words[0].text).rstrip('.')) is None:
             raise BatchStopped('relic_page_unknown')
     words = _words(rows['LabyRelicRemaining'], REMAINING_ROI)
-    remaining = re.fullmatch(r'还剩([1-9][0-9]{0,18})次', _normalized(words[0].text))
+    remaining = re.fullmatch(ocr_texts.text('labyrinth.offer.remaining_capture'),
+                             _normalized(words[0].text))
     if remaining is None or int(remaining[1])>2**63-1:
         raise BatchStopped('relic_remaining_unknown')
     remaining = int(remaining[1])
@@ -434,8 +445,7 @@ def _pattern(text):
     for c in _normalized(text):
         if c in NAME_SEPARATORS:
             continue
-        characters.append({'(':'[（(]', ')':'[）)]', ':':'[:：]', '+':'[+＋]',
-            '!':'[!！]', '.':'[.。]'}.get(c, re.escape(c)))
+        characters.append(RELIC_PATTERN_PUNCTUATION.get(c, re.escape(c)))
     gap = r'\s*[' + NAME_SEPARATORS + r']*\s*'
     return r'^\s*' + gap.join(characters) + r'\s*$'
 
@@ -471,10 +481,13 @@ def selection_override(offers, slot):
     if type(slot) is not int or slot not in (0, 1, 2):
         raise BatchStopped('relic_guard_invalid')
     offer = offers[slot]
-    overrides = {'LabyRelicRemaining': _ocr(_pattern(f'还剩{offer.remaining}次'), REMAINING_ROI)};guards = []
+    overrides = {'LabyRelicRemaining': _ocr(_pattern(
+        ocr_texts.text('labyrinth.relic.remaining_prefix')+str(offer.remaining)
+        +ocr_texts.text('labyrinth.relic.remaining_suffix')), REMAINING_ROI)};guards = []
     marks='|'.join(re.escape(mark) for mark in sorted({offer.mark}|{raw for raw,mark in ALIASES.items() if mark==offer.mark}))
     attribute=(r'^[^0-9]*(?:'+marks+r')\s*[+＋]\s*'+str(offer.bonus)
-        +r'[^0-9]*当前[^0-9+\-]{0,5}'+str(offer.current)+r'(?![0-9])[^0-9]*$')
+        +r'[^0-9]*'+ocr_texts.text('labyrinth.relic.attribute_current')
+        +r'[^0-9+\-]{0,5}'+str(offer.current)+r'(?![0-9])[^0-9]*$')
     guard=f'LabyRelicGuardAttribute{offer.slot}0'
     overrides[guard]=dict(_ocr(attribute,ATTRIBUTE_ROIS[slot]), only_rec=True)
     guards.append(guard)
@@ -530,10 +543,10 @@ def obtained_pipeline(prefix, item):
     """One independent dialog read, a qualified close, and no navigation on click."""
     stem = prefix + 'Obtained'
     nodes = {
-        stem+'Title': _ocr('^获得道具$', RESULT_TITLE_ROI),
-        stem+'Message': _ocr('^获得了以下道具[。.]?$', RESULT_MESSAGE_ROI),
+        stem+'Title': _ocr(ocr_texts.text('labyrinth.obtained_title'), RESULT_TITLE_ROI),
+        stem+'Message': _ocr(ocr_texts.text('labyrinth.event_obtained_message'), RESULT_MESSAGE_ROI),
         stem+'Item': _ocr(_pattern(item), RESULT_ITEM_ROI),
-        stem+'Close': _ocr('^关闭$', RESULT_CLOSE_ROI),
+        stem+'Close': _ocr(ocr_texts.text('common.close'), RESULT_CLOSE_ROI),
         prefix+'FollowingObserved': _ocr('.+', (0, 0, 1280, 720)),
     }
     observed = [stem+field for field in ('Title', 'Message', 'Item', 'Close')]
@@ -544,6 +557,9 @@ def obtained_pipeline(prefix, item):
         pre_delay=0, post_delay=0)
     nodes[prefix+'ResultCloseOnce'] = dict(recognition='And', all_of=[stem+'Close']+observed[:2],
         action='Click', target=True, max_hit=1, next=[], timeout=2500, pre_delay=0, post_delay=0)
+    _remember_evidence(stem+'Title','labyrinth.obtained_title')
+    _remember_evidence(stem+'Message','labyrinth.event_obtained_message')
+    _remember_evidence(stem+'Close','common.close')
     return nodes
 
 
@@ -751,12 +767,12 @@ def obtained_item(receipt, prefix, expected, failure):
         raise BatchStopped(failure)
     rows = {r['name']: r.get('detail') for r in raw}
     try:
-        for label, roi, texts in (
-                ('Title', RESULT_TITLE_ROI, ('获得道具',)),
-                ('Message', RESULT_MESSAGE_ROI, ('获得了以下道具.', '获得了以下道具')),
-                ('Close', RESULT_CLOSE_ROI, ('关闭',))):
+        for label, roi, pattern in (
+                ('Title', RESULT_TITLE_ROI, ocr_texts.text('labyrinth.obtained_title')),
+                ('Message', RESULT_MESSAGE_ROI, ocr_texts.text('labyrinth.event_obtained_message')),
+                ('Close', RESULT_CLOSE_ROI, ocr_texts.text('common.close'))):
             words = _words(rows[prefix + label], roi)
-            if _normalized(words[0].text) not in texts:
+            if re.fullmatch(pattern, _normalized(words[0].text)) is None:
                 raise BatchStopped(failure)
         item = _words(rows[prefix + 'Item'], RESULT_ITEM_ROI, maximum=2)
     except BatchStopped:
@@ -967,7 +983,9 @@ class MaaRelicReward:
 
 # Read-only fixed upstream compact-map calibration. It has five mark slots;
 # missing/clipped counters stay unknown. No panel is opened by these readers.
-MAP_MARK_HUES={'强化':16.,'会心':50.,'守备':112.,'加速':200.,'弱体':285.}
+MAP_MARK_HUES={ocr_texts.text('labyrinth.mark.enhance'):16.,ocr_texts.text('labyrinth.mark.crit'):50.,
+    ocr_texts.text('labyrinth.mark.guard'):112.,ocr_texts.text('labyrinth.mark.haste'):200.,
+    ocr_texts.text('labyrinth.mark.weaken'):285.}
 MAP_MARK_ROIS=tuple((round((310+i*88)*2/3),620,round(82*2/3),round(110*2/3)) for i in range(5))
 MAP_DIGIT_ROIS=tuple((round((360+i*88)*2/3),round(970*2/3),32,32) for i in range(5))
 MAP_TEMPLATE_DIGIT_ROIS=tuple((round((380+i*88)*2/3),652,21,29) for i in range(5))
@@ -981,8 +999,11 @@ def map_digit_pipeline():
 
 def relic_business_pipeline():
     nodes = map_digit_pipeline()
-    for suffix,pattern,roi in (('Title','^获得道具$',RESULT_TITLE_ROI),('Message','^获得了以下道具[。.]?$',RESULT_MESSAGE_ROI),('Item','.+',RESULT_ITEM_ROI),('Close','^关闭$',RESULT_CLOSE_ROI)):
+    for suffix,pattern,roi in (('Title',ocr_texts.text('labyrinth.obtained_title'),RESULT_TITLE_ROI),('Message',ocr_texts.text('labyrinth.event_obtained_message'),RESULT_MESSAGE_ROI),('Item','.+',RESULT_ITEM_ROI),('Close',ocr_texts.text('common.close'),RESULT_CLOSE_ROI)):
         nodes['LabyRelicItemRead'+suffix]=_ocr(pattern,roi)
+    _remember_evidence('LabyRelicItemReadTitle','labyrinth.obtained_title')
+    _remember_evidence('LabyRelicItemReadMessage','labyrinth.event_obtained_message')
+    _remember_evidence('LabyRelicItemReadClose','common.close')
     for mode in ('map','item'):
         nodes['LabyRelicBusiness'+mode.title()]=dict(recognition='Custom',custom_recognition=BUSINESS_NAME,custom_recognition_param=dict(mode=mode),roi=[0,0,1280,720],action='DoNothing',next=[],timeout=1000,pre_delay=0,post_delay=0)
     return nodes
@@ -1089,7 +1110,7 @@ def item_reward_values(text):
             else:
                 if 1<=bonus<=30:acquisitions.append(dict(name=name,mark=mark,bonus=bonus,quantity=quantity,rarity=None))
         items.append(dict(name=name,quantity=quantity))
-    return dict(signature=('获得道具',*rows) if rows else None,item_text='\n'.join(rows),
+    return dict(signature=(ocr_texts.plain('labyrinth.obtained_title'),*rows) if rows else None,item_text='\n'.join(rows),
         item_name=items[0]['name'] if len(items)==1 else None,quantity=items[0]['quantity'] if len(items)==1 else None,
         items=items,relic_acquisitions=acquisitions)
 
@@ -1205,11 +1226,14 @@ class RelicBusinessRecognition(CustomRecognition):
                 from .score_assets import read_status
                 value['score_assets']=read_status(context,argv.image)
         elif params.get('mode')=='item':
-            for suffix,roi,texts in (('Title',RESULT_TITLE_ROI,('获得道具',)),('Message',RESULT_MESSAGE_ROI,('获得了以下道具','获得了以下道具.')),('Close',RESULT_CLOSE_ROI,('关闭',))):
+            for suffix,roi,pattern in (
+                    ('Title',RESULT_TITLE_ROI,ocr_texts.text('labyrinth.obtained_title')),
+                    ('Message',RESULT_MESSAGE_ROI,ocr_texts.text('labyrinth.event_obtained_message')),
+                    ('Close',RESULT_CLOSE_ROI,ocr_texts.text('common.close'))):
                 result=context.run_recognition('LabyRelicItemRead'+suffix,argv.image)
                 try:words=_words(getattr(result,'raw_detail',None),roi)
                 except BatchStopped:return None
-                if getattr(result,'hit',False) is not True or _normalized(words[0].text) not in texts:return None
+                if getattr(result,'hit',False) is not True or re.fullmatch(pattern,_normalized(words[0].text)) is None:return None
             result=context.run_recognition('LabyRelicItemReadItem',argv.image)
             try:text=_item_body_words(getattr(result,'raw_detail',None))
             except (BatchStopped,AttributeError,TypeError,IndexError):return None

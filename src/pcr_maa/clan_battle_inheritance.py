@@ -8,12 +8,21 @@ import cv2
 import numpy as np
 from maa.custom_recognition import CustomRecognition
 
-from . import native
+from . import native, ocr_texts
 from .frame_recognition import same_frame_context
 from .preset_execution import Journal
 
 
 OPERATION = 'clan_battle_inheritance'
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
 
 
 def inheritance_pipeline(spec):
@@ -24,17 +33,28 @@ def inheritance_pipeline(spec):
         raise ValueError('clan_battle_inheritance_calibration_invalid')
     nodes = {'CBInheritance'+name: _node(spec[key]) for name, key in (
         ('BattleSelected', 'battle_selected'), ('RadioOn', 'radio_on'), ('RadioOff', 'radio_off'))}
-    for name, expected, roi in (
-            ('SettingsTitle', '^设定$', [575, 28, 135, 60]),
-            ('SettingsEntry', '^设定$', [180, 235, 115, 70]),
-            ('BattleLabel', '^战斗$', [445, 90, 105, 65]),
-            ('AllLabel', '^所有$', [130, 185, 95, 65]),
-            ('AllExpanded', '^连结爆发立即发动模式的设定$', [40, 270, 550, 50]),
-            ('Description', '^自动战斗[、，,]连结爆发立即发动模式和战斗速度[。.]?$', [40, 160, 1135, 370]),
-            ('OnLabel', '^继承$', [620, 180, 140, 395]),
-            ('OffLabel', '^无法继承$', [930, 180, 180, 395]),
-            ('CloseLabel', '^关闭$', [565, 605, 160, 70])):
+    catalog = _catalog()
+    for name, expected, key, roi in (
+            ('SettingsTitle', ocr_texts.text('common.settings', catalog=catalog),
+             'common.settings', [575, 28, 135, 60]),
+            ('SettingsEntry', ocr_texts.text('common.settings', catalog=catalog),
+             'common.settings', [180, 235, 115, 70]),
+            ('BattleLabel', ocr_texts.text('clan_battle.battle_button', catalog=catalog),
+             'clan_battle.battle_button', [445, 90, 105, 65]),
+            ('AllLabel', ocr_texts.text('clan_battle.inheritance.all_label', catalog=catalog),
+             'clan_battle.inheritance.all_label', [130, 185, 95, 65]),
+            ('AllExpanded', ocr_texts.text('clan_battle.inheritance.all_expanded', catalog=catalog),
+             'clan_battle.inheritance.all_expanded', [40, 270, 550, 50]),
+            ('Description', ocr_texts.text('clan_battle.inheritance.description', catalog=catalog),
+             'clan_battle.inheritance.description', [40, 160, 1135, 370]),
+            ('OnLabel', ocr_texts.text('clan_battle.inheritance.on_label', catalog=catalog),
+             'clan_battle.inheritance.on_label', [620, 180, 140, 395]),
+            ('OffLabel', ocr_texts.text('clan_battle.inheritance.off_label', catalog=catalog),
+             'clan_battle.inheritance.off_label', [930, 180, 180, 395]),
+            ('CloseLabel', ocr_texts.text('common.close', catalog=catalog),
+             'common.close', [565, 605, 160, 70])):
         nodes['CBInheritance'+name] = _node(dict(roi=roi, expected=expected))
+        ocr_texts.remember_evidence('CBInheritance'+name, key, catalog=catalog)
     if 'ub_auto_clear' in spec:
         policy = spec['ub_auto_clear']
         if (type(policy) is not dict or set(policy) != {'description', 'on_label', 'off_label'}
@@ -42,7 +62,7 @@ def inheritance_pipeline(spec):
                     for key in policy)):
             raise ValueError('clan_battle_ub_auto_clear_calibration_invalid')
         for name, key in (('Description', 'description'), ('OnLabel', 'on_label'), ('OffLabel', 'off_label')):
-            nodes['CBSetReset'+name] = _node(policy[key])
+            nodes['CBSetReset'+name] = _node(policy[key], name='CBSetReset'+name)
         nodes['CBSetResetRead'] = dict(recognition='Custom', custom_recognition='ClanBattleInheritance',
             custom_recognition_param='read_ub_auto_clear', action='DoNothing', next=[],
             timeout=1000, pre_delay=0, post_delay=0)

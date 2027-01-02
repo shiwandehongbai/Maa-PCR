@@ -1189,6 +1189,9 @@ def read_synthetic_quote(kind, *, times='2', remaining='2', tickets='2',
     # A paid/reset modal replaces that body; unrelated page copy does not.
     import json, re
     pipeline = json.loads((native.ROOT / 'assets/resource/pipeline/schedule_onekey.json').read_text(encoding='utf8'))
+    from pcr_maa import ocr_texts
+    for name, fields in ocr_texts.expand_pipeline_nodes(pipeline, source='schedule_onekey.json').items():
+        pipeline[name].update(fields)
     body = '消耗扫荡券和挑战次数，攻略' + ('玛那' if kind == 'mana_confirm' else '经验值') + '关卡。确认吗？'
     if risk == '重置': body = '重置挑战次数。确认吗？'
     elif risk == '宝石': body = '消耗宝石购买挑战次数。确认吗？'

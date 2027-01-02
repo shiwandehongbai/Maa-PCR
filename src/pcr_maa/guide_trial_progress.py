@@ -6,9 +6,23 @@ from pathlib import Path
 import re
 import time
 
+from . import ocr_texts
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+COMPLETED_MARKER = _plain(ocr_texts.text('schedule_onekey.dungeon_finish_complete'))
+NEXT_MARKER = _plain(ocr_texts.text('common.next'))
+
 
 def stage_order(stage):
-    match = re.fullmatch(r'红焰深域 ([1-9][0-9]?)-(10|[1-9])', stage) if type(stage) is str else None
+    match = re.fullmatch(ocr_texts.text('guide.stage_parse'), stage) if type(stage) is str else None
     if match is None:
         raise ValueError('guide_progress_stage_invalid')
     return tuple(int(value) for value in match.groups())
@@ -102,7 +116,7 @@ def is_progress_history(event, intent):
                             'request_sha256', 'claim_sha256', 'account_receipt_sha256'))
             and review.get('source') == 'assistant_visual_review'
             and review.get('frame_sha256') == evidence['frame_sha256']
-            and review.get('completion_marker') == '已完成' and review.get('next_marker') == 'NEXT'
+            and review.get('completion_marker') == COMPLETED_MARKER and review.get('next_marker') == NEXT_MARKER
             and stage_order(review.get('next_stage')) == following and completed >= stage_order(intent.get('stage'))
             and all(type(value) in (int, float) and math.isfinite(value) for value in
                 (intent.get('at'), evidence.get('observed_at'), event.get('resolved_at')))
@@ -166,9 +180,9 @@ def record_external_progress(journal, *, plan, report_path, map_review):
                 or hashlib.sha256(frame.read_bytes()).hexdigest() != observation.get('frame_sha256')):
             raise ValueError('guide_progress_frame_changed')
         words = _root(receipt, 'GTFireMap').get('recognition')
-        fields = [('GTDeepTitle', [80, 8, 180, 65], '^深域关卡$'),
-                  ('GTFireMapLabel', [118, 70, 145, 40], '^红焰深域$'),
-                  ('GTMapChallengeCount', [638, 567, 178, 43], '^剩余挑战次数$')]
+        fields = [('GTDeepTitle', [80, 8, 180, 65], ocr_texts.text('adventure.deep_story')),
+                  ('GTFireMapLabel', [118, 70, 145, 40], ocr_texts.text('guide_trial.fire_domain')),
+                  ('GTMapChallengeCount', [638, 567, 178, 43], ocr_texts.text('common.remaining_challenges'))]
         if type(words) is not list or len(words) != len(fields):
             raise ValueError('guide_progress_map_unknown')
         for word, (name, roi, pattern) in zip(words, fields):

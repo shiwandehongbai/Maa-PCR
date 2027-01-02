@@ -61,7 +61,8 @@
           100,
           43
         ],
-        "expected": "^关闭$",
+        "expected": "(?!)",
+        "ocrKey": "common.close",
         "threshold": 0.8
       },
       {
@@ -72,7 +73,8 @@
           130,
           43
         ],
-        "expected": "^列表设定$",
+        "expected": "(?!)",
+        "ocrKey": "schedule.list_setting",
         "threshold": 0.8
       }
     ]
@@ -85,7 +87,8 @@
       180,
       65
     ],
-    "expected": "^日期变更$",
+    "expected": "(?!)",
+    "ocrKey": "schedule.day_change_title",
     "threshold": 0.8,
     "only_rec": true
   },
@@ -97,7 +100,8 @@
       190,
       60
     ],
-    "expected": "^日期已变更[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "schedule.day_change_body",
     "threshold": 0.8,
     "only_rec": true
   },
@@ -220,7 +224,8 @@
       100,
       43
     ],
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "threshold": 0.8
   },
   "ScheduleCloseClick": {

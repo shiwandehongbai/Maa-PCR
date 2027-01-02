@@ -6,7 +6,7 @@ import re
 import cv2
 from maa.custom_recognition import CustomRecognition
 
-from .. import native
+from .. import native, ocr_texts
 from ..frame_recognition import same_frame_context
 from . import screen_opening_invite as invite
 from .autoplay import _detail
@@ -19,8 +19,9 @@ SCENES = invite.SCENES | {'guild', 'difficulty', 'guild_confirmation', 'home'}
 _NAMES = ('美食殿堂', '破晓之星', '咲恋救济院', '王宫骑士团', '拉比林斯',
           '慈乐之音', '恶魔伪王国军', '伊丽莎白牧场', '墨丘利财团', '暮光流星群')
 # The CN OCR model reads the first glyph of the full 咲恋救济院 name as 联.
+_GUILD_ALIAS = '联恋救济院'
 _GUILD_IDS = {name: index for index, name in enumerate(_NAMES, 1)}
-_GUILD_IDS['联恋救济院'] = _GUILD_IDS['咲恋救济院']
+_GUILD_IDS[_GUILD_ALIAS] = _GUILD_IDS['咲恋救济院']
 _CALLBACK = 'LabyrinthScreenGuild'
 _NODE = 'LabyScreenGuildRead'
 _WORDS = 'LabyScreenGuildWords'
@@ -77,25 +78,25 @@ def _badge(context, image):
 
 def classify(words, image, badge=None):
     """Reject ambiguous controls, clipped cards, and the dimmed page behind a modal."""
-    if _one(words, '出发奖励', (475, 19, 820, 95)):
+    if _one(words, ocr_texts.text('labyrinth.departure_reward_title'), (475, 19, 820, 95)):
         return _departure_rewards(words)
-    title = _one(words, '公会选择确认', (400, 0, 890, 105))
+    title = _one(words, ocr_texts.text('labyrinth.guild_confirm_title'), (400, 0, 890, 105))
     if title:
-        button = _one(words, '出发', (740, 540, 1170, 715))
+        button = _one(words, ocr_texts.text('labyrinth.depart'), (740, 540, 1170, 715))
         line = ''.join(text for text, box in words if _in(box, (250, 80, 1050, 192)))
         guilds = {guild_id for name, guild_id in _GUILD_IDS.items() if name in line}
-        costs = re.findall(r'消耗(\d+)张迷宫通行证', line)
+        costs = re.findall(ocr_texts.text('labyrinth.guild.ticket_line'), line)
         if not button or len(guilds) != 1 or costs != ['1']:
             return None
         return {'scene':'guild_confirmation', 'quoted_guild_id':next(iter(guilds)),
                 'ticket_price':1, 'controls':{'confirm_departure':button}}
-    if _one(words, '难度变更', (460, 15, 825, 93)):
-        cancel = _one(words, '取消', (335, 577, 648, 684))
-        apply = _one(words, '变更', (648, 577, 935, 684))
+    if _one(words, ocr_texts.text('labyrinth.guild_difficulty_change'), (460, 15, 825, 93)):
+        cancel = _one(words, ocr_texts.text('common.cancel'), (335, 577, 648, 684))
+        apply = _one(words, ocr_texts.text('labyrinth.guild.apply_difficulty'), (648, 577, 935, 684))
         controls = {}
         selected = []
         for text, box in words:
-            match = re.fullmatch(r'难度([1-5])', text)
+            match = re.fullmatch(ocr_texts.text('labyrinth.guild.difficulty_option'), text)
             if not match or not _in(box, (390, 93, 535, 560)):
                 continue
             level = int(match[1])
@@ -112,19 +113,20 @@ def classify(words, image, badge=None):
         return {'scene':'difficulty', 'levels':sorted(map(int, controls)),
                 'selected_level':selected[0] if selected else None,
                 'controls':dict(controls, cancel=cancel, apply=apply)}
-    if not _one(words, r'请选择要同行的公会[。.]?', (350, 75, 956, 161)):
+    if not _one(words, ocr_texts.text('labyrinth.guild_prompt') + r'[。.]?', (350, 75, 956, 161)):
         return None
-    if not _one(words, r'黎明界迷宫', (55, 0, 300, 85)):
+    if not _one(words, ocr_texts.text('labyrinth.withdraw.map_title'), (55, 0, 300, 85)):
         return None
-    button = _one(words, '难度变更', (1035, 58, 1205, 115))
+    button = _one(words, ocr_texts.text('labyrinth.guild_difficulty_change'), (1035, 58, 1205, 115))
     if button:
         # The input area is the blue badge above the caption. The lower edge
         # of the text itself can receive an Android click without opening it.
         x = _center(button)[0]
         button = [x - 5, button[1] - 27, 10, 10]
-    choices = [box for text, box in words if text == '选择' and _in(box, (5, 517, 1268, 614))]
+    choices = [box for text, box in words
+               if ocr_texts.fullmatches('labyrinth.select', text) and _in(box, (5, 517, 1268, 614))]
     labels = [(text, box) for text, box in words if _in(box, (6, 423, 1274, 509))
-              and not re.fullmatch(r'[(（]NIGHTMARE[)）]', text)]
+              and not re.fullmatch(ocr_texts.text('labyrinth.guild.nightmare_suffix'), text)]
     guilds = {}
     for control in choices:
         x = _center(control)[0]
@@ -143,16 +145,16 @@ def classify(words, image, badge=None):
 
 
 def _departure_mark_guild(name):
-    if re.fullmatch(r'王宫骑士团[（(]NIGHTMARE[）)]', name):
-        name = '王宫骑士团'
+    if re.fullmatch(re.escape(_NAMES[3]) + ocr_texts.text('labyrinth.guild.nightmare_suffix'), name):
+        name = _NAMES[3]
     return _GUILD_IDS.get(name)
 
 
 def _departure_rewards(words):
-    close = _one(words, '关闭', (487, 584, 794, 678))
-    if not close or not _one(words, r'获得了以下道具[。.]?', (480, 78, 805, 161)):
+    close = _one(words, ocr_texts.text('common.close'), (487, 584, 794, 678))
+    if not close or not _one(words, ocr_texts.text('labyrinth.event_obtained_message'), (480, 78, 805, 161)):
         return None
-    pattern = re.compile(r'[【\[](.+?)[】\]]的选择印记[×xX]1')
+    pattern = re.compile(ocr_texts.text('labyrinth.guild.departure_mark_line'))
     complete, fragments = [], []
     for text, box in words:
         if not _in(box, (420, 192, 907, 290)):
@@ -183,7 +185,8 @@ def _departure_rewards(words):
     if not item:
         return None
     from .screen_inventory_relics import _names
-    name = '咲恋救济院誓约' if item[1] == '联恋救济院誓约' else item[1]
+    oath_suffix = ocr_texts.text('labyrinth.guild.oath_suffix')
+    name = _NAMES[2] + oath_suffix if item[1] == _GUILD_ALIAS + oath_suffix else item[1]
     relic = _names().get(name)
     if relic is None and guild not in (3, 5):
         # Some guilds have no second-row entry in the shipped relic catalog.
@@ -193,7 +196,7 @@ def _departure_rewards(words):
     # to 40001..40010. The separate add_relic_id effect is not on this receipt.
     if relic != 40000 + guild:
         return None
-    if guild == 3 and name != '咲恋救济院誓约':
+    if guild == 3 and name != _NAMES[2] + oath_suffix:
         return None
     grants['oath' if guild == 3 else 'relic'] = 1
     view.update(departure_relic_name=name, added_relic_ids=[relic])

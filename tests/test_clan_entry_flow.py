@@ -45,7 +45,8 @@ def flow(plan, tmp_path, monkeypatch):
     old_ledger.write_bytes(old_bytes)
     owner = SimpleNamespace(inited=True, stopping=False,
                             controller=SimpleNamespace(uuid='synthetic-controller'))
-    context = SimpleNamespace(tasker=owner, get_task_job=lambda: SimpleNamespace(job_id=1))
+    context = SimpleNamespace(tasker=owner, get_task_job=lambda: SimpleNamespace(job_id=1),
+                              override_pipeline=lambda payload: True)
     ports, events, results = [], [], []
 
     @contextmanager

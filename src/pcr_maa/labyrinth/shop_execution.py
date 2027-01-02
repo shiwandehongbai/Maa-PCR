@@ -13,9 +13,10 @@ import json,math,re
 import cv2
 import numpy as np
 from maa.custom_recognition import CustomRecognition
-from .. import native,player_log
+from .. import native,ocr_texts,player_log
 from ..frame_recognition import same_frame_context
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence
 from .scene import (MaaSceneRuntime, OBSERVATION_TIMEOUT_SECONDS, _primitive,
                     _box, _complete_ocr_miss, runtime_resource, _RULES)
 from .strategies import Relic, MARKS
@@ -26,6 +27,8 @@ from .relics import Word,_attribute,RelicIconCapture,THRESHOLD,relic_catalog
 from .timing import Timings
 from .shop_viewport import shop_scroll_position, lower_row_offsets, lower_sold_slots, top_sold_slots
 from .relic_recognition import exact_relic_rarity
+from .text_normalize import (SHOP_DIALOG_CHARS as _DIALOG_CHARS,
+                             SHOP_IMPRINT_CHARS as _IMPRINT_CHARS, normalize_shop)
 
 NODE='LabyShopStateObserved';NAME='LabyrinthShop'
 _QUOTE_PREVIEW_NODE = 'LabyShopQuotePreviewObserved'
@@ -85,25 +88,77 @@ def _same_shop(left,right,price):
         and _same_shop_row(left,right))
 
 _READS={
- 'Currency':(r'^持有阿尔法金币$',[570,625,235,48]),
+ 'Currency':(ocr_texts.text('labyrinth.shop.currency'),[570,625,235,48]),
  'Balance':(r'^[0-9][0-9,， ]*$',[830,625,115,48]),
- 'DialogTitle':(r'^(购买确认|购买完成|购买完毕|更新确认|刷新确认|商店确认|确认|错误提示|通信错误|日期变更)$',[420,70,450,190]),
- 'Refresh':(r'^(?:用[0-9,， ]+)?(?:更新|刷新)(?:商店)?$',[330,615,250,70]),
+ 'DialogTitle':(ocr_texts.text('labyrinth.shop.dialog_titles'),[420,70,450,190]),
+ 'Refresh':(ocr_texts.text('labyrinth.shop.refresh_line'),[330,615,250,70]),
  'DialogBody':(r'.+',[310,145,650,340]),
- 'Confirm':(r'^确认$',[430,420,450,190]),
+ 'Confirm':(ocr_texts.text('common.confirm'),[430,420,450,190]),
 }
 for i,x in enumerate(X):
     # The right-hand NEW badge is outside the item title.
     _READS[f'Name{i}']=(r'.+',[x+23,153,250,46])
     _READS[f'Attribute{i}']=(r'.+',[x+113,272,202,43])
     _READS[f'Price{i}']=(r'^[0-9][0-9,， ]*$',[x+43,326,126,42])
-    _READS[f'Buy{i}']=(r'^购买$',[x+177,320,195,61])
+    _READS[f'Buy{i}']=(ocr_texts.text('common.buy'),[x+177,320,195,61])
 
-_QUOTE_BALANCE_READ = (r'^(持有阿尔法金币|[0-9][0-9,， ]*)$',[350,480,585,53])
+_QUOTE_BALANCE_READ = (ocr_texts.text('labyrinth.shop.balance_or_currency'),[350,480,585,53])
+_READ_EVIDENCE = {
+    'Currency': 'labyrinth.shop.currency',
+    'DialogTitle': 'labyrinth.shop.dialog_titles',
+    'Refresh': 'labyrinth.shop.refresh_line',
+    'Confirm': 'common.confirm',
+    'Buy0': 'common.buy',
+    'Buy1': 'common.buy',
+    'Buy2': 'common.buy',
+    'QuoteBalance': 'labyrinth.shop.balance_or_currency',
+}
+_ALPHA_COIN = ocr_texts.text('labyrinth.item.alpha_coin')
+_HOLD_ALPHA_PATTERN = ocr_texts.text('labyrinth.shop.currency')
+_SHOP_TITLE_PURCHASE_CONFIRM = ocr_texts.text('labyrinth.shop.title.purchase_confirm')
+_SHOP_TITLE_COMPLETE = ocr_texts.text('labyrinth.shop.title.complete')
+_SHOP_TITLE_REFRESH = ocr_texts.text('labyrinth.shop.title.refresh')
+_SHOP_TITLE_EXIT = ocr_texts.text('labyrinth.shop.title.exit')
+_SHOP_CONFIRM_PATTERN = ocr_texts.text('common.confirm')
+_PURCHASED_PREFIX = ocr_texts.text('labyrinth.shop.purchased_prefix')
+_SHOP_UPDATE_WORD = ocr_texts.text('labyrinth.shop.word.update')
+_SHOP_REFRESH_WORD = ocr_texts.text('labyrinth.shop.word.refresh')
+_SHOP_BUY_WORD = ocr_texts.text('labyrinth.shop.word.buy')
+_SHOP_EXIT_BODY = ocr_texts.text('labyrinth.shop.word.exit_body')
+_SHOP_REQUIRED_LABEL = ocr_texts.text('labyrinth.shop.required_label')
+_SHOP_REQUIRED_LABEL_EXACT = ocr_texts.text('labyrinth.shop.required_label_exact')
+_SHOP_REFRESH_SHOP = ocr_texts.text('labyrinth.shop.word.refresh_shop')
+_SHOP_UPDATE_SHOP = ocr_texts.text('labyrinth.shop.word.update_shop')
+_IMPRINT_MARKER_CHAR = ocr_texts.text('labyrinth.shop.imprint.marker_char')
+_IMPRINT_NAME_WORD = ocr_texts.text('labyrinth.shop.imprint.name_word')
+_IMPRINT_ROLE_WORD = ocr_texts.text('labyrinth.shop.imprint.role_word')
+_IMPRINT_SELF_CHOICE = ocr_texts.text('labyrinth.shop.imprint.self_choice')
+_IMPRINT_CHOICE_IMPRINT = ocr_texts.text('labyrinth.shop.imprint.choice_imprint')
+_IMPRINT_ALL_CHOICE = ocr_texts.text('labyrinth.shop.imprint.all_choice')
+_IMPRINT_CHOICE = ocr_texts.text('labyrinth.shop.imprint.choice')
+_IMPRINT_ROLE_SUFFIX = ocr_texts.text('labyrinth.shop.imprint.role_suffix')
+_IMPRINT_RANDOM_LABEL = ocr_texts.text('labyrinth.shop.imprint.random_label')
+_SHOP_NO_SERIES = ocr_texts.text('labyrinth.shop.attribute.no_series')
+_SHOP_SERIES_LABEL = ocr_texts.text('labyrinth.shop.series_label')
+_SHOP_COST_LINE = ocr_texts.text('labyrinth.shop.cost_line')
+_SHOP_REFRESH_PRICE = ocr_texts.text('labyrinth.shop.refresh.price_capture')
+_ROLE_IMPRINT = ocr_texts.text('labyrinth.shop.imprint.role_line')
+_RANDOM_IMPRINT = ocr_texts.text('labyrinth.shop.imprint.random_line')
+_SHOP_RISK_INTERRUPTION = ocr_texts.text('labyrinth.shop.risk.interruption')
+_SHOP_ROLE_CLASSES = {
+    ocr_texts.text('labyrinth.shop.role.tank'): '掩护者',
+    ocr_texts.text('labyrinth.shop.role.heal'): '治疗者',
+    ocr_texts.text('labyrinth.shop.role.enhance'): '增幅者',
+    ocr_texts.text('labyrinth.shop.role.buff'): '增益者',
+    ocr_texts.text('labyrinth.shop.role.debuff'): '减益者',
+    ocr_texts.text('labyrinth.shop.role.disrupt'): '妨碍者',
+    ocr_texts.text('labyrinth.shop.role.attack'): '攻击者',
+    ocr_texts.text('labyrinth.shop.role.pierce'): '破防者',
+}
 
 
 def _normalized(text):
-    return re.sub(r'\s+','',text).translate(str.maketrans({'（':'(', '）':')','：':':','＋':'+','，':','}))
+    return normalize_shop(text)
 
 def _integer(text):
     if type(text) is not str or not re.fullmatch(r'[0-9][0-9,， ]*',text):raise BatchStopped('shop_amount_unknown')
@@ -113,7 +168,7 @@ def _integer(text):
 
 def _refresh_price(words):
     if len(words)!=1:return None
-    match=re.fullmatch(r'用([0-9][0-9,]*)(?:更新|刷新)(?:商店)?',_normalized(words[0]['text']))
+    match=re.fullmatch(_SHOP_REFRESH_PRICE,_normalized(words[0]['text']))
     if match is None:return None
     try:price=_integer(match[1])
     except BatchStopped:return None
@@ -138,6 +193,8 @@ def shop_pipeline():
     nodes['LabyShopSelectedIconCapture']=dict(recognition='Custom',custom_recognition='LabyShopSelectedIconCapture',action='DoNothing',next=[],timeout=1500,pre_delay=0,post_delay=0)
     nodes['LabyShopConfirmedIcon']=dict(recognition='Custom',custom_recognition='LabyShopSelectedIconCapture',custom_recognition_param=dict(mode='obtained'),action='DoNothing',next=[],timeout=1500,pre_delay=0,post_delay=0)
     nodes['LabyShopConfirmedIconNative']=dict(recognition='TemplateMatch',template='LabyShopSelectedIcon.png',roi=[0,0,80,80],method=5,threshold=THRESHOLD,action='DoNothing',next=[],timeout=1500,pre_delay=0,post_delay=0)
+    for key,read_key in _READ_EVIDENCE.items():
+        _remember_evidence('LabyShopRead_'+key,read_key)
     return nodes
 
 def _words(detail,key,*,roi=None):
@@ -223,8 +280,8 @@ def _verified_wallet(context, image, primary, stopped):
     return [], reads, 'shop_balance_unconfirmed'
 
 
-def _dialog_amount(words, label):
-    labels = [word for word in words if _normalized(word['text']) == label]
+def _dialog_amount(words, label, *, held=False):
+    labels = [word for word in words if re.fullmatch(label, _normalized(word['text'])) is not None]
     if not labels:
         return None
     if len(labels) != 1 or not _box(labels[0].get('box')):
@@ -235,7 +292,7 @@ def _dialog_amount(words, label):
                   and word['box'][1] < y + height and word['box'][1] + word['box'][3] > y]
     # The refresh modal sometimes reads 5,560 as 5.560. Only the held
     # balance is checked against a known wallet. Never reinterpret the fee.
-    if label == '持有阿尔法金币' and len(candidates) == 1:
+    if held and len(candidates) == 1:
         value = candidates[0]['text']
         if re.fullmatch(r'[1-9][0-9]{0,2}\.[0-9]{3}', value):
             return int(value.replace('.', ''))
@@ -247,13 +304,14 @@ def _dialog_amount(words, label):
 def refresh_dialog_balance(observation):
     if observation.get('state') != 'refresh_confirmation':
         return None
-    return _dialog_amount(observation.get('words', {}).get('DialogBody', ()), '持有阿尔法金币')
+    return _dialog_amount(observation.get('words', {}).get('DialogBody', ()), _HOLD_ALPHA_PATTERN, held=True)
 
 def _balance_pair_matches(body, gold, price, *, require_all):
     if not isinstance(body, (tuple, list)) or any(not isinstance(w, dict)
             or not isinstance(w.get('text'), str) or not _box(w.get('box')) for w in body):
         return False
-    labels = [w for w in body if _normalized(w['text']) in ('阿尔法金币', '持有阿尔法金币')]
+    labels = [w for w in body if _normalized(w['text']) == _ALPHA_COIN
+              or re.fullmatch(_HOLD_ALPHA_PATTERN, _normalized(w['text'])) is not None]
     if not labels:
         return not require_all
     if len(labels) != 1:
@@ -286,12 +344,14 @@ def paid_details_match(reading, quote, *, require_all=False):
         return False
     if _dialog_conflict(reading.get('words', {})):
         return False
-    purchases = [_normalized(w['text']).rstrip('。.') for w in body if _normalized(w['text']).startswith('购买了')]
-    return not (purchases or require_all) or purchases == ['购买了' + _normalized(name)]
+    purchases = [_normalized(w['text']).rstrip('。.') for w in body if _normalized(w['text']).startswith(_PURCHASED_PREFIX)]
+    return not (purchases or require_all) or purchases == [_PURCHASED_PREFIX + _normalized(name)]
 
 def _is_exit_confirmation(title, body, words):
-    return (title == '商店确认' and len(words.get('Confirm', ())) == 1 and '退出商店' in body
-            and not any(term in body for term in ('刷新', '更新', '购买', '所需阿尔法金币')))
+    return (re.fullmatch(_SHOP_TITLE_EXIT, title) is not None and len(words.get('Confirm', ())) == 1
+            and _SHOP_EXIT_BODY in body
+            and not any(term in body for term in (_SHOP_REFRESH_WORD, _SHOP_UPDATE_WORD,
+                                                  _SHOP_BUY_WORD, _SHOP_REQUIRED_LABEL)))
 
 def confirmation_terms(observation, *, mark=None, bonus=None):
     if observation.get('state') not in ('confirmation','complete','refresh_confirmation'):raise BatchStopped('shop_quote_unknown')
@@ -300,10 +360,10 @@ def confirmation_terms(observation, *, mark=None, bonus=None):
     words=observation.get('words',{}).get('DialogBody',[])
     body=_normalized(_text(words))
     # Native OCR word boundaries keep unrelated background digits out of prices.
-    amounts=re.findall(r'(?:要)?消耗阿尔法金币\s*[×xX*]?\s*([0-9,]+)',
+    amounts=re.findall(_SHOP_COST_LINE,
         ' '.join(_normalized(word['text']) for word in words))
     # Refresh uses a required-currency row, separate from the balance below it.
-    required = _dialog_amount(words, '所需阿尔法金币')
+    required = _dialog_amount(words, _SHOP_REQUIRED_LABEL_EXACT)
     if required is not None:
         if amounts and (len(amounts)!=1 or _integer(amounts[0])!=required):raise BatchStopped('shop_quote_unknown')
         amounts=[str(required)]
@@ -311,8 +371,8 @@ def confirmation_terms(observation, *, mark=None, bonus=None):
     if mark is not None:
         from .strategies import ALIASES
         # Read the series row on this frame; OCR y order can put its value before its label.
-        labels=[w for w in words if _normalized(w['text'])=='系列效果']
-        series=body.rsplit('系列效果',1)[-1]
+        labels=[w for w in words if _normalized(w['text'])==_SHOP_SERIES_LABEL]
+        series=body.rsplit(_SHOP_SERIES_LABEL,1)[-1]
         if len(labels)==1:
             x,y,w,h=labels[0]['box']
             series=_text(sorted((v for v in words if v['box'][0]>=x+w
@@ -330,15 +390,8 @@ def _quote_readable(value):
     return True
 
 
-_ROLE_IMPRINT = r'(坦克|治疗|强化|增益|减益|干扰|攻击|破防)型?(?:[职识識職取]能|职.)的?(随机|选择)印记'
-_RANDOM_IMPRINT = r'随机职能(?:的)?(随机|选择)印记'
-_IMPRINT_CHARS = str.maketrans('職隨選擇記紀纪', '职随选择记记记')
-_DIALOG_CHARS = _IMPRINT_CHARS | str.maketrans('體機擊療強減擾', '体机击疗强减扰')
-_DIALOG_IMPRINT = re.compile(rf'全体选择印记|{_ROLE_IMPRINT}|{_RANDOM_IMPRINT}')
-_DIALOG_INTERRUPTION = re.compile(
-    r'错误提示|(?:通信|网络)(?:错误|中断|异常)|连接已?(?:中断|断开|失败)|重新连接|返回标题|回到标题'
-    r'|日期(?:已|已经)?变更'
-    r'|错误(?:代)?码:?6002(?![0-9])')
+_DIALOG_IMPRINT = re.compile(rf'{_IMPRINT_ALL_CHOICE}|{_ROLE_IMPRINT}|{_RANDOM_IMPRINT}')
+_DIALOG_INTERRUPTION = re.compile(_SHOP_RISK_INTERRUPTION)
 
 
 def _dialog_conflict(words, *, check_imprints=True):
@@ -346,23 +399,23 @@ def _dialog_conflict(words, *, check_imprints=True):
     body = _normalized(_text(words.get('DialogBody', ())))
     if _DIALOG_INTERRUPTION.search(_normalized(_text(words.get('DialogTitle', ()))) + body):
         return True
-    if not check_imprints or '印' not in body:
+    if not check_imprints or _IMPRINT_MARKER_CHAR not in body:
         return False
     # Only complete labels count. Match groups encode the role and random/choice
     # form. These extra spellings can veto a purchase but cannot authorize one.
-    text = body.translate(_DIALOG_CHARS).replace('自选印记', '选择印记')
+    text = body.translate(_DIALOG_CHARS).replace(_IMPRINT_SELF_CHOICE, _IMPRINT_CHOICE_IMPRINT)
     return len({m.groups() for m in _DIALOG_IMPRINT.finditer(text)}) > 1
 
 
 def imprint_identity(text):
     # Fixed upstream exact shop title classification; coarse labels never authorize spending.
     value=_normalized(text).translate(_IMPRINT_CHARS)
-    if value=='全体选择印记':return dict(imprint_label='全体选择印记',choice_imprint=True,role_class=None)
-    roles={'坦克':'掩护者','治疗':'治疗者','强化':'增幅者','增益':'增益者','减益':'减益者','干扰':'妨碍者','攻击':'攻击者','破防':'破防者'}
+    if value==_IMPRINT_ALL_CHOICE:return dict(imprint_label=_IMPRINT_ALL_CHOICE,choice_imprint=True,role_class=None)
+    roles=_SHOP_ROLE_CLASSES
     match=re.fullmatch(_ROLE_IMPRINT,value)
-    if match:return dict(imprint_label=match[1]+'型职能印记',choice_imprint=match[2]=='选择',role_class=roles[match[1]])
+    if match:return dict(imprint_label=match[1]+_IMPRINT_ROLE_SUFFIX,choice_imprint=match[2]==_IMPRINT_CHOICE,role_class=roles[match[1]])
     match=re.fullmatch(_RANDOM_IMPRINT,value)
-    if match:return dict(imprint_label='随机职能印记',choice_imprint=match[1]=='选择',role_class=None)
+    if match:return dict(imprint_label=_IMPRINT_RANDOM_LABEL,choice_imprint=match[1]==_IMPRINT_CHOICE,role_class=None)
     return None
 
 def _item_identity(observation,name,kind=None,*,expected_catalog_id=None):
@@ -383,7 +436,7 @@ def _item_identity(observation,name,kind=None,*,expected_catalog_id=None):
     if _normalized(name) in _normalized(_text(words)):return 'exact_ocr'
     if kind=='role_imprint':
         expected=imprint_identity(name)
-        if expected is not None and any(imprint_identity(_normalized(w['text']).removeprefix('购买了').rstrip('。.'))==expected for w in words):
+        if expected is not None and any(imprint_identity(_normalized(w['text']).removeprefix(_PURCHASED_PREFIX).rstrip('。.'))==expected for w in words):
             return 'imprint_semantics'
     raise BatchStopped('shop_quote_changed')
 
@@ -407,7 +460,7 @@ def calibrated_stacks(stacks,items):
     return dict(stacks,**actual)
 
 def parse_shop_inventory(words,buttons):
-    if len(words.get('Currency',[]))!=1 or _text(words['Currency'])!='持有阿尔法金币' or len(words.get('Balance',[]))!=1:raise BatchStopped('shop_currency_unknown')
+    if len(words.get('Currency',[]))!=1 or re.fullmatch(_HOLD_ALPHA_PATTERN,_text(words['Currency'])) is None or len(words.get('Balance',[]))!=1:raise BatchStopped('shop_currency_unknown')
     balance=_integer(_text(words['Balance']));items=[]
     for slot in range(3):
         # NEW is a card badge, absent from confirmation and acquisition names.
@@ -422,7 +475,7 @@ def parse_shop_inventory(words,buttons):
         imprint=imprint_identity(name)
         if imprint is not None:
             items.append(dict(common,kind='role_imprint',item_id=identifier,**imprint));continue
-        if '印记' in name or '职能' in name:continue
+        if _IMPRINT_NAME_WORD in name or _IMPRINT_ROLE_WORD in name:continue
         try:mark,bonus,current=_attribute(tuple(Word(w['text'],tuple(w['box']),w['score'])
             for w in sorted(words.get(f'Attribute{slot}',[]),key=lambda w:w['box'][0])))
         except BatchStopped:continue
@@ -446,8 +499,8 @@ def _stock_state(words,buttons,items):
             unknown |= not imprint['choice_imprint']
             continue
         # An incomplete imprint can still be worth buying even without a series.
-        if (item is None and name.strip() and '印记' not in name and '职能' not in name
-                and _text(words.get(f'Attribute{slot}',[]))=='无系列'):continue
+        if (item is None and name.strip() and _IMPRINT_NAME_WORD not in name and _IMPRINT_ROLE_WORD not in name
+                and _text(words.get(f'Attribute{slot}',[]))==_SHOP_NO_SERIES):continue
         if item is not None:available=True
         else:unknown=True
     return 'unknown' if unknown else 'ready' if available else 'exhausted'
@@ -651,8 +704,10 @@ class ShopRecognition(CustomRecognition):
             words['Confirm'] = read('Confirm')
         title=_text(words['DialogTitle'])
         body=_normalized(_text(words['DialogBody']))
-        refresh_dialog=title in ('更新确认','刷新确认','确认') and ('更新' in body or '刷新' in body)
-        state='refresh_confirmation' if refresh_dialog else 'complete' if title in ('购买完成','购买完毕') else 'confirmation' if title=='购买确认' else 'shop'
+        refresh_title=(re.fullmatch(_SHOP_TITLE_REFRESH,title) is not None
+            or re.fullmatch(_SHOP_CONFIRM_PATTERN,title) is not None)
+        refresh_dialog=refresh_title and (_SHOP_UPDATE_WORD in body or _SHOP_REFRESH_WORD in body)
+        state='refresh_confirmation' if refresh_dialog else 'complete' if re.fullmatch(_SHOP_TITLE_COMPLETE,title) is not None else 'confirmation' if re.fullmatch(_SHOP_TITLE_PURCHASE_CONFIRM,title) is not None else 'shop'
         if _dialog_conflict(words, check_imprints=state in ('confirmation', 'complete')):
             return self.AnalyzeResult(None,dict(status='unknown',reason='shop_dialog_conflict',words=words))
         if state == 'shop' and _is_exit_confirmation(title, body, words):
@@ -674,8 +729,8 @@ class ShopRecognition(CustomRecognition):
                     score=round(float(match.score),4),margin=round(float(match.margin),4))
         qualified_modal = state == 'exit_confirmation'
         if (state in ('confirmation','complete') and len(words['DialogTitle'])==1
-                and len(words['Confirm'])==1 and '购买' in body and ('购买了' in body)==(state=='complete')
-                and guard.get('state',state)==state and '刷新商店' not in body and '更新商店' not in body):
+                and len(words['Confirm'])==1 and _SHOP_BUY_WORD in body and (_PURCHASED_PREFIX in body)==(state=='complete')
+                and guard.get('state',state)==state and _SHOP_REFRESH_SHOP not in body and _SHOP_UPDATE_SHOP not in body):
             try:
                 _,amount=confirmation_terms(dict(state=state,words=words),mark=guard.get('mark'),bonus=guard.get('bonus'))
                 catalog=dialog_evidence.get('dialog_catalog',{})
@@ -710,7 +765,7 @@ class ShopRecognition(CustomRecognition):
                                         key, roi=roi)
                 else:
                     words[key] = read(key)
-        if state == 'shop' and _text(words['Currency']) == '持有阿尔法金币':
+        if state == 'shop' and re.fullmatch(_HOLD_ALPHA_PATTERN, _text(words['Currency'])) is not None:
             words['Balance'], reads, reason = _verified_wallet(
                 context, argv.image, words['Balance'], self.stopped)
             dialog_evidence['balance_reads'] = reads
@@ -994,9 +1049,11 @@ class MaaShop:
                 guard['viewport'] = 'bottom'
         if paid_quote is not None:
             guard.update(paid_quote=paid_quote, full_receipt=full_receipt)
-        nodes={'LabyShopActionControl':dict(recognition='OCR',expected=r'^购买$' if state=='shop' else _READS['Refresh'][0] if state=='refresh' else r'^确认$',roi=roi,threshold=.8,action='DoNothing',next=[]),
+        nodes={'LabyShopActionControl':dict(recognition='OCR',expected=ocr_texts.text('common.buy') if state=='shop' else _READS['Refresh'][0] if state=='refresh' else ocr_texts.text('common.confirm'),roi=roi,threshold=.8,action='DoNothing',next=[]),
           'LabyShopActionGuard':dict(recognition='Custom',custom_recognition=NAME,custom_recognition_param=guard,roi=[0,0,1280,720],action='DoNothing',next=[]),
           'LabyShopActionOnce':dict(recognition='And',all_of=['LabyShopActionControl','LabyShopActionGuard'],action='Click',target=True,max_hit=1,next=[],timeout=3000,pre_delay=0,post_delay=0)}
+        _remember_evidence('LabyShopActionControl',
+            'common.buy' if state=='shop' else 'labyrinth.shop.refresh_line' if state=='refresh' else 'common.confirm')
         if state=='shop':nodes['LabyShopSelectedIconCapture']=dict(custom_recognition_param=dict(slot=slots[0]))
         if not self.tasker.resource.override_pipeline(nodes):raise native.NativeInputNotSent(dict(input_execution='not_sent',pre_input_validation_failed=True,reason='shop_input_unknown'))
         with self.timings.measure('page_wait'):receipt=native.run(self.tasker,'LabyShopActionOnce',reset_hits=('LabyShopActionOnce',))
@@ -1171,7 +1228,7 @@ class MaaShop:
         def completed(value):
             try:
                 body,price=confirmation_terms(value)
-                if '购买了' not in body or price!=quote['price']:return False
+                if _PURCHASED_PREFIX not in body or price!=quote['price']:return False
                 if quote.get('identity_method') not in ('native_observed_icon','native_observed_catalog'):
                     _item_identity(value,quote['name'],quote['kind'],expected_catalog_id=quote.get('catalog_id'))
             except BatchStopped as error:
@@ -1220,7 +1277,7 @@ class MaaShop:
                 if not _quote_readable(value):
                     return False
                 body, actual = confirmation_terms(value)
-                if actual != price or not ('更新' in body or '刷新' in body):
+                if actual != price or not (_SHOP_UPDATE_WORD in body or _SHOP_REFRESH_WORD in body):
                     raise BatchStopped('shop_refresh_quote_unknown')
                 try:
                     held = refresh_dialog_balance(value)

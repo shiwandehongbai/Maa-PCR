@@ -25,7 +25,8 @@
           320,
           47
         ],
-        "expected": "关卡一览"
+        "expected": "(?!)",
+        "ocrKey": "presets.reached_presets"
       },
       {
         "recognition": "OCR",
@@ -35,7 +36,8 @@
           208,
           38
         ],
-        "expected": "使用券张数"
+        "expected": "(?!)",
+        "ocrKey": "presets.reached_tickets"
       }
     ],
     "action": "DoNothing",
@@ -82,7 +84,8 @@
       285,
       65
     ],
-    "expected": "^正在进行数据连接$",
+    "expected": "(?!)",
+    "ocrKey": "home.data_connecting",
     "threshold": 0.8,
     "only_rec": true,
     "action": "DoNothing",
@@ -108,7 +111,8 @@
         "any_of": [
           {
             "recognition": "OCR",
-            "expected": "^冒险$",
+            "expected": "(?!)",
+            "ocrKey": "home.tab.adventure",
             "roi": [70, 6, 108, 63],
             "threshold": 0.9
           },
@@ -117,7 +121,8 @@
       },
       {
         "recognition": "OCR",
-        "expected": "^主线关卡$",
+        "expected": "(?!)",
+        "ocrKey": "adventure.main_story",
         "roi": [
           685,
           255,
@@ -148,7 +153,8 @@
     "all_of": [
       {
         "recognition": "OCR",
-        "expected": "^主线关卡$",
+        "expected": "(?!)",
+        "ocrKey": "adventure.main_story",
         "roi": [
           76,
           11,
@@ -159,7 +165,8 @@
       },
       {
         "recognition": "OCR",
-        "expected": "^扫荡$",
+        "expected": "(?!)",
+        "ocrKey": "common.sweep",
         "roi": [
           1190,
           153,
@@ -493,7 +500,8 @@
       650,
       240
     ],
-    "expected": "^(通知|公告|确认|登录奖励|收取报酬|收取礼物|礼物箱|限定商店|错误|通信错误|连接错误|活动结束预告)$",
+    "expected": "(?!)",
+    "ocrKey": "presets.home_modal_title",
     "threshold": 0.85
   }
 }

@@ -10,7 +10,7 @@
         720
       ],
       "profile_path": "assets/resource/clan-battle-calibrations/cn-bilibili-202611131613/profile.json",
-      "profile_sha256": "c45522b71b0d3d41a2051dcc4053ffd9cff9a5e893a0fba35bf558c6e20f5813",
+      "profile_sha256": "c640233aeba485eb0fec8f03ceea03d1d95c4e91863abb45816486e0aa5efeea",
       "capabilities": [
         "simulation",
         "formal"
@@ -25,7 +25,7 @@
         720
       ],
       "profile_path": "assets/resource/clan-battle-calibrations/cn-bilibili-202612111840/profile.json",
-      "profile_sha256": "a833a7ae81c107c1b3bd321c9598b40831ee7394891e9de7ce49b75040c0b4cc",
+      "profile_sha256": "e4bfa0cea27b52df2df8e9d61b7ea6f3b6fcd86272a12a789050b0b854cecf73",
       "capabilities": [
         "simulation",
         "formal",

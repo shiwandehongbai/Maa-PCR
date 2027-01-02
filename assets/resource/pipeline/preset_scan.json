@@ -93,7 +93,8 @@
       "ScanUnknown"
     ],
     "recognition": "OCR",
-    "expected": "^已勾选$",
+    "expected": "(?!)",
+    "ocrKey": "common.checked",
     "roi": [
       849,
       182,
@@ -112,7 +113,8 @@
     "any_of": [
       {
         "recognition": "OCR",
-        "expected": "^全部关卡$",
+        "expected": "(?!)",
+        "ocrKey": "common.all_stages",
         "roi": [
           849,
           182,
@@ -123,7 +125,8 @@
       },
       {
         "recognition": "OCR",
-        "expected": "^搜索结果$",
+        "expected": "(?!)",
+        "ocrKey": "preset_scan.search_result",
         "roi": [
           849,
           182,
@@ -141,7 +144,8 @@
       "ScanUnknown"
     ],
     "recognition": "OCR",
-    "expected": "列表切换",
+    "expected": "(?!)",
+    "ocrKey": "preset_scan.list_toggle",
     "roi": [
       750,
       184,

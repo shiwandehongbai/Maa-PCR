@@ -2,7 +2,7 @@
 
 from maa.custom_recognition import CustomRecognition
 
-from .. import native
+from .. import native, ocr_texts
 from ..frame_recognition import same_frame_context
 from .batch import BatchStopped
 from .game_session import _root
@@ -89,7 +89,7 @@ def _read_relic_marks(context, image, graph, preview):
     if preview or 'relic' in kinds:
         values = read_map_marks_frame(context, image)['values']
     elif kinds & {'normal', 'ex', 'boss'}:
-        values = read_map_marks_frame(context, image, only_mark='守备')['values']
+        values = read_map_marks_frame(context, image, only_mark=ocr_texts.text('labyrinth.mark.guard'))['values']
     else:
         return
     if values:

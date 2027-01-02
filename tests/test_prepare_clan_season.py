@@ -157,7 +157,9 @@ def test_turnover_reads_all_laps_and_reuses_reviewed_geometry(season):
         assert candidate['boss_targets'][str(slot)] == dict(original['boss_targets'][str(slot)], name=name)
     for page in ('boss_detail', 'target'):
         labels = candidate['pages'][page]['labels']
-        patterns = [rule['expected'] for rule in labels if rule.get('recognition') == 'OCR']
+        # Boss-name alternation guards stay data exceptions with an inline
+        # `expected`; the other OCR labels reference the shared OCR text catalog.
+        patterns = [rule['expected'] for rule in labels if 'expected' in rule]
         assert any(all(re.fullmatch(pattern, name) for name in NAMES)
                    and not re.fullmatch(pattern, '乙任鸟') for pattern in patterns)
     assert {path: digest(season / path) for path in before} == before

@@ -82,6 +82,7 @@ GUI_EXCLUDED_PARTS = {"bin", "obj", "logs", "ledger", "ledgers", "publishprofile
 GUI_SOURCE_PACKAGES = ("device_token", "labyrinth", "character", "database")
 # Explicit reviewed data files that are not Python modules.
 GUI_SOURCE_DATA_FILES = frozenset({
+    "assets/ocr-texts/ocr-texts.json",
     "src/pcr_maa/character/overrides.json",
     "src/pcr_maa/device_token/channels.json",
 })

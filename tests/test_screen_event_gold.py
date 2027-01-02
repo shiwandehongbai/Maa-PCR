@@ -40,6 +40,12 @@ class TestArenaOffer(unittest.TestCase):
         attach_arena_ocr(before['controls'], words, TITLE, CARDS, FRAME, self.fail)
         self.assertEqual(arena_offer(before, before['candidate_actions'][1])['amount'], 725)
 
+    def test_arena_misread_last_digit_is_not_punctuation(self):
+        words, before = observed()
+        words[4]['text'] = '＋阿尔法金币×20O'
+        attach_arena_ocr(before['controls'], words, TITLE, CARDS, FRAME, lambda rect: [])
+        self.assertIsNone(arena_offer(before, before['candidate_actions'][0]))
+
     def test_ambiguous_amount_layout_and_missing_title(self):
         words, before = observed()
         # The missing amount crosses the left boundary of the right card.
@@ -103,6 +109,11 @@ class TestGuildOffer(unittest.TestCase):
                             dict(quote, choice_id=11022), dict(quote, role_type='攻击型'),
                             dict(quote, offer_frame=''), dict(quote, imprint_count=True)):
                 self.assertFalse(direct_quote_matches(invalid))
+
+    def test_guild_misread_last_digit_is_not_punctuation(self):
+        self.words[1]['text'] = '+阿尔法金币×20O'
+        attach_event_offer_ocr(self.controls, self.words, TITLE, CARDS, self.frame, lambda rect: [])
+        self.assertIsNone(direct_event_offer(self.before, self.actions[0]))
 
     def test_labels_and_other_cards_do_not_supply_missing_terms(self):
         self.controls[0]['label'] = '想要坦克型成为伙伴！'

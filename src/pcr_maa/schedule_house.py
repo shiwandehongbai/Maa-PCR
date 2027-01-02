@@ -14,13 +14,25 @@ from maa.custom_recognition import CustomRecognition
 from .frame_recognition import same_frame_context
 from maa.define import AlgorithmEnum
 
-from . import native
+from . import native, ocr_texts
 from .schedule import release_readers
 from .game_day import current_game_day
 from .preset_execution import Journal
 
-LABEL = '领取公会之家的道具吧'
-BLOCKED = r'购买|宝石|钻石|充值|重置|日期.*变更|连接|通信|重试|重新登录|确认购买'
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Raw OCR texts come from the catalog; names stay exported for callers/tests.
+LABEL = _plain(ocr_texts.text('onekey.rows.house_items'))
+BLOCKED = ocr_texts.text('schedule_house.risk.blocked')
+HOUSE_HEADER = _plain(ocr_texts.text('home.page.guild_house'))
+EXECUTE_LABEL = _plain(ocr_texts.text('common.execute'))
 
 
 def text(word):
@@ -115,16 +127,17 @@ class HousePage(CustomRecognition):
         panel_words = [w for w in words if w['box'][0] < 1040
                        and w['box'][0] + w['box'][2] > 250
                        and w['box'][1] < 680 and w['box'][1] + w['box'][3] > 20]
-        if any(re.search(BLOCKED, text(w)) or re.fullmatch(r'确定|确认|取消|重试', text(w))
+        if any(ocr_texts.matches('schedule_house.risk.blocked', text(w))
+               or ocr_texts.fullmatches('schedule_house.dialog.confirm', text(w))
                for w in panel_words):
             raise ValueError('blocked_dialog_or_purchase_or_connection')
         # Refresh/disconnection notices invalidate observations even outside
         # the panel; calendar OCR below never proves a game refresh.
-        if any(re.search(r'日期.*变更|通信|连接|重新登录|重试', text(w)) for w in words):
+        if any(ocr_texts.matches('schedule_house.risk.connection', text(w)) for w in words):
             raise ValueError('blocked_dialog_or_purchase_or_connection')
-        title = one(words, '全部收取', [540, 25, 210, 60])
-        body = one(words, '收取了以下道具[。.]?', [520, 85, 230, 45])
-        close = one(words, '关闭', [560, 605, 170, 65])
+        title = one(words, ocr_texts.text('rewards.claim_all'), [540, 25, 210, 60])
+        body = one(words, ocr_texts.text('rewards.received_items'), [520, 85, 230, 45])
+        close = one(words, ocr_texts.text('common.close'), [560, 605, 170, 65])
         if title and body and close:
             detail.update(status='result', reason=None, title=title, body=body, close=close)
             return
@@ -143,7 +156,7 @@ class HousePage(CustomRecognition):
                 detail['date_note'] = 'schedule_date_unreadable'
         except ValueError as exc:
             detail['date_note'] = str(exc)
-        headers = [w for w in words if text(w) == '公会之家'
+        headers = [w for w in words if text(w) == HOUSE_HEADER
                    and 290 <= w['box'][0] <= 410 and 120 <= w['box'][1] <= 590]
         if len(headers) != 1 or headers[0]['score'] < .9:
             raise ValueError('house_header_absent_or_ambiguous')
@@ -163,7 +176,7 @@ class HousePage(CustomRecognition):
         if not color('HouseRowBright', [700, y+5, 120, 10]).hit:
             raise ValueError('house_row_dimmed_or_occluded')
         strike = color('HouseStrike', [480, y+25, 360, 40])
-        buttons = [w for w in words if text(w) == '执行' and 915 <= w['box'][0] <= 1010
+        buttons = [w for w in words if text(w) == EXECUTE_LABEL and 915 <= w['box'][0] <= 1010
                    and y+5 <= w['box'][1] <= y+30]
         if strike.hit:
             box = strike.raw_detail['best']['box']
@@ -263,7 +276,10 @@ def schedule_house(tasker, *, execute=False, game_day=None, device=None, journal
             raise ValueError('claimed_row_readback_unknown_preserve_scene')
         # Reuse the existing navigation but strengthen its click guard only for
         # this dedicated call. Restore the original node even on a native error.
-        close_node = json.loads((native.RESOURCE/'pipeline/schedule.json').read_text(encoding='utf-8'))['ScheduleCloseClick']
+        schedule_nodes = ocr_texts.read_pipeline_file(native.RESOURCE/'pipeline/schedule.json')
+        for name, fields in ocr_texts.expand_pipeline_nodes(schedule_nodes, source='schedule.json').items():
+            schedule_nodes[name].update(fields)
+        close_node = schedule_nodes['ScheduleCloseClick']
         if not resource.override_pipeline({'ScheduleCloseClick': {
                 'all_of': close_node['all_of'] + ['HouseBeforeHome']}}):
             raise ValueError('cannot_install_house_home_guard')

@@ -7,7 +7,8 @@
       200,
       55
     ],
-    "expected": "^活动即将举办[！!]?$",
+    "expected": "(?!)",
+    "ocrKey": "event.coming_soon_notice",
     "threshold": 0.9,
     "next": []
   },
@@ -90,7 +91,8 @@
       147,
       42
     ],
-    "expected": "^活动关卡$",
+    "expected": "(?!)",
+    "ocrKey": "event.quests_label",
     "threshold": 0.85,
     "next": []
   },
@@ -102,7 +104,8 @@
       67,
       43
     ],
-    "expected": "^首领$",
+    "expected": "(?!)",
+    "ocrKey": "event.boss_label",
     "threshold": 0.85,
     "next": []
   },
@@ -114,7 +117,8 @@
       88,
       69
     ],
-    "expected": "^活动|剧情$",
+    "expected": "(?!)",
+    "ocrKey": "event.story_label",
     "threshold": 0.85,
     "next": []
   },
@@ -126,7 +130,8 @@
       350,
       30
     ],
-    "expected": "^举办时间[:：]\\d{2}/\\d{2}\\s*\\d{2}:\\d{2}[～~]\\d{2}/\\d{2}\\s*\\d{2}:\\d{2}$",
+    "expected": "(?!)",
+    "ocrKey": "event.period",
     "threshold": 0.9,
     "next": [],
     "only_rec": true
@@ -149,7 +154,8 @@
       91,
       54
     ],
-    "expected": "^活动$",
+    "expected": "(?!)",
+    "ocrKey": "event.title",
     "threshold": 0.85,
     "next": []
   },
@@ -179,7 +185,8 @@
       90,
       31
     ],
-    "expected": "^困难$",
+    "expected": "(?!)",
+    "ocrKey": "common.hard",
     "threshold": 0.9,
     "next": []
   },
@@ -212,7 +219,8 @@
       47,
       28
     ],
-    "expected": "^扫荡$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep",
     "threshold": 0.85,
     "next": []
   },
@@ -235,14 +243,16 @@
       260,
       55
     ],
-    "expected": "^复刻$",
+    "expected": "(?!)",
+    "ocrKey": "event.revival",
     "threshold": 0.9,
     "next": []
   },
   "EventSingleAdventureCar": {
     "recognition": "OCR",
     "roi": [373, 572, 106, 47],
-    "expected": "^驾车游$",
+    "expected": "(?!)",
+    "ocrKey": "event.single_adventure_car",
     "threshold": 0.9,
     "next": []
   },
@@ -254,7 +264,8 @@
       260,
       55
     ],
-    "expected": "^剧情活动$",
+    "expected": "(?!)",
+    "ocrKey": "event.story_activity",
     "threshold": 0.9,
     "next": []
   },
@@ -443,7 +454,8 @@
       96,
       35
     ],
-    "expected": "^可获得$",
+    "expected": "(?!)",
+    "ocrKey": "event.reward_available",
     "threshold": 0.9,
     "next": []
   },
@@ -455,7 +467,8 @@
       110,
       33
     ],
-    "expected": "^已勾选$",
+    "expected": "(?!)",
+    "ocrKey": "common.checked",
     "threshold": 0.9,
     "next": []
   },
@@ -467,7 +480,8 @@
       120,
       33
     ],
-    "expected": "^全部关卡$",
+    "expected": "(?!)",
+    "ocrKey": "common.all_stages",
     "threshold": 0.9,
     "next": []
   },
@@ -479,7 +493,8 @@
       92,
       35
     ],
-    "expected": "^列表切换$",
+    "expected": "(?!)",
+    "ocrKey": "event.list_toggle",
     "threshold": 0.85,
     "next": []
   },
@@ -491,7 +506,8 @@
       148,
       34
     ],
-    "expected": "^解除所有勾选$",
+    "expected": "(?!)",
+    "ocrKey": "event.clear_selection",
     "threshold": 0.9,
     "next": []
   },
@@ -539,7 +555,8 @@
       {
         "recognition": "OCR",
         "roi": [571, 344, 175, 35],
-        "expected": "^没有对应的关卡[。.]?$",
+        "expected": "(?!)",
+        "ocrKey": "event.no_stage",
         "threshold": 0.9,
         "only_rec": true
       }
@@ -625,7 +642,8 @@
       146,
       36
     ],
-    "expected": "^活动$",
+    "expected": "(?!)",
+    "ocrKey": "event.title",
     "threshold": 0.9,
     "only_rec": false,
     "next": [],
@@ -646,7 +664,8 @@
       145,
       36
     ],
-    "expected": "^困难$",
+    "expected": "(?!)",
+    "ocrKey": "common.hard",
     "threshold": 0.9,
     "only_rec": false,
     "next": [],
@@ -1091,7 +1110,8 @@
       60,
       33
     ],
-    "expected": "^全部$",
+    "expected": "(?!)",
+    "ocrKey": "common.filter_all",
     "threshold": 0.85,
     "next": []
   },
@@ -1103,7 +1123,8 @@
       130,
       41
     ],
-    "expected": "^一键扫荡$",
+    "expected": "(?!)",
+    "ocrKey": "common.one_key_sweep",
     "only_rec": true,
     "threshold": 0.9,
     "next": []
@@ -1116,7 +1137,8 @@
       165,
       52
     ],
-    "expected": "^关卡[·・]首领$",
+    "expected": "(?!)",
+    "ocrKey": "event.story_quests_label",
     "threshold": 0.85,
     "next": []
   },
@@ -1128,7 +1150,8 @@
       350,
       43
     ],
-    "expected": "^举办时间[:：]\\d{2}/\\d{2}\\s*\\d{2}:\\d{2}[～~]\\d{2}/\\d{2}\\s*\\d{2}:\\d{2}$",
+    "expected": "(?!)",
+    "ocrKey": "event.period",
     "threshold": 0.9,
     "next": []
   },
@@ -1140,7 +1163,8 @@
       180,
       53
     ],
-    "expected": "^活动剧情$",
+    "expected": "(?!)",
+    "ocrKey": "event.story_activity_title",
     "threshold": 0.85,
     "next": []
   },
@@ -1163,7 +1187,8 @@
       275,
       63
     ],
-    "expected": "^活动关卡[·・]首领$",
+    "expected": "(?!)",
+    "ocrKey": "event.story_map_title",
     "threshold": 0.85,
     "next": []
   },
@@ -1175,7 +1200,8 @@
       190,
       45
     ],
-    "expected": "^活动关卡$",
+    "expected": "(?!)",
+    "ocrKey": "event.quests_label",
     "threshold": 0.85,
     "next": []
   },
@@ -1187,7 +1213,8 @@
       150,
       45
     ],
-    "expected": "^首领战$",
+    "expected": "(?!)",
+    "ocrKey": "event.boss_battle_label",
     "threshold": 0.85,
     "next": []
   },
@@ -1209,7 +1236,8 @@
       145,
       48
     ],
-    "expected": "^扫荡$",
+    "expected": "(?!)",
+    "ocrKey": "common.sweep",
     "threshold": 0.85,
     "next": []
   },
@@ -1355,7 +1383,8 @@
   },
   "EventExhaustedHardText": {
     "recognition": "OCR",
-    "expected": "^困难$",
+    "expected": "(?!)",
+    "ocrKey": "common.hard",
     "roi": [
       281,
       240,
@@ -1412,7 +1441,8 @@
   },
   "EventRowExhausted": {
     "recognition": "OCR",
-    "expected": "已无剩余挑战次数。?",
+    "expected": "(?!)",
+    "ocrKey": "event.row_exhausted",
     "threshold": 0.9,
     "attach": {
       "row_roi": [
@@ -1438,7 +1468,8 @@
       75,
       31
     ],
-    "expected": "^普通$",
+    "expected": "(?!)",
+    "ocrKey": "common.normal",
     "threshold": 0.9,
     "next": []
   },
@@ -1593,7 +1624,8 @@
       246,
       34
     ],
-    "expected": "^获得活动登录奖励$",
+    "expected": "(?!)",
+    "ocrKey": "event.login_reward_title",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -1606,7 +1638,8 @@
       385,
       30
     ],
-    "expected": "^作为第\\d+天的登录奖励[，,]\\s*收到以下道具[。.]?$",
+    "expected": "(?!)",
+    "ocrKey": "event.login_reward_notice",
     "threshold": 0.9,
     "only_rec": true,
     "next": []
@@ -1619,7 +1652,8 @@
       68,
       28
     ],
-    "expected": "^关闭$",
+    "expected": "(?!)",
+    "ocrKey": "common.close",
     "threshold": 0.9,
     "only_rec": true,
     "next": []

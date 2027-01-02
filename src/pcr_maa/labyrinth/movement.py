@@ -7,9 +7,10 @@ There is intentionally no MaaNodeMovement, move_next, Click or settlement here.
 """
 from copy import deepcopy
 import re
-from .. import native
+from .. import native, ocr_texts
 from .batch import BatchStopped
 from .game_session import _root,_box
+from .ocr_evidence import remember as _remember_evidence
 from .interruptions import date_changed_pipeline,date_changed_readback
 from .session import reconnect_pipeline
 from .links import link_pipeline,link_offers
@@ -17,14 +18,24 @@ from .relics import _words,_normalized
 
 
 _LABELS={
-    'LabyNodeMoveTitle':((490,170,320,55),r'^移动目标确认$'),
-    'LabyNodeMoveNormalDescription':((430,365,450,80),r'^将移动到战斗格子[（(]普通[）)][。.]?$'),
-    'LabyNodeMoveLinkDescription':((480,375,330,70),r'^将移动到连结印记格子[。.]?$'),
-    'LabyNodeMoveConfirmLabel':((670,460,250,70),r'^确认$'),
-    'LabyNodeMoveCancelLabel':((375,460,245,70),r'^取消$'),
-    'LabyNodeChallengeTitle':((76,52,214,43),r'^战斗格子[（(]普通[）)]$'),
-    'LabyNodeChallengeLabel':((945,560,310,110),r'^挑战$'),
-    'LabyNodeChallengeMapLabel':((650,560,310,110),r'^(?:查看地图|地图)$'),
+    'LabyNodeMoveTitle':((490,170,320,55),ocr_texts.text('labyrinth.move_confirm_title')),
+    'LabyNodeMoveNormalDescription':((430,365,450,80),ocr_texts.text('labyrinth.move_confirmation.normal')),
+    'LabyNodeMoveLinkDescription':((480,375,330,70),ocr_texts.text('labyrinth.move_confirmation.link')),
+    'LabyNodeMoveConfirmLabel':((670,460,250,70),ocr_texts.text('common.confirm')),
+    'LabyNodeMoveCancelLabel':((375,460,245,70),ocr_texts.text('common.cancel')),
+    'LabyNodeChallengeTitle':((76,52,214,43),ocr_texts.text('labyrinth.challenge.normal_title')),
+    'LabyNodeChallengeLabel':((945,560,310,110),ocr_texts.text('common.challenge')),
+    'LabyNodeChallengeMapLabel':((650,560,310,110),ocr_texts.text('labyrinth.view_map_or_map')),
+}
+_LABEL_EVIDENCE={
+    'LabyNodeMoveTitle':'labyrinth.move_confirm_title',
+    'LabyNodeMoveNormalDescription':'labyrinth.move_confirmation.normal',
+    'LabyNodeMoveLinkDescription':'labyrinth.move_confirmation.link',
+    'LabyNodeMoveConfirmLabel':'common.confirm',
+    'LabyNodeMoveCancelLabel':'common.cancel',
+    'LabyNodeChallengeTitle':'labyrinth.challenge.normal_title',
+    'LabyNodeChallengeLabel':'common.challenge',
+    'LabyNodeChallengeMapLabel':'labyrinth.view_map_or_map',
 }
 _PAGES={
     (2,'preview'):('LabyNodeMoveNormalWait','LabyNodeMoveNormalObserved','normal_move_confirmation'),
@@ -63,6 +74,8 @@ def movement_pipeline():
     for entry,observed,_ in _PAGES.values():
         nodes[entry]=dict(recognition='Or',any_of=[*_INTERRUPTS,observed],
             action='DoNothing',next=[],timeout=5000,rate_limit=250,pre_delay=0,post_delay=0)
+    for name,key in _LABEL_EVIDENCE.items():
+        _remember_evidence(name,key)
     return nodes
 
 

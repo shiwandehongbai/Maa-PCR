@@ -12,7 +12,12 @@ def test_source86_keeps_independent_identities_and_form():
     source=read_source('红焰深域 8-6')
     assert [m['UnitId'] for m in source['Members']]==[132301,129701,134701,130201,104701]
     assert source['Members'][2]['IconUnitId']==134731
+    from pcr_maa import ocr_texts
     nodes=json.loads((Path(__file__).resolve().parents[1]/'assets/resource/pipeline/guide_trial.json').read_text(encoding='utf-8'))
+    for name, fields in ocr_texts.expand_pipeline_nodes(nodes, source='guide_trial.json').items():
+        nodes[name].update(fields)
+        nodes[name].pop('ocrKey', None)
+        nodes[name].pop('ocrParams', None)
     assert nodes['GTStage86Label']['expected']==r'^8\s*[-－—]\s*6$'
     assert nodes['GTStage86Next']['template']==['guide-trial/next-visible-tail.png',
         'guide-trial/next-arrow-recenter-a.png','guide-trial/next-arrow-recenter-b.png']

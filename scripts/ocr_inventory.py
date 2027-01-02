@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
+from pcr_maa import ocr_texts  # noqa: E402
 
 
 def inventory(root=ROOT):
@@ -25,7 +26,10 @@ def inventory(root=ROOT):
         elif isinstance(value, list):
             for i, child in enumerate(value): walk(child, source, pointer+'/'+str(i))
     for path in sorted((root/'assets/resource/pipeline').glob('*.json')):
-        walk(json.loads(path.read_text(encoding='utf-8')), path.relative_to(root).as_posix(), '')
+        document = ocr_texts._read_json(path)
+        for name, fields in ocr_texts.expand_pipeline_nodes(document, source=path.name).items():
+            document[name].update(fields)
+        walk(document, path.relative_to(root).as_posix(), '')
     for path in sorted((root/'src/pcr_maa').rglob('*.py')):
         source = path.read_text(encoding='utf-8'); tree = ast.parse(source)
         for node in ast.walk(tree):

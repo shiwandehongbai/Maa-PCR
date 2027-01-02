@@ -3,12 +3,16 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from pcr_maa import native, schedule
+from pcr_maa import native, ocr_texts, schedule
 from pcr_maa.labyrinth.session import reconnect_pipeline
 
 
 def test_disconnect_is_shared_but_the_daily_route_cannot_return_to_title():
     rules = json.loads((native.RESOURCE / 'pipeline/disconnect.json').read_bytes())
+    for name, fields in ocr_texts.expand_pipeline_nodes(rules, source='disconnect.json').items():
+        rules[name].update(fields)
+        rules[name].pop('ocrKey', None)
+        rules[name].pop('ocrParams', None)
     terminal = rules.pop('HomeDisconnect6002Stop')
     session = reconnect_pipeline()
     names = session['LabyDisconnect6002Observed']['all_of']

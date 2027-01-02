@@ -7,44 +7,46 @@ from dataclasses import dataclass
 import re
 from unicodedata import normalize
 
+from .. import ocr_texts
 from ..frame_recognition import frame_pixel_sha256, same_frame_context
 from .battle_difficulty import boss_matches, valid_area
 from .encounters import BY_ID, EX, MaaEncounter, _DUAL, _MULTI, _detail_present, ex_layout
 from .readback import single_task_node
 from .scene import _inside, _primitive, challenge_visible
+from .text_normalize import normalize_enemy_variants
 
 
 # Maa scales the owner's capture to a 720px short side. The panel title is
 # left aligned. Read level and HP twice, with independent crops and decoding.
 _HP = r'[1-9][0-9]{0,9}/[1-9][0-9]{0,9}'
 _FIELDS = {
-    'Title': ([85, 54, 205, 39], True, r'首领战格子|战斗格子[（(]极难[）)]'),
+    'Title': ([85, 54, 205, 39], True, ocr_texts.text('labyrinth.enemy.challenge_title')),
     # The menu overlay leaves both the title and the Challenge button visible.
-    'Details': ([938, 400, 91, 42], False, r'详情'),
-    'Name': ([352, 375, 278, 44], False, r'[\u3400-\u9fffA-Za-z]{2,14}'),
-    'Level': ([654, 382, 98, 27], True, r'等级[.:：]?[1-9][0-9]{2}'),
+    'Details': ([938, 400, 91, 42], False, ocr_texts.text('labyrinth.details')),
+    'Name': ([352, 375, 278, 44], False, ocr_texts.text('labyrinth.enemy.name_pattern')),
+    'Level': ([654, 382, 98, 27], True, ocr_texts.text('labyrinth.enemy.level_label')),
     'Digits': ([704, 385, 47, 25], True, r'[1-9][0-9]{2}'),
     'HP': ([640, 431, 280, 31], False, _HP),
     'Bar': ([640, 432, 277, 29], True, _HP),
 }
 _DETAIL_FIELDS = {
-    'Title': ([577, 35, 126, 40], True, r'魔物详情'),
-    'Name': ([380, 91, 354, 50], False, r'[\u3400-\u9fffA-Za-z0-9·・•（）()]{2,20}'),
-    'Label': ([505, 157, 50, 28], True, r'等级'),
+    'Title': ([577, 35, 126, 40], True, ocr_texts.text('labyrinth.enemy.detail_title')),
+    'Name': ([380, 91, 354, 50], False, ocr_texts.text('labyrinth.enemy.detail_name_pattern')),
+    'Label': ([505, 157, 50, 28], True, ocr_texts.text('clan_battle.boss_level_word')),
     'Level': ([798, 142, 135, 43], False, r'[1-9][0-9]{2}'),
     'Digits': ([866, 151, 56, 29], True, r'[1-9][0-9]{2}'),
-    'HpLabel': ([505, 200, 120, 24], True, r'当前生命值'),
+    'HpLabel': ([505, 200, 120, 24], True, ocr_texts.text('labyrinth.enemy.hp_label')),
     'HP': ([627, 187, 300, 37], False, _HP),
     'Bar': ([625, 193, 300, 27], True, _HP),
 }
 _THRESHOLD = .93
-_KINDS = {3: ('ex_challenge', '战斗格子(极难)', 2), 8: ('boss_challenge', '首领战格子', 3)}
-_VARIANTS = str.maketrans('凱島鯨靈領質獸魚龍黃遺壞・•', '凯岛鲸灵领质兽鱼龙黄遗坏··')
+_KINDS = {3: ('ex_challenge', ocr_texts.text('labyrinth.enemy.kind.ex'), 2),
+          8: ('boss_challenge', ocr_texts.text('labyrinth.enemy.kind.boss'), 3)}
 
 
 def canonical_name(text):
     """Exact client/catalog variants only. Keep distinct forms and area checks intact."""
-    value = ''.join(normalize('NFKC', text).split()).translate(_VARIANTS)
+    value = normalize_enemy_variants(''.join(normalize('NFKC', text).split()))
     return {'巨型吞拿鱼': '巨大吞拿鱼', '蜂后': '黄蜂女王'}.get(value, value)
 
 
@@ -280,7 +282,7 @@ def capture_enemy(tasker, stamp, batch, route, node, scene, models, *, timings=N
         if not pair:
             return _reject('enemy_detail_unverified')
         targets, panels, receipts = pair
-        title = '魔物详情'
+        title = ocr_texts.text('labyrinth.enemy.detail_title')
     else:
         targets = 1
         reader = MaaEncounter(tasker, stamp, timings=timings)

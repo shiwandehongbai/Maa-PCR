@@ -6,11 +6,39 @@ import traceback
 from contextlib import contextmanager
 from maa.custom_recognition import CustomRecognition
 from .frame_recognition import same_frame_context
-from . import native
+from . import native, ocr_texts
 from .preset_scan import Collector, checked_glyph
 from .preset_confirmation import ConfirmationPage
 from .preset_execution_native import NativePreset, completed
 from .event import valid_event_identity, is_story_h_title, read_map_stage_word
+
+
+_CATALOG = None
+
+
+def _catalog():
+    """Load the OCR catalog once per process; language follows the session."""
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = ocr_texts.load_catalog()
+    return _CATALOG
+
+
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+# Raw-reader words resolved from the catalog; public row/evidence values keep
+# their exact zh-Hans text.
+PERIOD_LABEL = _plain(ocr_texts.text('event.period.label', catalog=_catalog()))
+CATEGORY_TITLE = _plain(ocr_texts.text('event.title', catalog=_catalog()))
+DIFFICULTY_HARD = _plain(ocr_texts.text('common.hard', catalog=_catalog()))
+ROW_EXHAUSTED_PATTERN = ocr_texts.text('event.row_exhausted', catalog=_catalog())
+DRIVE_LABEL = _plain(ocr_texts.text('event.single_adventure_car', catalog=_catalog()))
 
 
 def _story_identity(recognition):
@@ -35,7 +63,7 @@ def _story_identity(recognition):
     if len(words) != 1 or not .9 <= words[0].get('score', 0) <= 1:
         raise RuntimeError('Story event period is not verified')
     period = re.sub(r'\s+', '', words[0]['text']).replace('～', '~')
-    period = re.sub(r'^举办时间[:：]', '举办时间：', period)
+    period = re.sub('^' + re.escape(PERIOD_LABEL) + '[:：]', PERIOD_LABEL + '：', period)
     identity = dict(layout='story_event_h', period=period)
     if not valid_event_identity(identity):
         raise RuntimeError('Story event period is invalid')
@@ -182,18 +210,19 @@ class EventPage(CustomRecognition):
                 s = values[0]['text'].strip()
                 return s if re.fullmatch(pattern, s) else None
 
-            category = value('EventRowCategory', '活动')
-            difficulty = value('EventRowDifficulty', '困难')
+            category = value('EventRowCategory', CATEGORY_TITLE)
+            difficulty = value('EventRowDifficulty', DIFFICULTY_HARD)
             remaining = value('EventRowRemaining', r'\d+[/／]\d+')
             a, b = map(int, re.split('[/／]', remaining)) if remaining else (None, None)
-            if difficulty is None and (a, b) == (0, 3) and value('EventRowExhausted', '已无剩余挑战次数。?'):
+            if (difficulty is None and (a, b) == (0, 3)
+                    and value('EventRowExhausted', ROW_EXHAUSTED_PATTERN)):
                 # Only short map lists have evidence of an offset between the title and badge.
                 for offset in ((0, 1, 2) if short_map else (0,)):
                     if reco('EventExhaustedHard', {
                         'EventExhaustedHardText': {'roi': [281, y+41+offset, 40, 16]},
                         'EventExhaustedHardGray': {'roi': [550, y+45, 20, 10]},
                         'EventExhaustedHardDimBadge': {'roi': [239, y+43+offset, 32, 10]}}):
-                        difficulty = '困难'
+                        difficulty = DIFFICULTY_HARD
                         break
                     if evidence['EventExhaustedHard']['raw'] is None:
                         # A missing receipt is not a negative match at this offset.
@@ -337,13 +366,19 @@ class ClosedAdventurePage(CustomRecognition):
 
     # Coordinates are in Maa's 1280x720 frame. Missing/replaced tiles fail closed.
     ANCHORS = (
-        ('冒险', 60, 0, 190, 80), ('我的主页', 40, 670, 180, 720),
-        ('主线关卡', 670, 245, 840, 320), ('特别', 920, 190, 1050, 255),
-        ('关卡', 920, 225, 1050, 290), ('追忆的战场', 1080, 205, 1260, 285),
-        ('探险', 700, 390, 800, 470), ('深域关卡', 910, 390, 1060, 470),
-        ('团队战', 1100, 390, 1250, 470), ('竞技场', 670, 535, 800, 620),
-        ('公主竞技场', 860, 535, 1020, 620), ('黎明界迷宫', 1060, 535, 1260, 620),
-        ('驾车游', 490, 545, 610, 625),
+        (_plain(ocr_texts.text('home.tab.adventure', catalog=_catalog())), 60, 0, 190, 80),
+        (_plain(ocr_texts.text('home.tab.my_page', catalog=_catalog())), 40, 670, 180, 720),
+        (_plain(ocr_texts.text('adventure.main_story', catalog=_catalog())), 670, 245, 840, 320),
+        (_plain(ocr_texts.text('optional_sweep.special_first', catalog=_catalog())), 920, 190, 1050, 255),
+        (_plain(ocr_texts.text('optional_sweep.special_second', catalog=_catalog())), 920, 225, 1050, 290),
+        (_plain(ocr_texts.text('home.menu.memorial', catalog=_catalog())), 1080, 205, 1260, 285),
+        (_plain(ocr_texts.text('home.menu.explore', catalog=_catalog())), 700, 390, 800, 470),
+        (_plain(ocr_texts.text('adventure.deep_story', catalog=_catalog())), 910, 390, 1060, 470),
+        (_plain(ocr_texts.text('clan_battle.lobby_title', catalog=_catalog())), 1100, 390, 1250, 470),
+        (_plain(ocr_texts.text('home.menu.arena', catalog=_catalog())), 670, 535, 800, 620),
+        (_plain(ocr_texts.text('abyss.princess_arena', catalog=_catalog())), 860, 535, 1020, 620),
+        (_plain(ocr_texts.text('labyrinth.withdraw.map_title', catalog=_catalog())), 1060, 535, 1260, 620),
+        (DRIVE_LABEL, 490, 545, 610, 625),
     )
 
     def analyze(self, context, argv):
@@ -360,11 +395,12 @@ class ClosedAdventurePage(CustomRecognition):
                            and w['box'][1] + w['box'][3] <= bottom for w in words)
 
             if (not all(anchored(*anchor) for anchor in self.ANCHORS)
-                    or any(re.search('活动|复刻|首领|困难|联动|讨伐', w.get('text', '')) for w in words)):
+                    or any(re.search(ocr_texts.pattern('event.risk.adventure_cues', catalog=_catalog()),
+                                     w.get('text', '')) for w in words)):
                 return None
             return self.AnalyzeResult([45, 675, 120, 42],
                                       dict(layout='ordinary_adventure', anchors=len(self.ANCHORS),
-                                           entry='驾车游', event_cue_found=False))
+                                           entry=DRIVE_LABEL, event_cue_found=False))
         except Exception:
             traceback.print_exc()
             return None
@@ -431,7 +467,7 @@ class NativeEvent(NativePreset):
                           'only_rec': footer['default_only_rec']},
             'ExecPresetGuard': {'all_of': ['EventListGuard', 'EventCheckedLabel']},
             'ExecCancelled': {'all_of': ['EventListGuard', 'EventCheckedLabel']},
-            'ExecRowCategory': {'expected': '^活动$'},
+            'ExecRowCategory': {'expected': ocr_texts.text('event.title', catalog=_catalog())},
             'ExecOpenSweep': {'all_of': ['EventSweepButton', 'ExecPresetGuard', 'ExecOpenCount',
                                         'ExecOpenStaminaBefore', 'ExecOpenStaminaAfter']},
         }

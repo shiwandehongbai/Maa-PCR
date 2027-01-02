@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 import json,math,re,time,unicodedata
 from maa.custom_recognition import CustomRecognition
-from .. import native, player_log
+from .. import native, ocr_texts, player_log
 from ..frame_recognition import frame_pixel_sha256, same_frame_context
 from .batch import BatchStopped
+from .ocr_evidence import remember as _remember_evidence, remember_many as _remember_evidence_many
 from .readback import single_task_node
 from .timing import Timings
 from .session import reconnect_pipeline
@@ -41,55 +42,102 @@ _NATIVE_WAIT_DEADLINES = {
 ASSETS=Path(__file__).resolve().parents[3]/'assets/resource/image/labyrinth'
 _OCR={
  'AREA':(r'^[1-5]$',[430,42,30,32]),
- 'WIN':(r'(?i)^WIN!?$',[450,0,400,190]),
- 'LOSE':(r'(?i)^LOSE!?$',[450,0,400,190]),
- 'DEFEAT':(r'^战斗失败$',[450,0,400,190]),
- 'NO_REWARD_TITLE':(r'^确认$',[520,165,240,70]),
- 'NO_REWARD_BODY':(r'^无法获得报酬[。.]?$',[510,320,270,80]),
- 'NEXT':(r'^下一步$',[350,600,890,110]),
- 'RETRY':(r'^重新挑战$',[936,623,288,74]),
- 'REVIVE_NEXT':(r'^下一步$',[936,623,288,74]),
- 'DAMAGE_REPORT':(r'^伤害报告$',[1020,25,230,60]),
- 'FREE_ROLE_TITLE':(r'^角色选择$',[470,25,360,60]),
- 'FREE_ROLE_PROMPT':(r'^邀请选择的角色成为伙伴[。.]?$',[410,85,490,50]),
- 'CHEST_ANIMATION':(r'^获得宝箱$',[430,25,420,120]),
- 'END':(r'^结束$',[620,600,290,115]),
- 'MOVE_TITLE':(r'^移动目标确认$',[490,170,320,55]),
+ 'WIN':(ocr_texts.text('common.win'),[450,0,400,190]),
+ 'LOSE':(ocr_texts.text('common.lose'),[450,0,400,190]),
+ 'DEFEAT':(ocr_texts.text('labyrinth.battle_defeat_title'),[450,0,400,190]),
+ 'NO_REWARD_TITLE':(ocr_texts.text('common.confirm'),[520,165,240,70]),
+ 'NO_REWARD_BODY':(ocr_texts.text('labyrinth.no_reward.body'),[510,320,270,80]),
+ 'NEXT':(ocr_texts.text('labyrinth.next_step'),[350,600,890,110]),
+ 'RETRY':(ocr_texts.text('labyrinth.retry'),[936,623,288,74]),
+ 'REVIVE_NEXT':(ocr_texts.text('labyrinth.next_step'),[936,623,288,74]),
+ 'DAMAGE_REPORT':(ocr_texts.text('labyrinth.damage_report'),[1020,25,230,60]),
+ 'FREE_ROLE_TITLE':(ocr_texts.text('labyrinth.roster_title'),[470,25,360,60]),
+ 'FREE_ROLE_PROMPT':(ocr_texts.text('labyrinth.free_role.prompt'),[410,85,490,50]),
+ 'CHEST_ANIMATION':(ocr_texts.text('labyrinth.chest.animation_title'),[430,25,420,120]),
+ 'END':(ocr_texts.text('labyrinth.battle_end'),[620,600,290,115]),
+ 'MOVE_TITLE':(ocr_texts.text('labyrinth.move_confirm_title'),[490,170,320,55]),
  # The native detector may split the destination into adjacent boxes or join
  # its second line “确定吗？”. Parse the whole sentence after reading this ROI.
  'MOVE_DESCRIPTION':(r'.+',[430,375,450,62]),
- 'MOVE_CANCEL':(r'^取消$',[375,460,245,70]),
- 'MOVE_CONFIRM':(r'^确认$',[670,460,250,70]),
- 'CONFIRM':(r'^确认$',[340,380,700,280]),
- 'CANCEL':(r'^取消$',[240,420,400,200]),
- 'BOSS':(r'(?i)^.*(?:BOSS|首领战格子).*$',[0,0,750,170]),
- 'NORMAL':(r'^.*普通.*$',[0,0,750,170]),
- 'EXTREME':(r'^.*(?:极限|极难).*$',[0,0,750,170]),
- 'SCORE_DETAIL':(r'^分数明细$',[145,290,220,55]),
- 'CLEAR':(r'(?i)^(CONGRATULATIONS!?|恭喜通关[！!]?|迷宫通关[！!]?|攻略成功[！!]?|通关成功[！!]?)$',[230,100,820,490]),
- 'TEAM_TITLE':(r'^队伍编组$',[450,20,380,75]),
- 'MEMBERS_WORD':(r'^当前的成员$',[60,495,225,50]),
- 'START_WORD':(r'^战斗开始$',[1035,565,205,90]),
+ 'MOVE_CANCEL':(ocr_texts.text('common.cancel'),[375,460,245,70]),
+ 'MOVE_CONFIRM':(ocr_texts.text('common.confirm'),[670,460,250,70]),
+ 'CONFIRM':(ocr_texts.text('common.confirm'),[340,380,700,280]),
+ 'CANCEL':(ocr_texts.text('common.cancel'),[240,420,400,200]),
+ 'BOSS':(ocr_texts.text('labyrinth.challenge.boss'),[0,0,750,170]),
+ 'NORMAL':(ocr_texts.text('labyrinth.challenge.normal'),[0,0,750,170]),
+ 'EXTREME':(ocr_texts.text('labyrinth.challenge.extreme'),[0,0,750,170]),
+ 'SCORE_DETAIL':(ocr_texts.text('labyrinth.score_detail'),[145,290,220,55]),
+ 'CLEAR':(ocr_texts.text('labyrinth.clear_title'),[230,100,820,490]),
+ 'TEAM_TITLE':(ocr_texts.text('labyrinth.team_title'),[450,20,380,75]),
+ 'MEMBERS_WORD':(ocr_texts.text('labyrinth.team_members_exact'),[60,495,225,50]),
+ 'START_WORD':(ocr_texts.text('labyrinth.battle_start'),[1035,565,205,90]),
  # Start at the text, past the blue diamond which OCR can read as '?'.
- 'BOSS_MEMBER':(r'^[·◆◇]?队伍[1-3]$',[81,495,204,50]),
- 'BOSS_TAB1':(r'^队伍1$',[65,100,130,43]),
- 'BOSS_TAB2':(r'^队伍2$',[223,100,130,43]),
- 'BOSS_TAB3':(r'^队伍3$',[381,100,130,43]),
- 'REST':(r'^.*休息.*$',[280,0,720,230]),
- 'REST_BUTTON':(r'^休息$',[370,500,530,190]),
- 'TRANSITION':(r'^(前往下一区域|进入下一区域|下一区域)$',[290,400,700,250]),
- 'CHEST_TITLE':(r'^宝箱开封结果$',[350,0,590,120]),
- 'DATE':(r'^日期变更$',[470,130,350,100]),
+ 'BOSS_MEMBER':(ocr_texts.text('labyrinth.team.boss_member'),[81,495,204,50]),
+ 'BOSS_TAB1':(ocr_texts.pattern('labyrinth.team.boss_tab',{'tab':1}),[65,100,130,43]),
+ 'BOSS_TAB2':(ocr_texts.pattern('labyrinth.team.boss_tab',{'tab':2}),[223,100,130,43]),
+ 'BOSS_TAB3':(ocr_texts.pattern('labyrinth.team.boss_tab',{'tab':3}),[381,100,130,43]),
+ 'REST':(ocr_texts.text('labyrinth.rest.marker'),[280,0,720,230]),
+ 'REST_BUTTON':(ocr_texts.text('labyrinth.rest.button'),[370,500,530,190]),
+ 'TRANSITION':(ocr_texts.text('labyrinth.area_transition'),[290,400,700,250]),
+ 'CHEST_TITLE':(ocr_texts.text('labyrinth.chest.title'),[350,0,590,120]),
+ 'DATE':(ocr_texts.text('schedule.day_change_title'),[470,130,350,100]),
  'DISCONNECT':(reconnect_pipeline()['LabyDisconnectCode6002']['expected'],[320,150,650,240]),
- 'JOINED':(r'^角色加入$',[400,40,480,180]),
- 'JOINED_CLOSE':(r'^关闭$',[380,490,530,190]),
- 'ITEM_TITLE':(r'^(获得道具|迷宫遗物效果|遗物效果结果)$',[380,0,540,220]),
- 'ITEM_CLOSE':(r'^关闭$',[350,490,590,220]),
+ 'JOINED':(ocr_texts.text('labyrinth.joined_title'),[400,40,480,180]),
+ 'JOINED_CLOSE':(ocr_texts.text('common.close'),[380,490,530,190]),
+ 'ITEM_TITLE':(ocr_texts.text('labyrinth.item_reward.title'),[380,0,540,220]),
+ 'ITEM_CLOSE':(ocr_texts.text('common.close'),[350,490,590,220]),
  # Reuse the shop anchor ROI for its native text target; chrome is not clickable.
- 'SHOP_CLOSE':(r'^关闭$',[947,600,287,77]),
+ 'SHOP_CLOSE':(ocr_texts.text('common.close'),[947,600,287,77]),
+}
+_OCR_EVIDENCE={
+ 'WIN':('common.win',None),
+ 'LOSE':('common.lose',None),
+ 'DEFEAT':('labyrinth.battle_defeat_title',None),
+ 'NO_REWARD_TITLE':('common.confirm',None),
+ 'NO_REWARD_BODY':('labyrinth.no_reward.body',None),
+ 'NEXT':('labyrinth.next_step',None),
+ 'RETRY':('labyrinth.retry',None),
+ 'REVIVE_NEXT':('labyrinth.next_step',None),
+ 'DAMAGE_REPORT':('labyrinth.damage_report',None),
+ 'FREE_ROLE_TITLE':('labyrinth.roster_title',None),
+ 'FREE_ROLE_PROMPT':('labyrinth.free_role.prompt',None),
+ 'CHEST_ANIMATION':('labyrinth.chest.animation_title',None),
+ 'END':('labyrinth.battle_end',None),
+ 'MOVE_TITLE':('labyrinth.move_confirm_title',None),
+ 'MOVE_CANCEL':('common.cancel',None),
+ 'MOVE_CONFIRM':('common.confirm',None),
+ 'CONFIRM':('common.confirm',None),
+ 'CANCEL':('common.cancel',None),
+ 'BOSS':('labyrinth.challenge.boss',None),
+ 'NORMAL':('labyrinth.challenge.normal',None),
+ 'EXTREME':('labyrinth.challenge.extreme',None),
+ 'SCORE_DETAIL':('labyrinth.score_detail',None),
+ 'CLEAR':('labyrinth.clear_title',None),
+ 'TEAM_TITLE':('labyrinth.team_title',None),
+ 'MEMBERS_WORD':('labyrinth.team_members_exact',None),
+ 'START_WORD':('labyrinth.battle_start',None),
+ 'BOSS_MEMBER':('labyrinth.team.boss_member',None),
+ 'BOSS_TAB1':('labyrinth.team.boss_tab',{'tab':1}),
+ 'BOSS_TAB2':('labyrinth.team.boss_tab',{'tab':2}),
+ 'BOSS_TAB3':('labyrinth.team.boss_tab',{'tab':3}),
+ 'REST':('labyrinth.rest.marker',None),
+ 'REST_BUTTON':('labyrinth.rest.button',None),
+ 'TRANSITION':('labyrinth.area_transition',None),
+ 'CHEST_TITLE':('labyrinth.chest.title',None),
+ 'DATE':('schedule.day_change_title',None),
+ 'DISCONNECT':('disconnect.error_code_6002',None),
+ 'JOINED':('labyrinth.joined_title',None),
+ 'JOINED_CLOSE':('common.close',None),
+ 'ITEM_TITLE':('labyrinth.item_reward.title',None),
+ 'ITEM_CLOSE':('common.close',None),
+ 'SHOP_CLOSE':('common.close',None),
+}
+_OWNER_NODE_KEYS={
+ 'LabyNormalChallengeButton':'common.challenge',
+ 'LabyCompactChallengeMap':'labyrinth.compact_map',
 }
 _BATTLE_WORDS=('WIN','LOSE','DEFEAT')
-BATTLE_MENU=(r'^菜单$', (1138,12,134,44))
+BATTLE_MENU=(ocr_texts.text('labyrinth.menu'), (1138,12,134,44))
 BATTLE_TIMER=(r'^[0-9]{1,2}[:：][0-5][0-9]$', (1040,13,90,40))
 _BOSS_STRIP=[81,502,74,30]
 _BOSS_STRIP_SCORE=.90
@@ -187,9 +235,14 @@ def _anchors():
     return value
 
 _UPDATE_WORDS = {
-    'Title': ('^数据下载$', [555, 168, 170, 55]),
-    'Body': (r'^检测到新数据[。.]?$', [535, 295, 210, 55]),
-    'Return': ('^返回标题$', [540, 455, 200, 72]),
+    'Title': (ocr_texts.text('labyrinth.data_download.title'), [555, 168, 170, 55]),
+    'Body': (ocr_texts.text('labyrinth.data_update.body'), [535, 295, 210, 55]),
+    'Return': (ocr_texts.text('disconnect.return_title'), [540, 455, 200, 72]),
+}
+_UPDATE_WORDS_EVIDENCE = {
+    'Title': 'labyrinth.data_download.title',
+    'Body': 'labyrinth.data_update.body',
+    'Return': 'disconnect.return_title',
 }
 
 
@@ -216,6 +269,7 @@ def _data_update_kind(context, image):
 
 
 def scene_pipeline():
+    _remember_scene_evidence()
     from .event_observation import event_pipeline
     nodes=event_pipeline()
     for key, (pattern, roi) in _UPDATE_WORDS.items():
@@ -237,7 +291,7 @@ def scene_pipeline():
     nodes['LabySceneBattleLabels']=dict(nodes['LabySceneWord_CLEAR'],
         expected=[_OCR[key][0] for key in sorted(_BATTLE_LABELS)], roi=[230,0,820,650])
     nodes['LabySceneBossMemberStrip']=dict(nodes['LabySceneWord_BOSS_MEMBER'],
-        expected='^队伍[1-3]$',roi=_BOSS_STRIP.copy(),only_rec=True,threshold=_BOSS_STRIP_SCORE)
+        expected=ocr_texts.text('labyrinth.team.boss_strip'),roi=_BOSS_STRIP.copy(),only_rec=True,threshold=_BOSS_STRIP_SCORE)
     nodes['LabySceneWord_AREA']['only_rec']=area_pipeline()['LabyAreaCurrent']['only_rec']
     for index, roi in enumerate(_TOTAL_ROIS):
         nodes[f'LabySceneTotal{index}'] = dict(nodes['LabySceneWord_AREA'], roi=list(roi),
@@ -280,24 +334,45 @@ def challenge_visible(context, image):
     return (button is not None and button.hit is True) or compact_challenge(context, image) is not None
 
 
-_MOVE_KINDS={'普通':2,'极限':3,'极难':3,'EX':3,'BOSS':8,'首领':8,'首领战':8,
-             '事件':5,'商店':7,'连结印记':4,'连接印记':4,'迷宫遗物':6,'遗物':6}
+_MOVE_KIND_NORMAL=ocr_texts.text('labyrinth.move.kind.normal')
+_MOVE_KIND_EXTREME=ocr_texts.text('labyrinth.move.kind.extreme')
+_MOVE_KIND_HARD=ocr_texts.text('labyrinth.move.kind.hard')
+_MOVE_KIND_EX=ocr_texts.text('labyrinth.move.kind.ex')
+_MOVE_KIND_BOSS=ocr_texts.text('labyrinth.move.kind.boss')
+_MOVE_KIND_BOSS_ALT=ocr_texts.text('labyrinth.move.kind.boss_alt')
+_MOVE_KIND_BOSS_ALT2=ocr_texts.text('labyrinth.move.kind.boss_alt2')
+_MOVE_KIND_EVENT=ocr_texts.text('labyrinth.move.kind.event')
+_MOVE_KIND_SHOP=ocr_texts.text('labyrinth.move.kind.shop')
+_MOVE_KIND_LINK=ocr_texts.text('labyrinth.move.kind.link')
+_MOVE_KIND_LINK_ALT=ocr_texts.text('labyrinth.move.kind.link_alt')
+_MOVE_KIND_RELIC=ocr_texts.text('labyrinth.move.kind.relic')
+_MOVE_KIND_RELIC_ALT=ocr_texts.text('labyrinth.move.kind.relic_alt')
+_MOVE_BATTLE_WORDS=(_MOVE_KIND_NORMAL,_MOVE_KIND_EXTREME,_MOVE_KIND_HARD,_MOVE_KIND_EX,
+                    _MOVE_KIND_BOSS,_MOVE_KIND_BOSS_ALT,_MOVE_KIND_BOSS_ALT2)
+_MOVE_KINDS={_MOVE_KIND_NORMAL:2,_MOVE_KIND_EXTREME:3,_MOVE_KIND_HARD:3,_MOVE_KIND_EX:3,
+             _MOVE_KIND_BOSS:8,_MOVE_KIND_BOSS_ALT:8,_MOVE_KIND_BOSS_ALT2:8,
+             _MOVE_KIND_EVENT:5,_MOVE_KIND_SHOP:7,_MOVE_KIND_LINK:4,_MOVE_KIND_LINK_ALT:4,
+             _MOVE_KIND_RELIC:6,_MOVE_KIND_RELIC_ALT:6}
+_MOVE_SUMMARY=ocr_texts.text('labyrinth.move.summary')
+_MOVE_BATTLE_CELL=ocr_texts.text('labyrinth.move.battle_cell')
+_MOVE_CELL_SUFFIX=ocr_texts.text('labyrinth.move.cell_suffix')
 
 def _move_type(text):
     if not isinstance(text,str):
         return None
     clean=''.join(unicodedata.normalize('NFKC',text).split()).upper()
-    line=re.fullmatch(r'将移动到(.+?)[。.！!]?(?:确定吗[?]?)?',clean)
+    line=re.fullmatch(_MOVE_SUMMARY,clean)
     if not line:
         return None
     destination=line[1]
-    battle=r'(普通|极限|极难|EX|BOSS|首领|首领战)'
-    match=(re.fullmatch(r'战斗格子\('+battle+r'\)',destination)
-           or re.fullmatch(r'战斗格子'+battle,destination)
-           or re.fullmatch(battle+r'战斗格子',destination))
+    battle='('+'|'.join(re.escape(word) for word in _MOVE_BATTLE_WORDS)+')'
+    cell=re.escape(_MOVE_BATTLE_CELL)
+    match=(re.fullmatch(cell+r'\('+battle+r'\)',destination)
+           or re.fullmatch(cell+battle,destination)
+           or re.fullmatch(battle+cell,destination))
     if match:
         return _MOVE_KINDS[match[1]]
-    return _MOVE_KINDS.get(destination.removesuffix('格子')) if destination.endswith('格子') else None
+    return _MOVE_KINDS.get(destination.removesuffix(_MOVE_CELL_SUFFIX)) if destination.endswith(_MOVE_CELL_SUFFIX) else None
 
 def _inside(box,roi):
     if not _box(box):
@@ -361,7 +436,7 @@ def _link_entrance(context, image):
     parts = [unicodedata.normalize('NFKC', w['text']).strip() for w in words]
     # Maa also reads the first glyph as 拉 or drops it. Require the entire
     # variant including both brackets even for these exact OCR spellings.
-    if ''.join(parts) not in ('菈比莉斯塔(超负荷)', '拉比莉斯塔(超负荷)', '比莉斯塔(超负荷)'):
+    if re.fullmatch(ocr_texts.text('labyrinth.link_entrance.name'), ''.join(parts)) is None:
         return None
     x, y, width, height = plate['box']
     left, top, w, h = words[0]['box']
@@ -369,7 +444,8 @@ def _link_entrance(context, image):
         return None
     if len(words) == 2:
         right, top2, _, h2 = words[1]['box']
-        if (parts[1] != '(超负荷)' or abs(top2+h2/2-(top+h/2)) > 10
+        if (re.fullmatch(ocr_texts.text('labyrinth.link_entrance.variant_suffix'), parts[1]) is None
+                or abs(top2+h2/2-(top+h/2)) > 10
                 or not -4 <= right-(left+w) <= max(h, h2)+4):
             return None
     return dict(character_id='1212', plate_box=plate['box'], name_boxes=[w['box'] for w in words],
@@ -406,9 +482,11 @@ def _move_description(detail):
     return dict(anchor='MOVE_DESCRIPTION',text=text,box=[x,y,right-x,bottom-y],
                 score=min(w['score'] for w in words),native=raw,reco_id=detail.reco_id)
 
-def _exact_label(anchors,key,label):
+def _exact_label(anchors,key):
     word=anchors.get(key,{})
-    return (word.get('text')==label and _inside(word.get('box'),_OCR[key][1])
+    text=word.get('text')
+    return (type(text) is str and re.fullmatch(_OCR[key][0],text) is not None
+            and _inside(word.get('box'),_OCR[key][1])
             and _score(word.get('score')) and word['score']>=.8)
 
 def _complete_ocr_miss(probe):
@@ -423,7 +501,7 @@ def _complete_ocr_miss(probe):
 def _boss_member_strip(context,image,primary,anchors,read):
     # The detector sometimes clips the first glyph. A single-line read needs
     # independent evidence for all four labels and the selected tab on THIS frame.
-    if ('MEMBERS_WORD' in anchors or not _exact_label(anchors,'TEAM_TITLE','队伍编组')
+    if ('MEMBERS_WORD' in anchors or not _exact_label(anchors,'TEAM_TITLE')
             or not _complete_ocr_miss(primary)):
         return None
     from .character_recognition import boss_team_index
@@ -431,16 +509,17 @@ def _boss_member_strip(context,image,primary,anchors,read):
     if tab is None:return None
     for candidate in primary.raw_detail['all']:
         text=unicodedata.normalize('NFKC',candidate['text'])
-        if ('成员' in text or not _inside(candidate['box'],_OCR['BOSS_MEMBER'][1])
+        if (ocr_texts.text('labyrinth.team.members_word') in text or not _inside(candidate['box'],_OCR['BOSS_MEMBER'][1])
                 or any(n!=str(tab) for n in re.findall(r'\d+',text))):
             return None
     for i in range(1,4):
         key=f'BOSS_TAB{i}'
-        if not read(key) or not _exact_label(anchors,key,f'队伍{i}'):return None
+        if not read(key) or not _exact_label(anchors,key):return None
     word=_primitive(context.run_recognition('LabySceneBossMemberStrip',image),'BOSS_MEMBER')
     if (word and type(word['reco_id']) is int and word['reco_id']>0
             and word['box']==_BOSS_STRIP and word['score']>=_BOSS_STRIP_SCORE
-            and word['text']==f'队伍{tab}'):
+            and type(word.get('text')) is str
+            and re.fullmatch(ocr_texts.pattern('labyrinth.team.boss_tab',{'tab':tab}),word['text']) is not None):
         return word
     return None
 
@@ -469,7 +548,7 @@ def classify_scene(anchors):
     if scores.get('DATA_CONNECTION',0)>=.8:return 'connecting',scores['DATA_CONNECTION']
     # A partially read modal still covers the map. Keeping its identity stops
     # map inputs while the unread target or button is observed again.
-    if _exact_label(anchors,'MOVE_TITLE','移动目标确认'):
+    if _exact_label(anchors,'MOVE_TITLE'):
         return 'move_confirmation',scores['MOVE_TITLE']
     ranked=[]
     for kind,alternatives in _RULES.items():
@@ -591,6 +670,19 @@ _PASSIVE_LABELS = frozenset(('CHEST_TITLE', 'CHEST_ANIMATION', 'FREE_ROLE_TITLE'
 _BATTLE_LABELS = _PASSIVE_LABELS | {'CLEAR', 'TRANSITION'}
 
 
+def _remember_scene_evidence():
+    for symbol,(key,params) in _OCR_EVIDENCE.items():
+        _remember_evidence('LabySceneWord_'+symbol,key,params)
+    for symbol,key in _UPDATE_WORDS_EVIDENCE.items():
+        _remember_evidence('LabyDataUpdate'+symbol,key)
+    _remember_evidence_many('LabySceneBattleWords',[
+        ('common.win',None),('common.lose',None),('labyrinth.battle_defeat_title',None)])
+    _remember_evidence('LabySceneBattleMenu','labyrinth.menu')
+    _remember_evidence_many('LabySceneBattleLabels',[
+        _OCR_EVIDENCE[symbol] for symbol in sorted(_BATTLE_LABELS) if symbol in _OCR_EVIDENCE])
+    _remember_evidence('LabySceneBossMemberStrip','labyrinth.team.boss_strip')
+
+
 class SceneRecognition(CustomRecognition):
     def __init__(self,stopped=None):
         super().__init__();self.stopped=stopped;self.specs=_anchors()
@@ -667,7 +759,7 @@ class SceneRecognition(CustomRecognition):
         move_modal=False
         if connection is None or connection['score']<.8:
             read('MOVE_TITLE')
-            move_modal=_exact_label(anchors,'MOVE_TITLE','移动目标确认')
+            move_modal=_exact_label(anchors,'MOVE_TITLE')
         idle_home=None
         if (guard.get('expect_idle_home') is True and full_probe
                 and not move_modal and (connection is None or connection['score']<.8)):
@@ -775,7 +867,7 @@ class SceneRecognition(CustomRecognition):
             payload['battle_failure_layout']='two_button' if _revive_layout(argv.image,anchors) else None
             payload['ordinary_retry_verified']=(
                 any(anchors.get(key,{}).get('score',0)>=.8 for key in ('DEFEAT','BATTLE_DEFEAT_TITLE'))
-                and _exact_label(anchors,'RETRY','重新挑战') and _exact_label(anchors,'END','结束')
+                and _exact_label(anchors,'RETRY') and _exact_label(anchors,'END')
                 and 'REVIVE_NEXT' not in anchors)
         if guard.get('battle_failure_layout') is not None and payload.get('battle_failure_layout')!=guard['battle_failure_layout']:
             return self.AnalyzeResult(None,dict(kind=kind,payload=payload))
@@ -788,7 +880,7 @@ class SceneRecognition(CustomRecognition):
             text=anchors.get('MOVE_DESCRIPTION',{}).get('text')
             node_type=_move_type(text)
             verified=(move_modal and node_type is not None
-                      and _exact_label(anchors,'MOVE_CANCEL','取消') and _exact_label(anchors,'MOVE_CONFIRM','确认')
+                      and _exact_label(anchors,'MOVE_CANCEL') and _exact_label(anchors,'MOVE_CONFIRM')
                       and _move_buttons_lit(argv.image))
             payload.update(node_type_text=text,move_target_verified=verified,node_type=node_type if verified else None)
         detail=dict(kind=kind,payload=payload)
@@ -812,6 +904,7 @@ class SceneRecognition(CustomRecognition):
 
 def install_scene(resource,*,stopped=None):
     # Maa fixed callback names are registered once per Owner Resource.
+    _remember_scene_evidence()
     previous=getattr(resource,'_labyrinth_scene_observer',None)
     if isinstance(previous,SceneRecognition):
         if stopped is not None:previous.stopped=stopped;previous.event.stopped=stopped
@@ -861,6 +954,35 @@ def observe_scene(tasker,*,stopped=None,timings=None,timeout=OBSERVATION_TIMEOUT
         _checkpoint(tasker,stopped);return scene_readback(receipt)
     finally:
         if previous is not None and not resource.override_pipeline({NODE:previous}):raise BatchStopped('scene_probe_restore_failed')
+
+def _resolved_owner_node(tasker, name, *, alias=None):
+    """Copy an owner node with any keyed OCR expectation resolved for this context.
+
+    get_node_data reads the base owner Resource, which still carries the
+    placeholder expected plus ocrKey under context-only overrides. The copied
+    node is installed on the same owner Resource by perform_scene_action, so a
+    keyed OCR leaf must be expanded first or the click could never match.
+    """
+    node=dict(tasker.resource.get_node_data(name))
+    if isinstance(node.get('recognition'), dict):
+        # Live Maa Resources return the normalized advanced schema: expected lives
+        # inside recognition.param as a list and ocrKey is discarded. Owner
+        # Resources loaded through native.load_resource already carry the
+        # resolved expectation; pass this shape through unchanged.
+        param=node['recognition'].get('param')
+        expected=param.get('expected') if isinstance(param,dict) else None
+        values=expected if isinstance(expected,list) else [expected]
+        if any(value==ocr_texts.PLACEHOLDER_EXPECTED for value in values):
+            raise ocr_texts.OcrTextError('ocr_placeholder_without_key: source=owner:'+name)
+        key=_OWNER_NODE_KEYS.get(name)
+        if key:_remember_evidence(alias or name,key)
+        return node
+    key=node.get('ocrKey')
+    for _,fields in ocr_texts.expand_pipeline_nodes({name:node},source='owner:'+name).items():
+        node.update(fields)
+    node.pop('ocrKey',None);node.pop('ocrParams',None)
+    if key:_remember_evidence(alias or name,key)
+    return node
 
 def perform_scene_action(tasker,scene,action,*,stopped=None,timings=None,target=None):
     _checkpoint(tasker,stopped)
@@ -912,24 +1034,31 @@ def perform_scene_action(tasker,scene,action,*,stopped=None,timings=None,target=
     if action=='challenge':
         # Reuse the existing native text control; the template includes chrome
         # outside the clickable button and must not supply its random target.
-        nodes['LabySceneActionControl']=dict(tasker.resource.get_node_data('LabyNormalChallengeButton'))
+        nodes['LabySceneActionControl']=_resolved_owner_node(tasker,'LabyNormalChallengeButton',
+            alias='LabySceneActionControl')
     elif action=='back_to_map' and control.get('compact'):
-        nodes['LabySceneActionControl']=dict(tasker.resource.get_node_data('LabyCompactChallengeMap'))
+        nodes['LabySceneActionControl']=_resolved_owner_node(tasker,'LabyCompactChallengeMap',
+            alias='LabySceneActionControl')
         # The OCR crop covers the caption on the rim. Click inside the round icon above it.
         click_offset=[15,-25,-30,-12]
     elif scene.kind=='chest' and key in ('RUN_CLEAR_CHEST_CONFIRM_BUTTON','CONFIRM'):
         # The template extends beyond the hitbox. Click the fresh text inside the bottom button.
         nodes['LabySceneActionControl']=dict(recognition='OCR',expected=_OCR['CONFIRM'][0],roi=[505,606,268,66],threshold=.8,action='DoNothing',next=[])
+        _remember_evidence('LabySceneActionControl','common.confirm')
     elif key=='RUN_RESULT_CLOSE_BUTTON':
         # The result template includes a non-clickable border; reuse the
         # existing native close text target for CLEAR and score-result pages.
         pattern,roi=_OCR['ITEM_CLOSE']
         nodes['LabySceneActionControl']=dict(recognition='OCR',expected=pattern,roi=roi,threshold=.8,action='DoNothing',next=[])
+        _remember_evidence('LabySceneActionControl','common.close')
     elif key in _OCR:
         # OCR detection boxes tightly enclose the glyphs; they are not a
         # usable detector ROI. Reuse the calibrated ROI; the native And node
         # clicks its current OCR match after the page and anchor are checked.
         pattern,roi=_OCR[key];nodes['LabySceneActionControl']=dict(recognition='OCR',expected=pattern,roi=roi,threshold=.8,action='DoNothing',next=[])
+        if key in _OCR_EVIDENCE:
+            evidence_key,evidence_params=_OCR_EVIDENCE[key]
+            _remember_evidence('LabySceneActionControl',evidence_key,evidence_params)
     else:
         spec=_anchors().get(key)
         if spec is None:raise native.NativeInputNotSent(dict(input_execution='not_sent',pre_input_validation_failed=True,reason='scene_action_control_unknown'))

@@ -3,19 +3,28 @@ import re
 from types import SimpleNamespace
 
 from .activity_navigation import ConsecutiveAbsence
+from . import ocr_texts
 
 
-SURVEYS = {'sanctum_survey': '圣迹调查', 'temple_survey': '神殿调查'}
+def _plain(pattern):
+    """Extract the literal text from an anchored, metacharacter-free raw key."""
+    if (not pattern.startswith('^') or not pattern.endswith('$')
+            or re.search(r'[.^$*+?{}\[\]\\|()]', pattern[1:-1])):
+        raise ocr_texts.OcrTextError('ocr_raw_literal_not_plain: ' + repr(pattern))
+    return pattern[1:-1]
+
+
+SURVEYS = {'sanctum_survey': _plain(ocr_texts.text('optional_sweep.survey.sanctum')),
+           'temple_survey': _plain(ocr_texts.text('optional_sweep.survey.temple'))}
 TOWER = 'tower_cloister'
 _HEADER = (35, 0, 380, 77)
 _MENU = (570, 74, 1278, 640)
 _BODY = (8, 68, 1272, 655)
 _HOME = (10, 663, 178, 719)
 _TOWER_CARD = (942, 445, 1224, 610)
-_CLOISTER = r'(?:回廊探索|回廊探险|回廊)'
-_DIALOG = (r'确认|确定|OK|扫荡券确认|扫荡券使用确认|使用扫荡券|扫荡确认|购买确认|'
-           r'挑战次数回复|回复确认|扫荡结果|网络错误|通信错误|'
-           r'.*消耗扫荡券.*|通关关卡吗[？?]?')
+_CLOISTER = ocr_texts.text('optional_sweep.tower.cloister_entry')
+_DIALOG = ocr_texts.text('optional_sweep.risk.dialog')
+_DIALOG_SHORT = ocr_texts.text('optional_sweep.risk.dialog_short')
 
 
 def _matches(words, pattern, region=None):
@@ -45,8 +54,16 @@ def _stage_pattern(module, stage):
     if module == TOWER and stage is None:
         return _CLOISTER
     if module in SURVEYS and type(stage) is int and 1 <= stage <= 999:
-        return rf'{SURVEYS[module]}关卡{stage}级'
+        if module == 'sanctum_survey':
+            return ocr_texts.pattern('optional_sweep.stage.sanctum', {'stage': stage})
+        return ocr_texts.pattern('optional_sweep.stage.temple', {'stage': stage})
     raise ValueError('unknown_optional_sweep_stage')
+
+
+def _stage_list(module):
+    if module == 'sanctum_survey':
+        return ocr_texts.text('optional_sweep.stage.sanctum_list')
+    return ocr_texts.text('optional_sweep.stage.temple_list')
 
 
 def _selected_cloister(words, image):
@@ -66,14 +83,14 @@ def _selected_cloister(words, image):
 def stage_identity(words, module, stage, image=None):
     """Reject a multi-row list, even if it includes the selected quest."""
     if module == TOWER:
-        return bool(_one(words, '露娜之塔', _HEADER)) and _selected_cloister(words, image)
-    titles = _matches(words, r'(?:圣迹|神殿)调查关卡\d{1,3}级')
+        return bool(_one(words, ocr_texts.text('optional_sweep.tower.title'), _HEADER)) and _selected_cloister(words, image)
+    titles = _matches(words, ocr_texts.text('optional_sweep.stage.list'))
     return len(titles) == 1 and bool(_one(titles, _stage_pattern(module, stage),
                                          (35, 23, 442, 109)))
 
 
 def _counter(words):
-    label = r'(?:今日)?剩余(?:挑战|扫荡)次数'
+    label = ocr_texts.text('optional_sweep.counter.label')
     fraction = r'(\d{1,3})[/／](\d{1,3})'
     tagged = _matches(words, label + r'[：:]?' + fraction, _BODY)
     regions = _matches(words, label + r'[：:]?', _BODY)
@@ -118,23 +135,23 @@ def stage_frame(words, module, stage, image=None):
     if _matches(words, _DIALOG) or not stage_identity(words, module, stage, image):
         return None
     base = dict(module=module, stage=stage)
-    if _one(words, r'未通关|尚未通关|未首通|未解锁|通关后可扫荡|三星通关后可扫荡', _BODY):
+    if _one(words, ocr_texts.text('optional_sweep.state.locked'), _BODY):
         return dict(base, state='locked')
     counter = _counter(words)
     if counter is None:
         return None
     stars = _survey_star_count(image) if module in SURVEYS else None
-    if (stars is not None and stars < 3 and _one(words, '取消', (770,555,1030,650))
-            and _one(words, '挑战', (1010,555,1235,650))):
+    if (stars is not None and stars < 3 and _one(words, ocr_texts.text('common.cancel'), (770,555,1030,650))
+            and _one(words, ocr_texts.text('common.challenge'), (1010,555,1235,650))):
         return dict(base, state='locked', reason='stage_not_three_star',
                     remaining=counter[0], limit=counter[1], stars=stars)
-    sweep = _one(words, r'扫荡|使用\d{1,3}张(?:扫荡券)?', _BODY)
-    if not sweep and not (module == TOWER and counter[0] == 0 and _one(words, '挑战', _BODY)):
+    sweep = _one(words, ocr_texts.text('optional_sweep.button.sweep'), _BODY)
+    if not sweep and not (module == TOWER and counter[0] == 0 and _one(words, ocr_texts.text('common.challenge'), _BODY)):
         return None
     if module == TOWER:
         entry = _one(words, _CLOISTER, (70,90,326,650))
         x, y, w, h = entry['box']
-        cleared = _one(words, '已通关|通关', (x,y+h,x+w+65,y+h+42))
+        cleared = _one(words, ocr_texts.text('optional_sweep.state.cleared_cloister'), (x,y+h,x+w+65,y+h+42))
         # In the CN cloister layout the cleared floor can lack a clear badge.
         # Its usable sweep control is distinct from the dim control at 0/5.
         if not cleared and image is not None and sweep and counter[0]:
@@ -143,25 +160,25 @@ def stage_frame(words, module, stage, image=None):
             cleared = bool(use and use[1] == sweep['box']
                            and enabled_button(SimpleNamespace(image=image), use[1]))
     else:
-        cleared = _one(words, r'已通关|已完成首通|三星通关|★★★|★{3}通关', _BODY)
+        cleared = _one(words, ocr_texts.text('optional_sweep.state.cleared'), _BODY)
     if counter[0] and not (cleared or stars == 3):
         return None
     return dict(base, state='ready', remaining=counter[0], limit=counter[1])
 
 
 def _special(words):
-    return (_one(words, '特别关卡', _HEADER)
-            and _one(words, '经验值关卡', (635,188,930,263))
-            and _one(words, '玛那关卡', (940,188,1230,263)))
+    return (_one(words, ocr_texts.text('home.menu.special_quests'), _HEADER)
+            and _one(words, ocr_texts.text('home.menu.exp_quest'), (635,188,930,263))
+            and _one(words, ocr_texts.text('home.menu.mana_quest'), (940,188,1230,263)))
 
 
 def _special_button(words):
-    button = _one(words, '特别关卡', (890,120,1075,280))
+    button = _one(words, ocr_texts.text('home.menu.special_quests'), (890,120,1075,280))
     if button:
         return button
     # The national client stacks 特别 / 关卡 on separate lines of this card.
-    first = _one(words, '特别', (912,183,1050,244))
-    second = _one(words, '关卡', (912,227,1050,273))
+    first = _one(words, ocr_texts.text('optional_sweep.special_first'), (912,183,1050,244))
+    second = _one(words, ocr_texts.text('optional_sweep.special_second'), (912,227,1050,273))
     if first and second and abs(first['box'][0] - second['box'][0]) <= 18:
         return second
     return None
@@ -183,12 +200,12 @@ def _page(port, ctx, argv, words):
     state = stage_frame(words, module, stage, argv.image)
     if state:
         return 'stage', _one(words, stage_pat), state
-    if (_matches(words, _DIALOG) or _matches(words, '确认|确定|取消|关闭', _BODY)):
+    if (_matches(words, _DIALOG) or _matches(words, _DIALOG_SHORT, _BODY)):
         return None
     if _special(words):
         if module == TOWER:
-            button = _one(words, '露娜之塔', _TOWER_CARD)
-            if button and _one(words, '敬请期待|未开放|活动已结束', _TOWER_CARD):
+            button = _one(words, ocr_texts.text('optional_sweep.tower.title'), _TOWER_CARD)
+            if button and _one(words, ocr_texts.text('optional_sweep.tower.closed_notice'), _TOWER_CARD):
                 return 'closed', button, dict(module=module, stage=stage, state='closed')
         else:
             tile = (642,343,931,438) if module == 'sanctum_survey' else (939,343,1230,438)
@@ -196,15 +213,16 @@ def _page(port, ctx, argv, words):
         if button:
             return 'special', button, {}
         return None
-    if (module == TOWER and _one(words, '露娜之塔', _HEADER)
-            and _one(words, '塔顶', (414,97,553,166))
-            and _one(words, '模拟战', (929,420,1080,511))
-            and _one(words, '实战', (1078,420,1238,511))
-            and _one(words, '挑战', (933,532,1220,620))
+    if (module == TOWER and _one(words, ocr_texts.text('optional_sweep.tower.title'), _HEADER)
+            and _one(words, ocr_texts.text('optional_sweep.tower.summit'), (414,97,553,166))
+            and _one(words, ocr_texts.text('optional_sweep.tower.simulation'), (929,420,1080,511))
+            and _one(words, ocr_texts.text('optional_sweep.tower.practice'), (1078,420,1238,511))
+            and _one(words, ocr_texts.text('common.challenge'), (933,532,1220,620))
             and not _matches(words, _CLOISTER)):
-        return 'tower_summit', _one(words, '塔顶', (414,97,553,166)), {}
-    if (_one(words, '冒险', _HEADER) and _one(words, '主线关卡', _MENU)
-            and _one(words, '深域关卡|追忆的战场', (890,390,1240,475))):
+        return 'tower_summit', _one(words, ocr_texts.text('optional_sweep.tower.summit'), (414,97,553,166)), {}
+    if (_one(words, ocr_texts.text('home.tab.adventure'), _HEADER)
+            and _one(words, ocr_texts.text('adventure.main_story'), _MENU)
+            and _one(words, ocr_texts.text('optional_sweep.adventure_deep_menu'), (890,390,1240,475))):
         button = _special_button(words)
         if button:
             return 'adventure', button, {}
@@ -214,15 +232,15 @@ def _page(port, ctx, argv, words):
         tab = ctx.run_recognition('HomeAdventureText', argv.image)
         if tab and tab.hit:
             return 'home', {'box': list(tab.box)}, {}
-    category = SURVEYS[module] if module in SURVEYS else '露娜之塔|特别关卡'
+    category = SURVEYS[module] if module in SURVEYS else ocr_texts.text('optional_sweep.tower_or_special')
     if _one(words, category, _HEADER):
         button = _one(words, stage_pat, _BODY)
         if module in SURVEYS and not button:
-            rows = sorted(_matches(words, SURVEYS[module]+r'关卡\d{1,3}级', (735,123,1195,580)),
+            rows = sorted(_matches(words, _stage_list(module), (735,123,1195,580)),
                           key=lambda row: row['box'][1])
-            levels = [int(re.search(r'(\d+)级$', row['text']).group(1)) for row in rows]
+            levels = [int(re.search(ocr_texts.text('optional_sweep.stage.level_capture'), row['text']).group(1)) for row in rows]
             if (len(rows) >= 2 and all(a > b for a,b in zip(levels, levels[1:]))
-                    and len(_matches(words, '剩余挑战次数', (795,130,1100,599))) >= 2):
+                    and len(_matches(words, ocr_texts.text('common.remaining_challenges'), (795,130,1100,599))) >= 2):
                 if stage < levels[-1] or stage > levels[0]:
                     down = stage < levels[-1]
                     anchor = rows[-1] if down else rows[0]
@@ -231,10 +249,10 @@ def _page(port, ctx, argv, words):
             # Only select a list entry. A partially read detail or a dimmed
             # dialog must never be reinterpreted as another navigation step.
             if module == TOWER:
-                list_evidence = _one(words, r'塔顶|\d{1,4}层|楼层一览', _BODY)
+                list_evidence = _one(words, ocr_texts.text('optional_sweep.tower.list_markers'), _BODY)
             else:
-                rows = _matches(words, SURVEYS[module] + r'关卡\d{1,3}级', _BODY)
-                list_evidence = len({r['text'] for r in rows}) > 1 or _one(words, '关卡选择', _BODY)
+                rows = _matches(words, _stage_list(module), _BODY)
+                list_evidence = len({r['text'] for r in rows}) > 1 or _one(words, ocr_texts.text('optional_sweep.stage.select_title'), _BODY)
             if list_evidence and not _counter(words):
                 return 'stage_list', button, {}
     return None
@@ -243,16 +261,16 @@ def _page(port, ctx, argv, words):
 def _missing_tower(ctx, argv, words):
     # Only the special-quests menu can prove absence. Never infer closure
     # from a missing cloister inside an open tower or from a partial dialog.
-    if not (_special(words) and _one(words, '圣迹调查', (642,343,931,438))
-            and _one(words, '神殿调查', (939,343,1230,438))
-            and _one(words, '地下城', (642,445,931,610))
-            and _one(words, '我的主页', _HOME)
+    if not (_special(words) and _one(words, ocr_texts.text('optional_sweep.survey.sanctum'), (642,343,931,438))
+            and _one(words, ocr_texts.text('optional_sweep.survey.temple'), (939,343,1230,438))
+            and _one(words, ocr_texts.text('home.menu.dungeon'), (642,445,931,610))
+            and _one(words, ocr_texts.text('home.tab.my_page'), _HOME)
             and _hit(ctx, argv, 'OneKeyQuickAdventureHomeBright')):
         return None
     screen = ctx.run_recognition('ScreenOCR', argv.image)
     raw = (screen.raw_detail or {}).get('all', []) if screen and screen.hit else []
-    if not raw or any(re.search('露娜|之塔|回廊|确认|确定|取消|关闭|错误|重试|连接中',
-                                ''.join(w['text'].split())) for w in [*raw, *words]):
+    if not raw or any(ocr_texts.matches('optional_sweep.risk.absence_words', ''.join(w['text'].split()))
+                      for w in [*raw, *words]):
         return None
     return 'special'
 
@@ -272,7 +290,7 @@ def navigate(port):
                 absence.observe(None)
                 raise
             if absence.observe(missing):
-                return _one(words, '特别关卡', _HEADER)['box'], dict(
+                return _one(words, ocr_texts.text('home.menu.special_quests'), _HEADER)['box'], dict(
                     page='closed', module=TOWER, stage=None, state='closed', observations=absence.count)
             if page and (page[0], tuple(page[2].get('levels', ()))) != previous:
                 name, word, state = page
@@ -322,15 +340,15 @@ def return_home(port):
             if _is_home(context, argv):
                 return [693,685,53,33], dict(page='home')
             detail = stage_frame(words, port.module, port.stage, argv.image)
-            close = _one(words, '取消|关闭', _BODY)
+            close = _one(words, ocr_texts.text('optional_sweep.block.cancel_or_close'), _BODY)
             if detail and close:
                 return close['box'], dict(page='close_detail')
-            if _matches(words, r'确认|确定|取消|关闭', _BODY):
+            if _matches(words, _DIALOG_SHORT, _BODY):
                 return None
-            category = SURVEYS.get(port.module, '露娜之塔|特别关卡')
+            category = SURVEYS.get(port.module, ocr_texts.text('optional_sweep.tower_or_special'))
             location = (_special(words) or detail or _one(words, category, _HEADER)
                         or _hit(context, argv, 'ActivityAdventureGuard'))
-            tab = _one(words, '我的主页', _HOME)
+            tab = _one(words, ocr_texts.text('home.tab.my_page'), _HOME)
             if location and tab:
                 return tab['box'], dict(page='home_tab')
 

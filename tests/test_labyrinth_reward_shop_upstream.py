@@ -549,13 +549,15 @@ def test_free_role_invite_arms_shared_acquisition_only_after_ack(monkeypatch,cou
  assert len(calls)==1 and len(characters.calls)==count+1
 
 
-def test_effective_empty_notice_accepts_the_pinned_game_full_stop_only():
+def test_effective_empty_notice_tolerates_one_punctuation_glyph_each_side():
  import re
  from pcr_maa.labyrinth.character_recognition import character_pipeline
  notice=character_pipeline('test')['testEffectiveEmptyNotice']
  assert notice['threshold']==.8 and notice['roi']==[525,250,260,230]
- assert all(re.fullmatch(notice['expected'],text) for text in ('未搜索到该角色','未搜索到该角色。'))
- assert all(not re.fullmatch(notice['expected'],text) for text in ('搜索到角色','未搜索到该角色？','有效效果不存在'))
+ assert all(re.fullmatch(notice['expected'],text) for text in (
+  '未搜索到该角色','未搜索到该角色。','未搜索到该角色？','！未搜索到该角色。','①未搜索到该角色。','②未搜索到该角色。'))
+ assert all(not re.fullmatch(notice['expected'],text) for text in (
+  '搜索到角色','有效效果不存在','未搜索到该角色，加载中','未搜索到该角色技能。','！！未搜索到该角色。','①①未搜索到该角色。'))
 
 
 def relic_name_receipt(path):
